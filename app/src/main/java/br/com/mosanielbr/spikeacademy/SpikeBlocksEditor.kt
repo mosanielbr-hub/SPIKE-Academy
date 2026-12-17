@@ -279,7 +279,7 @@ fun NativeSpikeBlocksEditor(
         // another statement's previous connector. Value/boolean blocks remain free
         // expression shapes and cannot connect to statement stacks.
         if (moving.block.hasPrevious) {
-            val target = program.filter { it.instance != instance && it.block.hasNext }
+            val target = program.filter { it.instance != instance && it.block.hasNext && it.stackId != moving.stackId && it.block.shape in setOf(SpikeShape.HAT, SpikeShape.STATEMENT, SpikeShape.CONTAINER) && it.parentInstance == moving.parentInstance }
                 .map { candidate ->
                     val h = placedSizes[candidate.instance]?.height?.toFloat() ?: with(density) { 48.dp.toPx() }
                     candidate to Offset(candidate.x, candidate.y + h - with(density) { 4.dp.toPx() })
