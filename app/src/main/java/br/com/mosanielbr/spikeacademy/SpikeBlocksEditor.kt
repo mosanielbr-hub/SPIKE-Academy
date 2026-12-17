@@ -23,6 +23,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.geometry.Offset
@@ -41,7 +42,9 @@ private data class SpikeNativeBlock(
     val value: String? = null,
     val output: String? = null,
     val hasPrevious: Boolean = true,
-    val hasNext: Boolean = true
+    val hasNext: Boolean = true,
+    val valueOptions: List<String> = emptyList(),
+    val valueSuffix: String = ""
 )
 private data class PlacedSpikeBlock(
     val instance: Long,
@@ -74,15 +77,16 @@ private val spikeNativeBlocks = buildList {
     val variable = Color(0xFFF08B27)
     val custom = Color(0xFFE65C91)
     fun b(id: String, cat: String, label: String, color: Color, shape: SpikeShape = SpikeShape.STATEMENT,
-          value: String? = null, output: String? = null, prev: Boolean = true, next: Boolean = true) {
-        add(SpikeNativeBlock(id, cat, label, color, shape, value, output, prev, next))
+          value: String? = null, output: String? = null, prev: Boolean = true, next: Boolean = true,
+          options: List<String> = emptyList(), suffix: String = "") {
+        add(SpikeNativeBlock(id, cat, label, color, shape, value, output, prev, next, options, suffix))
     }
     // EVENTOS
     b("event", "Eventos", "quando o programa iniciar", event, SpikeShape.HAT, prev = false)
-    b("event_color", "Eventos", "porta A · quando a cor é", event, SpikeShape.HAT, "vermelho", prev = false)
+    b("event_color", "Eventos", "porta A · quando a cor é", event, SpikeShape.HAT, "vermelho", prev = false, options = listOf("magenta", "azul", "ciano", "verde", "amarelo", "vermelho", "branco", "preto", "sem cor"))
     b("event_button", "Eventos", "porta A · quando pressionado", event, SpikeShape.HAT, "pressionado", prev = false)
     b("event_distance", "Eventos", "sensor · quando mais perto que", event, SpikeShape.HAT, "15 cm", prev = false)
-    b("event_tilt", "Eventos", "quando inclinado", event, SpikeShape.HAT, "↑", prev = false)
+    b("event_tilt", "Eventos", "quando inclinado", event, SpikeShape.HAT, "↑", prev = false, options = listOf("↑", "↓", "←", "→"))
     b("event_front", "Eventos", "quando parte da frente está para cima", event, SpikeShape.HAT, prev = false)
     b("event_shake", "Eventos", "quando balançado", event, SpikeShape.HAT, prev = false)
     b("event_left", "Eventos", "quando botão esquerdo pressionado", event, SpikeShape.HAT, prev = false)
@@ -93,19 +97,19 @@ private val spikeNativeBlocks = buildList {
     b("event_broadcast_wait", "Eventos", "difundir mensagem e esperar", event, value = "Mensagem 1")
 
     // MOTORES
-    b("mot_ligar", "Motores", "A · executar ↻ por", motor, value = "1 rotação")
+    b("mot_ligar", "Motores", "A · executar", motor, value = "1", options = listOf("↻", "↺"), suffix = "por rotações")
     b("mot_path", "Motores", "A · ir pelo caminho mais curto", motor, value = "posição")
-    b("mot_iniciar", "Motores", "A · iniciar motor ↻", motor, value = "↻")
+    b("mot_iniciar", "Motores", "A · iniciar motor", motor, value = "↻", options = listOf("↻", "↺"))
     b("mot_parar", "Motores", "A · parar motor", motor)
     b("mot_velocidade", "Motores", "A · definir velocidade a", motor, value = "75%")
     b("mot_posicao", "Motores", "A · posição", motor, SpikeShape.VALUE, output = "number", prev = false, next = false)
     b("mot_velocidade_valor", "Motores", "A · velocidade", motor, SpikeShape.VALUE, output = "number", prev = false, next = false)
 
     // MOVIMENTO
-    b("mov_mover", "Movimento", "mover ↑ por", move, value = "10 rotações")
-    b("mov_iniciar", "Movimento", "iniciar movimento ↑", move, value = "↑")
-    b("mov_direcao", "Movimento", "mover direita: 30 por", move, value = "10 rotações")
-    b("mov_iniciar_dir", "Movimento", "iniciar movimento direita: 30", move)
+    b("mov_mover", "Movimento", "mover", move, value = "10", options = listOf("↑", "↓"), suffix = "por rotações")
+    b("mov_iniciar", "Movimento", "iniciar movimento", move, value = "↑", options = listOf("↑", "↓"))
+    b("mov_direcao", "Movimento", "mover direção", move, value = "30", options = listOf("frente", "trás", "esquerda", "direita"), suffix = "por rotações")
+    b("mov_iniciar_dir", "Movimento", "iniciar movimento direção", move, value = "30", options = listOf("frente", "trás", "esquerda", "direita"))
     b("mov_parar", "Movimento", "parar de mover", move)
     b("mov_velocidade", "Movimento", "definir velocidade de movimento a", move, value = "50")
     b("mov_motores", "Movimento", "definir motores de movimento como", move, value = "A + B")
@@ -113,15 +117,15 @@ private val spikeNativeBlocks = buildList {
     b("mov_distancia", "Movimento", "distância percorrida", move, SpikeShape.VALUE, output = "number", prev = false, next = false)
 
     // LUZ
-    b("light_on_time", "Luz", "ligar ▦ por", light, value = "2 segundos")
-    b("light_on", "Luz", "ligar ▦", light, value = "cor")
+    b("light_on_time", "Luz", "ligar ▦ por", light, value = "2", suffix = "segundos")
+    b("light_on", "Luz", "ligar ▦", light, value = "vermelho", options = listOf("magenta", "azul", "ciano", "verde", "amarelo", "vermelho", "branco", "preto"))
     b("light_write", "Luz", "gravar", light, value = "Hello")
     b("light_off", "Luz", "desligar pixels", light)
     b("light_brightness", "Luz", "definir brilho de pixels a", light, value = "75%")
     b("light_pixel", "Luz", "definir pixel em 1, 1 a", light, value = "100")
-    b("light_rotate", "Luz", "gira ↻", light, value = "↻")
-    b("light_orientation", "Luz", "definir orientação para", light, value = "vertical")
-    b("light_button", "Luz", "definir luz do botão central como", light, value = "vermelho")
+    b("light_rotate", "Luz", "gira", light, value = "↻", options = listOf("↻", "↺"))
+    b("light_orientation", "Luz", "definir orientação para", light, value = "vertical", options = listOf("vertical", "horizontal"))
+    b("light_button", "Luz", "definir luz do botão central como", light, value = "vermelho", options = listOf("magenta", "azul", "ciano", "verde", "amarelo", "vermelho", "branco", "preto"))
     b("light_motor", "Luz", "A · acender luz", light, value = "cor")
 
     // CONTROLE
@@ -133,10 +137,10 @@ private val spikeNativeBlocks = buildList {
     b("ctl_wait_until", "Controle", "espera até que", control, value = "◇")
     b("ctl_repeat_until", "Controle", "até que, repete", control, SpikeShape.CONTAINER, "◇")
     b("ctl_stop_threads", "Controle", "parar outras pilhas", control)
-    b("ctl_stop", "Controle", "parar todas", control, value = "todas")
+    b("ctl_stop", "Controle", "parar", control, value = "todas", options = listOf("todas", "esta pilha", "outras pilhas"))
 
     // SENSORES
-    b("sen_color_is", "Sensores", "A · é a cor", sensor, SpikeShape.BOOLEAN, "vermelho", "boolean", false, false)
+    b("sen_color_is", "Sensores", "A · é a cor", sensor, SpikeShape.BOOLEAN, "vermelho", "boolean", false, false, options = listOf("magenta", "azul", "ciano", "verde", "amarelo", "vermelho", "branco", "preto"))
     b("sen_color", "Sensores", "A · cor", sensor, SpikeShape.VALUE, output = "color", prev = false, next = false)
     b("sen_reflection", "Sensores", "A · reflexo < 50% ?", sensor, SpikeShape.BOOLEAN, "50%", "boolean", false, false)
     b("sen_reflected", "Sensores", "A · luz refletida", sensor, SpikeShape.VALUE, output = "number", prev = false, next = false)
@@ -144,7 +148,7 @@ private val spikeNativeBlocks = buildList {
     b("sen_pressure", "Sensores", "A · pressão em %", sensor, SpikeShape.VALUE, output = "number", prev = false, next = false)
     b("sen_distance_is", "Sensores", "A · é mais perto que", sensor, SpikeShape.BOOLEAN, "15 cm", "boolean", false, false)
     b("sen_distance", "Sensores", "A · distância em %", sensor, SpikeShape.VALUE, output = "number", prev = false, next = false)
-    b("sen_tilt", "Sensores", "inclinado ↑ ?", sensor, SpikeShape.BOOLEAN, output = "boolean", prev = false, next = false)
+    b("sen_tilt", "Sensores", "inclinado", sensor, SpikeShape.BOOLEAN, "↑", "boolean", false, false, options = listOf("↑", "↓", "←", "→"))
     b("sen_front", "Sensores", "parte da frente está para cima?", sensor, SpikeShape.BOOLEAN, output = "boolean", prev = false, next = false)
     b("sen_shake", "Sensores", "é balançado?", sensor, SpikeShape.BOOLEAN, output = "boolean", prev = false, next = false)
     b("sen_angle", "Sensores", "arfagem · ângulo", sensor, SpikeShape.VALUE, output = "number", prev = false, next = false)
@@ -199,6 +203,7 @@ fun NativeSpikeBlocksEditor(
     var workspaceOrigin by remember { mutableStateOf(Offset.Zero) }
     var paletteBounds by remember { mutableStateOf(Rect.Zero) }
     var workspaceBounds by remember { mutableStateOf(Rect.Zero) }
+    val placedSizes = remember { mutableStateMapOf<Long, IntSize>() }
     var workspaceZoom by remember { mutableFloatStateOf(1f) }
     var workspacePan by remember { mutableStateOf(Offset.Zero) }
     var dragPointer by remember { mutableStateOf(Offset.Zero) }
@@ -240,11 +245,14 @@ fun NativeSpikeBlocksEditor(
         // expression shapes and cannot connect to statement stacks.
         if (moving.block.hasPrevious) {
             val target = program.filter { it.instance != instance && it.block.hasNext }
-                .map { it to Offset(it.x, it.y + with(density) { 48.dp.toPx() }) }
+                .map { candidate ->
+                    val h = placedSizes[candidate.instance]?.height?.toFloat() ?: with(density) { 48.dp.toPx() }
+                    candidate to Offset(candidate.x, candidate.y + h - with(density) { 4.dp.toPx() })
+                }
                 .minByOrNull { (_, point) -> (point - Offset(x, y)).getDistance() }
             if (target != null && (target.second - Offset(x, y)).getDistance() <= snapDistance) {
-                x = target.first.x
-                y = target.first.y + with(density) { 48.dp.toPx() }
+                x = target.second.x
+                y = target.second.y
             }
         }
         program[index] = moving.copy(x = x.coerceAtLeast(0f), y = y.coerceAtLeast(0f))
@@ -343,12 +351,14 @@ fun NativeSpikeBlocksEditor(
                             NativeSpikeBlockTile(
                                 block = placed.block, ink = ink, compact = true,
                                 valueText = placed.value.takeIf { placed.block.value != null },
-                                modifier = Modifier.offset {
-                                    IntOffset(placed.x.roundToInt(), placed.y.roundToInt())
-                                }.clickable(enabled = placed.block.value != null) {
+                                onValueClick = {
                                     editInstance = placed.instance
                                     editValue = placed.value
                                     showValueDialog = true
+                                },
+                                onBlockSize = { placedSizes[placed.instance] = it },
+                                modifier = Modifier.offset {
+                                    IntOffset(placed.x.roundToInt(), placed.y.roundToInt())
                                 }.pointerInput(placed.instance, workspaceZoom) {
                                     detectDragGestures(
                                         onDragStart = {
@@ -418,6 +428,8 @@ private fun NativeSpikeBlockTile(
     ink: Color,
     compact: Boolean,
     valueText: String? = block.value,
+    onValueClick: (() -> Unit)? = null,
+    onBlockSize: ((IntSize) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val shape = when (block.shape) {
@@ -433,7 +445,7 @@ private fun NativeSpikeBlockTile(
             Box(Modifier.padding(start = 17.dp).size(24.dp, 5.dp).background(block.color, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)))
         }
         Row(
-            Modifier.fillMaxWidth().background(block.color, shape)
+            Modifier.fillMaxWidth().onGloballyPositioned { onBlockSize?.invoke(it.size) }.background(block.color, shape)
                 .border(1.dp, block.color.copy(alpha = .9f), shape)
                 .padding(horizontal = if (compact) 8.dp else 7.dp, vertical = if (compact) 6.dp else 7.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -445,9 +457,16 @@ private fun NativeSpikeBlockTile(
             )
             if (valueText != null) {
                 Spacer(Modifier.width(5.dp))
-                Surface(color = Color.White, shape = RoundedCornerShape(50)) {
+                Surface(
+                    color = Color.White,
+                    shape = RoundedCornerShape(50),
+                    modifier = if (onValueClick != null) Modifier.clickable { onValueClick() } else Modifier
+                ) {
                     Text(valueText, color = Color(0xFF263238), fontSize = 9.sp,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp))
+                }
+                if (block.valueSuffix.isNotBlank()) {
+                    Text(block.valueSuffix, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
