@@ -275,9 +275,11 @@ fun NativeSpikeBlocksEditor(
             val parentId = slot?.key?.substringBefore(":")?.toLongOrNull()
             val slotName = slot?.key?.substringAfter(":")
             val instance = System.nanoTime()
-            val slotPoint = slot?.value?.let { workspacePoint(it.center) }
-            val dropX = slotPoint?.x?.minus(12f) ?: p.x
-            val dropY = slotPoint?.y?.minus(12f) ?: p.y
+            val slotPoint = slot?.value?.let {
+                workspacePoint(Offset(it.left + 14f, it.top + 24f))
+            }
+            val dropX = slotPoint?.x ?: p.x
+            val dropY = slotPoint?.y ?: p.y
             val item = PlacedSpikeBlock(
                 instance, block,
                 dropX.coerceAtLeast(0f), dropY.coerceAtLeast(0f),
@@ -624,7 +626,7 @@ private fun NativeSpikeBlockTile(
             Box(Modifier.padding(start = 17.dp).size(24.dp, 5.dp).background(block.color, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)))
         }
         Row(
-            Modifier.then(if (compact && intrinsicBlock) Modifier.wrapContentWidth() else Modifier.fillMaxWidth())
+            Modifier.then(if (intrinsicBlock) Modifier.wrapContentWidth() else Modifier.fillMaxWidth())
                 .background(block.color, shape)
                 .border(1.dp, block.color.copy(alpha = .9f), shape)
                 .padding(horizontal = if (compact) 8.dp else 7.dp, vertical = if (compact) 6.dp else 7.dp),
@@ -732,7 +734,7 @@ private fun NativeSpikeBlockTile(
                 Box(
                     Modifier.fillMaxWidth()
                         .padding(start = 12.dp, end = 3.dp, top = 2.dp)
-                        .height(if (compact) 52.dp else 58.dp)
+                        .height(if (compact) 104.dp else 112.dp)
                         .background(block.color.copy(alpha = .82f), RoundedCornerShape(4.dp))
                         .border(1.dp, Color.White.copy(alpha = .28f), RoundedCornerShape(4.dp))
                         .onGloballyPositioned { onSlotBounds?.invoke(if (branch == 0) "do" else "else", it.boundsInRoot()) },
