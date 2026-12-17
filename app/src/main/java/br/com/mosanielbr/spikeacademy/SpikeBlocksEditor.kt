@@ -339,7 +339,8 @@ fun NativeSpikeBlocksEditor(
                 val parentId = entry.key.substringBefore(":").toLongOrNull()
                 val slotName = entry.key.substringAfter(":")
                 val parent = program.firstOrNull { it.instance == parentId }
-                parent != null &&
+                parentId != null &&
+                    parent != null &&
                     parentId != instance &&
                     parentId !in descendants &&
                     when (slotName) {
