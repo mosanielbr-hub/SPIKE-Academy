@@ -49,6 +49,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             var isDark by remember { mutableStateOf(preferences.getBoolean("dark_theme", false)) }
             var userName by remember { mutableStateOf(preferences.getString("user_name", "") ?: "") }
+            var completedLessons by remember {
+                mutableStateOf(preferences.getStringSet("completed_lessons", emptySet())?.toSet() ?: emptySet())
+            }
 
             MaterialTheme(colorScheme = if (isDark) InventorDark else SpikeLight) {
                 AcademyApp(
@@ -61,6 +64,11 @@ class MainActivity : ComponentActivity() {
                     onNameChange = {
                         userName = it
                         preferences.edit().putString("user_name", it).apply()
+                    },
+                    completedLessons = completedLessons,
+                    onLessonCompleted = { lessonId ->
+                        completedLessons = completedLessons + lessonId
+                        preferences.edit().putStringSet("completed_lessons", completedLessons).apply()
                     }
                 )
             }
