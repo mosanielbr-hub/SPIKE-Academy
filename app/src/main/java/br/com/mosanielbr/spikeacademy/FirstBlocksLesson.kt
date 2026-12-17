@@ -383,9 +383,8 @@ private fun SpikeEditorWorkspace(
     val accent = if (isDark) Color(0xFF42D7E8) else Color(0xFF159CC7)
     val text = if (isDark) Color(0xFFF4F7FC) else Color(0xFF172B45)
     val panel = if (isDark) Color(0xFF192438) else Color(0xFFF1F7FB)
-    var webView by remember { mutableStateOf<android.webkit.WebView?>(null) }
-    var pageReady by remember { mutableStateOf(false) }
-    var blockCount by remember { mutableStateOf(0) }
+    var editor by remember { mutableStateOf<android.webkit.WebView?>(null) }
+    var ready by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(if (isDark) Color(0xFF101827) else Color.White)) {
         Row(
@@ -393,11 +392,9 @@ private fun SpikeEditorWorkspace(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            TextButton(onClick = onExit) {
-                Text("← SAIR DA LIÇÃO", color = accent, fontWeight = FontWeight.Bold)
-            }
+            TextButton(onClick = onExit) { Text("← SAIR DA LIÇÃO", color = accent, fontWeight = FontWeight.Bold) }
             Text("SPIKE PRIME · BLOCOS", color = text, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
-            Text(if (pageReady) "OFFLINE" else "CARREGANDO", color = Color(0xFF20A66A), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+            Text(if (ready) "OFFLINE" else "CARREGANDO", color = Color(0xFF20A66A), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
         }
 
         androidx.compose.ui.viewinterop.AndroidView(
@@ -408,47 +405,36 @@ private fun SpikeEditorWorkspace(
                     settings.domStorageEnabled = true
                     settings.allowFileAccess = true
                     settings.allowContentAccess = true
+                    settings.allowFileAccessFromFileURLs = true
+                    settings.allowUniversalAccessFromFileURLs = false
                     settings.useWideViewPort = true
                     settings.loadWithOverviewMode = true
-                    settings.setSupportZoom(true)
-                    settings.builtInZoomControls = false
-                    settings.displayZoomControls = false
+                    settings.setSupportZoom(false)
+                    settings.cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
                     isVerticalScrollBarEnabled = false
                     isHorizontalScrollBarEnabled = false
-                    setBackgroundColor(if (isDark) android.graphics.Color.rgb(18, 23, 29) else android.graphics.Color.rgb(247, 249, 251))
+                    setBackgroundColor(android.graphics.Color.rgb(247, 248, 250))
                     webChromeClient = object : android.webkit.WebChromeClient() {
                         override fun onConsoleMessage(message: android.webkit.ConsoleMessage): Boolean {
-                            android.util.Log.d("SpikeBlockly", "${message.message()} @${message.lineNumber()}")
+                            android.util.Log.d("SpikeAcademyBlocks", "${message.message()} @${message.lineNumber()}")
                             return true
                         }
                     }
                     webViewClient = object : android.webkit.WebViewClient() {
                         override fun onPageFinished(view: android.webkit.WebView, url: String) {
-                            val theme = if (isDark) "dark" else "light"
-                            val js = """
-                                (function() {
-                                  document.documentElement.setAttribute('data-theme', '$theme');
-                                  var b = document.getElementById('tabBlocks');
-                                  if (b) b.click();
-                                  setTimeout(function() {
-                                    if (window.Blockly && Blockly.getMainWorkspace) {
-                                      var w = Blockly.getMainWorkspace();
-                                      if (w) Blockly.svgResize(w);
-                                    }
-                                  }, 500);
-                                })();
-                            """.trimIndent()
-                            view.evaluateJavascript(js) {
-                                pageReady = true
+                            view.evaluateJavascript(
+                                "typeof window.spikeWorkspace !== 'undefined' && !!window.spikeWorkspace",
+                            ) { result ->
+                                ready = result == "true"
+                                if (!ready) android.util.Log.e("SpikeAcademyBlocks", "Scratch Blocks workspace did not initialize.")
                             }
                         }
                     }
-                    val html = buildSpikeAcademyBlocklyHtml(ctx, isDark)
-                    loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
-                    webView = this
+                    editor = this
+                    loadUrl("file:///android_asset/spike-editor/index.html")
                 }
             },
-            update = { webView = it }
+            update = { editor = it }
         )
 
         Row(
@@ -458,60 +444,21 @@ private fun SpikeEditorWorkspace(
         ) {
             Button(
                 onClick = {
-                    webView?.evaluateJavascript(
-                        "document.querySelectorAll('#blocklyDiv .blocklyDraggable').length.toString()"
-                    ) { result ->
-                        val count = result?.trim()?.trim('"')?.toIntOrNull() ?: 0
-                        blockCount = count
+                    editor?.evaluateJavascript("window.getSpikeBlockCount ? window.getSpikeBlockCount() : 0") { result ->
+                        val count = result?.toIntOrNull() ?: 0
                         if (count >= 5) onVerify(true)
                         else Toast.makeText(context, "Monte a sequência com pelo menos 5 blocos antes de verificar.", Toast.LENGTH_LONG).show()
                     }
                 },
                 modifier = Modifier.weight(1f).height(44.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = accent)
+                colors = ButtonDefaults.buttonColors(containerColor = accent),
+                enabled = ready
             ) { Text("VERIFICAR", color = Color(0xFF07131C), fontWeight = FontWeight.Bold) }
-
             TextButton(
-                onClick = {
-                    webView?.evaluateJavascript(
-                        "if(window.Blockly && Blockly.getMainWorkspace) Blockly.getMainWorkspace().clear();"
-                    , null)
-                    blockCount = 0
-                }
+                onClick = { editor?.evaluateJavascript("window.clearSpikeWorkspace && window.clearSpikeWorkspace()", null) }
             ) { Text("LIMPAR", color = text, fontWeight = FontWeight.Bold) }
         }
     }
-}
-
-private fun buildSpikeAcademyBlocklyHtml(context: Context, isDark: Boolean): String {
-    val names = listOf(
-        "spike_editor_part1.txt",
-        "spike_editor_part2.txt",
-        "spike_editor_part3.txt",
-        "spike_editor_part4.txt"
-    )
-    val source = buildString {
-        names.forEach { name ->
-            context.assets.open(name).bufferedReader(Charsets.UTF_8).use { append(it.readText()) }
-        }
-    }
-    val academyCss = """
-        <style>
-          html, body { width:100%; height:100%; margin:0; overflow:hidden; }
-          body { min-height:0 !important; }
-          .top, .simcol, .pane-head, .gen, #confirmBar { display:none !important; }
-          .app { display:block !important; height:100% !important; min-height:0 !important; }
-          .work { display:block !important; height:100% !important; min-height:0 !important; padding:0 !important; }
-          .code-pane { display:flex !important; height:100% !important; min-height:0 !important; border:0 !important; border-radius:0 !important; }
-          .code-body, .tabpanel, #panelBlocks { display:flex !important; flex:1 1 auto !important; min-height:0 !important; height:100% !important; }
-          #panelPy, #panelPi { display:none !important; }
-          #blocklyDiv { display:block !important; flex:1 1 auto !important; width:100% !important; height:100% !important; min-height:0 !important; touch-action:none; }
-          .blocklySvg { touch-action:none; }
-        </style>
-    """.trimIndent()
-    return source
-        .replace(Regex("<link[^>]+fonts\\.googleapis\\.com[^>]*>", RegexOption.IGNORE_CASE), "")
-        .plus(academyCss)
 }
 @Composable
 private fun LessonSectionLabel(label: String, color: Color) {
