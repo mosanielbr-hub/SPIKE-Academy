@@ -386,6 +386,14 @@ private fun SpikeEditorWorkspace(
     val panel = if (isDark) Color(0xFF192438) else Color(0xFFF1F7FB)
     var editor by remember { mutableStateOf<android.webkit.WebView?>(null) }
     var ready by remember { mutableStateOf(false) }
+    val assetLoader = remember {
+        androidx.webkit.WebViewAssetLoader.Builder()
+            .addPathHandler(
+                "/assets/",
+                androidx.webkit.WebViewAssetLoader.AssetsPathHandler(context)
+            )
+            .build()
+    }
 
     Column(Modifier.fillMaxSize().background(if (isDark) Color(0xFF101827) else Color.White)) {
         Row(
@@ -404,10 +412,8 @@ private fun SpikeEditorWorkspace(
                 android.webkit.WebView(ctx).apply {
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
-                    settings.allowFileAccess = true
-                    settings.allowContentAccess = true
-                    settings.allowFileAccessFromFileURLs = true
-                    settings.allowUniversalAccessFromFileURLs = false
+                    settings.allowFileAccess = false
+                    settings.allowContentAccess = false
                     settings.useWideViewPort = true
                     settings.loadWithOverviewMode = true
                     settings.setSupportZoom(false)
@@ -422,6 +428,13 @@ private fun SpikeEditorWorkspace(
                         }
                     }
                     webViewClient = object : android.webkit.WebViewClient() {
+                        override fun shouldInterceptRequest(
+                            view: android.webkit.WebView,
+                            request: android.webkit.WebResourceRequest
+                        ): android.webkit.WebResourceResponse? {
+                            return assetLoader.shouldInterceptRequest(request.url)
+                        }
+
                         override fun onPageFinished(view: android.webkit.WebView, url: String) {
                             view.evaluateJavascript(
                                 "typeof window.spikeWorkspace !== 'undefined' && !!window.spikeWorkspace",
@@ -432,7 +445,7 @@ private fun SpikeEditorWorkspace(
                         }
                     }
                     editor = this
-                    loadUrl("file:///android_asset/spike-editor/index.html")
+                    loadUrl("https://appassets.androidplatform.net/assets/spike-editor/index.html")
                 }
             },
             update = { editor = it }
