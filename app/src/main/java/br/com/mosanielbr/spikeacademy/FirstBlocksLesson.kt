@@ -107,7 +107,7 @@ fun FirstBlocksLesson(
         }
 
         AndroidView(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             factory = { viewContext ->
                 WebView(viewContext).apply {
                     settings.javaScriptEnabled = true
