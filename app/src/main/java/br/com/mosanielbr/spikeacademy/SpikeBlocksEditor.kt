@@ -296,6 +296,7 @@ fun NativeSpikeBlocksEditor(
     fun finishBlockDrag(instance: Long, rootPoint: Offset) {
         val index = program.indexOfFirst { it.instance == instance }
         if (index < 0) return
+
         if (paletteBounds.contains(rootPoint)) {
             val removed = program[index]
             val lowerSegment = program.filter {
@@ -308,58 +309,123 @@ fun NativeSpikeBlocksEditor(
             }
             program.filter { it.parentInstance == instance }.forEach { child ->
                 val childIndex = program.indexOfFirst { it.instance == child.instance }
-                if (childIndex >= 0) program[childIndex] = child.copy(
-                    parentInstance = null,
-                    parentSlot = null,
-                    stackId = System.nanoTime()
-                )
+                if (childIndex >= 0) {
+                    program[childIndex] = child.copy(
+                        parentInstance = null,
+                        parentSlot = null,
+                        stackId = System.nanoTime()
+                    )
+                }
             }
             selectedOptions.remove(instance)
+            placedBounds.remove(instance)
             program.removeAt(index)
             checked = false
             return
         }
+
         val moving = program[index]
         val current = workspacePoint(rootPoint)
         var x = current.x
         var y = current.y
+        val descendants = nestedDescendants(instance)
+
+        // A dragged block can be moved between faça/senão, inserted into a value socket,
+        // or detached from a container by dropping it on the free workspace.
+        val destination = containerSlotBounds.entries.firstOrNull { entry ->
+            if (!entry.value.contains(rootPoint)) {
+                false
+            } else {
+                val parentId = entry.key.substringBefore(":").toLongOrNull()
+                val slotName = entry.key.substringAfter(":")
+                val parent = program.firstOrNull { it.instance == parentId }
+                parent != null &&
+                    parentId != instance &&
+                    parentId !in descendants &&
+                    when (slotName) {
+                        "input" -> moving.block.output != null &&
+                            (parent.block.shape == SpikeShape.CONTAINER ||
+                                parent.block.shape == SpikeShape.BOOLEAN ||
+                                parent.block.value != null)
+                        else -> moving.block.shape in setOf(
+                            SpikeShape.HAT,
+                            SpikeShape.STATEMENT,
+                            SpikeShape.CONTAINER
+                        )
+                    }
+            }
+        }
+
+        val destinationParentId = destination?.key?.substringBefore(":")?.toLongOrNull()
+        val destinationSlotName = destination?.key?.substringAfter(":")
+        val oldSlotBounds = moving.parentInstance?.let { parentId ->
+            moving.parentSlot?.let { slotName ->
+                containerSlotBounds["$parentId:$slotName"]
+            }
+        }
+        val detachFromContainer = moving.parentInstance != null &&
+            destination == null &&
+            (oldSlotBounds == null || !oldSlotBounds.contains(rootPoint))
+
+        val finalParentId = destinationParentId ?: if (detachFromContainer) null else moving.parentInstance
+        val finalSlotName = destinationSlotName ?: if (detachFromContainer) null else moving.parentSlot
+
         var targetStackId: Long? = null
-        // Snap only compatible statement connectors: a hat/statement can connect to
-        // another statement's previous connector. Value/boolean blocks remain free
-        // expression shapes and cannot connect to statement stacks.
         if (moving.block.hasPrevious) {
-            val target = program.filter { it.instance != instance && it.block.hasNext && it.stackId != moving.stackId && it.block.shape in setOf(SpikeShape.HAT, SpikeShape.STATEMENT, SpikeShape.CONTAINER) && it.parentInstance == moving.parentInstance && it.parentSlot == moving.parentSlot }
-                .map { candidate ->
-                    val h = placedSizes[candidate.instance]?.height?.toFloat() ?: with(density) { 48.dp.toPx() }
-                    candidate to Offset(candidate.x, candidate.y + h - with(density) { 4.dp.toPx() })
-                }
-                .minByOrNull { (_, point) -> (point - Offset(x, y)).getDistance() }
+            val target = program.filter {
+                it.instance != instance &&
+                    it.instance !in descendants &&
+                    it.block.hasNext &&
+                    it.stackId != moving.stackId &&
+                    it.block.shape in setOf(
+                        SpikeShape.HAT,
+                        SpikeShape.STATEMENT,
+                        SpikeShape.CONTAINER
+                    ) &&
+                    it.parentInstance == finalParentId &&
+                    it.parentSlot == finalSlotName
+            }.map { candidate ->
+                val height = placedSizes[candidate.instance]?.height?.toFloat()
+                    ?: with(density) { 48.dp.toPx() }
+                candidate to Offset(
+                    candidate.x,
+                    candidate.y + height - with(density) { 4.dp.toPx() }
+                )
+            }.minByOrNull { (_, point) -> (point - Offset(x, y)).getDistance() }
+
             if (target != null && (target.second - Offset(x, y)).getDistance() <= snapDistance) {
                 x = target.second.x
                 y = target.second.y
                 targetStackId = target.first.stackId
             }
         }
+
         val dx = x - moving.x
         val dy = y - moving.y
         val oldStackId = moving.stackId
         val newStackId = targetStackId ?: System.nanoTime()
-        val movingIds = program.filter {
+        val movingStackIds = program.filter {
             it.stackId == oldStackId && it.y >= moving.y - 1f
         }.map { it.instance }.toSet()
+
         program.indices.forEach { i ->
             val item = program[i]
-            if (item.instance in movingIds) {
-                program[i] = item.copy(
-                    x = (item.x + dx).coerceAtLeast(0f),
-                    y = (item.y + dy).coerceAtLeast(0f),
-                    stackId = newStackId
-                )
-            } else if (item.instance in nestedDescendants(instance)) {
-                program[i] = item.copy(
-                    x = (item.x + dx).coerceAtLeast(0f),
-                    y = (item.y + dy).coerceAtLeast(0f)
-                )
+            when {
+                item.instance in movingStackIds -> {
+                    program[i] = item.copy(
+                        x = (item.x + dx).coerceAtLeast(0f),
+                        y = (item.y + dy).coerceAtLeast(0f),
+                        stackId = newStackId,
+                        parentInstance = finalParentId,
+                        parentSlot = finalSlotName
+                    )
+                }
+                item.instance in descendants -> {
+                    program[i] = item.copy(
+                        x = (item.x + dx).coerceAtLeast(0f),
+                        y = (item.y + dy).coerceAtLeast(0f)
+                    )
+                }
             }
         }
         checked = false
