@@ -1,5 +1,4 @@
 import * as ScratchBlocks from '@scratch/scratch-blocks';
-import '@scratch/scratch-blocks/dist/main.css';
 import './style.css';
 
 const B = ScratchBlocks.Blocks;
@@ -85,6 +84,11 @@ define('spike_force', function () {
 define('spike_tilt', function () {
   this.appendDummyInput().appendField('sensor de inclinação').appendField(dropdown([['cima','UP'],['baixo','DOWN'],['esquerda','LEFT'],['direita','RIGHT']]),'DIRECTION');
   this.setOutput(true,'Boolean'); this.setColour('#32BBD0');
+});
+
+define('spike_variable', function () {
+  this.appendDummyInput().appendField(new ScratchBlocks.FieldTextInput('variável'), 'NAME');
+  this.setOutput(true, 'Number'); this.setColour('#F39C35');
 });
 
 const toolbox = document.getElementById('toolbox');
