@@ -1,0 +1,9 @@
+{
+  "name": "spike-academy-block-editor",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": { "build": "vite build" },
+  "dependencies": { "@scratch/scratch-blocks": "16.0.1" },
+  "devDependencies": { "vite": "6.4.1" }
+}
