@@ -265,7 +265,15 @@ fun NativeSpikeBlocksEditor(
             val parentId = slot?.key?.substringBefore(":")?.toLongOrNull()
             val slotName = slot?.key?.substringAfter(":")
             val instance = System.nanoTime()
-            val item = PlacedSpikeBlock(instance, block, p.x.coerceAtLeast(0f), p.y.coerceAtLeast(0f), parentInstance = parentId, parentSlot = slotName)
+            val slotPoint = slot?.value?.let { workspacePoint(it.center) }
+            val dropX = slotPoint?.x?.minus(12f) ?: p.x
+            val dropY = slotPoint?.y?.minus(12f) ?: p.y
+            val item = PlacedSpikeBlock(
+                instance, block,
+                dropX.coerceAtLeast(0f), dropY.coerceAtLeast(0f),
+                parentInstance = parentId, parentSlot = slotName,
+                stackId = parentId ?: instance
+            )
             program.add(item)
             block.valueOptions.firstOrNull()?.let { selectedOptions[item.instance] = it }
             checked = false
@@ -597,9 +605,8 @@ private fun NativeSpikeBlockTile(
         block.category == "Variáveis" ||
         block.category == "Operadores"
     val tileWidth = when {
-        compact && intrinsicBlock -> Modifier.widthIn(min = 88.dp, max = 300.dp).wrapContentWidth()
+        intrinsicBlock -> Modifier.widthIn(min = if (compact) 76.dp else 88.dp, max = if (compact) 300.dp else 250.dp).wrapContentWidth()
         compact -> Modifier.widthIn(min = 150.dp, max = 270.dp).wrapContentWidth()
-        intrinsicBlock -> Modifier.fillMaxWidth()
         else -> Modifier.fillMaxWidth()
     }
     Column(modifier.then(tileWidth).onGloballyPositioned { onBlockSize?.invoke(it.size) }) {
@@ -706,7 +713,7 @@ private fun NativeSpikeBlockTile(
                 Box(
                     Modifier.fillMaxWidth()
                         .padding(start = 12.dp, end = 3.dp, top = 2.dp)
-                        .height(if (compact) 35.dp else 42.dp)
+                        .height(if (compact) 52.dp else 58.dp)
                         .background(block.color.copy(alpha = .82f), RoundedCornerShape(4.dp))
                         .border(1.dp, Color.White.copy(alpha = .28f), RoundedCornerShape(4.dp))
                         .onGloballyPositioned { onSlotBounds?.invoke(if (branch == 0) "do" else "else", it.boundsInRoot()) },
