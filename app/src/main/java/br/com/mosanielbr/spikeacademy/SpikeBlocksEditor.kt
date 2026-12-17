@@ -617,6 +617,26 @@ private fun NativeSpikeBlockTile(
                 }
             }
         }
+        if (block.containerBranches > 0) {
+            repeat(block.containerBranches) { branch ->
+                Box(
+                    Modifier.fillMaxWidth()
+                        .padding(start = 12.dp, end = 3.dp, top = 2.dp)
+                        .height(if (compact) 35.dp else 42.dp)
+                        .background(block.color.copy(alpha = .82f), RoundedCornerShape(4.dp))
+                        .border(1.dp, Color.White.copy(alpha = .28f), RoundedCornerShape(4.dp)),
+                    contentAlignment = Alignment.TopStart
+                ) {
+                    Text(
+                        if (block.containerBranches == 2 && branch == 1) "senão" else "faça",
+                        color = Color.White.copy(alpha = .9f),
+                        fontSize = if (compact) 8.sp else 9.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 5.dp, top = 3.dp)
+                    )
+                }
+            }
+        }
         if (block.shape == SpikeShape.STATEMENT || block.shape == SpikeShape.CONTAINER || block.shape == SpikeShape.HAT) {
             Box(Modifier.padding(start = 17.dp).size(24.dp, 5.dp).background(block.color, RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp)))
         }
