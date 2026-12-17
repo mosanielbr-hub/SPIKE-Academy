@@ -74,10 +74,14 @@ fun AcademyApp(
     isDark: Boolean,
     onThemeChange: (Boolean) -> Unit,
     userName: String,
-    onNameChange: (String) -> Unit
+    onNameChange: (String) -> Unit,
+    completedLessons: Set<String>,
+    onLessonCompleted: (String) -> Unit
 ) {
     val p = palette(isDark)
     var selectedTab by remember { mutableIntStateOf(0) }
+    var activeLesson by remember { mutableStateOf(false) }
+    val firstLessonCompleted = "u1_l1" in completedLessons
     var showNameDialog by remember { mutableStateOf(userName.isBlank()) }
     var nameDraft by remember { mutableStateOf(userName) }
 
@@ -116,35 +120,45 @@ fun AcademyApp(
         )
     }
 
-    Scaffold(
-        containerColor = p.background,
-        bottomBar = {
-            NavigationBar(containerColor = p.surface, contentColor = p.text) {
-                tabs.forEachIndexed { index, tab ->
-                    NavigationBarItem(
-                        selected = selectedTab == index,
-                        onClick = { selectedTab = index },
-                        icon = { Text(tab.symbol, fontSize = 20.sp, fontWeight = FontWeight.Bold) },
-                        label = { Text(tab.label, fontSize = 10.sp, maxLines = 1) }
-                    )
+    if (activeLesson) {
+        FirstBlocksLesson(
+            isDark = isDark,
+            userName = userName,
+            alreadyCompleted = firstLessonCompleted,
+            onBack = { activeLesson = false },
+            onCompleted = { onLessonCompleted("u1_l1") }
+        )
+    } else {
+        Scaffold(
+            containerColor = p.background,
+            bottomBar = {
+                NavigationBar(containerColor = p.surface, contentColor = p.text) {
+                    tabs.forEachIndexed { index, tab ->
+                        NavigationBarItem(
+                            selected = selectedTab == index,
+                            onClick = { selectedTab = index },
+                            icon = { Text(tab.symbol, fontSize = 20.sp, fontWeight = FontWeight.Bold) },
+                            label = { Text(tab.label, fontSize = 10.sp, maxLines = 1) }
+                        )
+                    }
                 }
             }
-        }
-    ) { padding ->
-        when (selectedTab) {
-            0 -> LearningScreen(Modifier.padding(padding), p, userName)
-            1 -> SimpleSectionScreen(Modifier.padding(padding), p, "MÃO NA MASSA", "Aprenda fazendo", "Desafios curtos para testar sua lógica e interpretar programas.", listOf("Monte uma sequência", "Encontre o erro", "Escolha o comando correto"))
-            2 -> SimpleSectionScreen(Modifier.padding(padding), p, "GUIA DE REFERÊNCIA", "Biblioteca SPIKE", "Consulte conceitos e componentes usados na programação do robô.", listOf("Motores e movimento", "Sensores", "Controle e lógica", "Variáveis e operadores"))
-            else -> SettingsScreen(
-                Modifier.padding(padding), p, isDark, onThemeChange, userName,
-                onEditName = { nameDraft = userName; showNameDialog = true }
-            )
+        ) { padding ->
+            when (selectedTab) {
+                0 -> LearningScreen(Modifier.padding(padding), p, userName, firstLessonCompleted) { activeLesson = true }
+                1 -> SimpleSectionScreen(Modifier.padding(padding), p, "MÃO NA MASSA", "Aprenda fazendo", "Desafios curtos para testar sua lógica e interpretar programas.", listOf("Monte uma sequência", "Encontre o erro", "Escolha o comando correto"))
+                2 -> SimpleSectionScreen(Modifier.padding(padding), p, "GUIA DE REFERÊNCIA", "Biblioteca SPIKE", "Consulte conceitos e componentes usados na programação do robô.", listOf("Motores e movimento", "Sensores", "Controle e lógica", "Variáveis e operadores"))
+                else -> SettingsScreen(
+                    Modifier.padding(padding), p, isDark, onThemeChange, userName,
+                    onEditName = { nameDraft = userName; showNameDialog = true }
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun LearningScreen(modifier: Modifier, p: AcademyPalette, userName: String) {
+private fun LearningScreen(modifier: Modifier, p: AcademyPalette, userName: String, lessonCompleted: Boolean, onStartLesson: () -> Unit) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
         Spacer(Modifier.height(22.dp))
         BrandHeader(p)
@@ -156,18 +170,18 @@ private fun LearningScreen(modifier: Modifier, p: AcademyPalette, userName: Stri
         Text("Aprenda programação, experimente e descubra o que seu SPIKE Prime pode fazer.", color = p.muted, fontSize = 14.sp, lineHeight = 21.sp)
         Spacer(Modifier.height(22.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            QuickStat("AULAS", "0 / 6", p.primary, p, Modifier.weight(1f))
-            QuickStat("PROGRESSO", "0%", p.secondary, p, Modifier.weight(1f))
+            QuickStat("AULAS", if (lessonCompleted) "1 / 6" else "0 / 6", p.primary, p, Modifier.weight(1f))
+            QuickStat("PROGRESSO", if (lessonCompleted) "17%" else "0%", p.secondary, p, Modifier.weight(1f))
         }
         Spacer(Modifier.height(24.dp))
-        Card(colors = CardDefaults.cardColors(containerColor = p.primary), shape = RoundedCornerShape(24.dp)) {
+        Card(Modifier.fillMaxWidth().clickable { onStartLesson() }, colors = CardDefaults.cardColors(containerColor = p.primary), shape = RoundedCornerShape(24.dp)) {
             Column(Modifier.padding(20.dp)) {
                 Text("SUA PRIMEIRA MISSÃO", color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                 Spacer(Modifier.height(8.dp))
                 Text("Conheça a lógica\npor trás dos blocos.", color = Color.White, fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.height(14.dp))
                 Surface(color = Color.White, shape = RoundedCornerShape(50)) {
-                    Text("COMEÇAR A APRENDER  →", Modifier.padding(horizontal = 15.dp, vertical = 10.dp), color = Color(0xFF9B3F1D), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(if (lessonCompleted) "REVISAR LIÇÃO  →" else "COMEÇAR A APRENDER  →", Modifier.padding(horizontal = 15.dp, vertical = 10.dp), color = Color(0xFF9B3F1D), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
                 }
             }
         }
@@ -178,7 +192,7 @@ private fun LearningScreen(modifier: Modifier, p: AcademyPalette, userName: Stri
             Text("01 — 06", color = p.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(12.dp))
-        UnitCard("01", "Primeiros passos", "Lógica, blocos e sequência de comandos", "PRÓXIMA ETAPA", p.primary, false, p)
+        UnitCard("01", "Primeiros passos", "Lógica, blocos e sequência de comandos", if (lessonCompleted) "LIÇÃO 01 CONCLUÍDA" else "PRÓXIMA ETAPA", p.primary, false, p, onStartLesson)
         UnitCard("02", "Motores e movimento", "Portas, potência, direção e duração", "EM BREVE", p.secondary, true, p)
         UnitCard("03", "Sensores", "Leitura de dados e interação com o ambiente", "EM BREVE", p.secondary, true, p)
         UnitCard("04", "Estruturas de controle", "Condições, comparações e repetições", "EM BREVE", p.primary, true, p)
@@ -218,8 +232,8 @@ private fun QuickStat(label: String, value: String, accent: Color, p: AcademyPal
 }
 
 @Composable
-private fun UnitCard(number: String, title: String, subtitle: String, status: String, accent: Color, locked: Boolean, p: AcademyPalette) {
-    Card(Modifier.fillMaxWidth().padding(bottom = 10.dp), colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(18.dp)) {
+private fun UnitCard(number: String, title: String, subtitle: String, status: String, accent: Color, locked: Boolean, p: AcademyPalette, onClick: (() -> Unit)? = null) {
+    Card(Modifier.fillMaxWidth().padding(bottom = 10.dp).clickable(enabled = !locked && onClick != null) { onClick?.invoke() }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(18.dp)) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(accent.copy(alpha = 0.15f)).border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
                 Text(number, color = accent, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
