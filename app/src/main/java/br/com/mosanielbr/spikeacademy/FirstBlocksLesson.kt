@@ -493,7 +493,6 @@ private fun buildSpikeAcademyBlocklyHtml(context: Context, isDark: Boolean): Str
     val source = buildString {
         names.forEach { name ->
             context.assets.open(name).bufferedReader(Charsets.UTF_8).use { append(it.readText()) }
-            append("\\n")
         }
     }
     val academyCss = """
@@ -510,7 +509,9 @@ private fun buildSpikeAcademyBlocklyHtml(context: Context, isDark: Boolean): Str
           .blocklySvg { touch-action:none; }
         </style>
     """.trimIndent()
-    return source.replace("</script>", "</script>\\n$academyCss")
+    return source
+        .replace(Regex("<link[^>]+fonts\\.googleapis\\.com[^>]*>", RegexOption.IGNORE_CASE), "")
+        .plus(academyCss)
 }
 @Composable
 private fun LessonSectionLabel(label: String, color: Color) {
