@@ -340,6 +340,8 @@ fun NativeSpikeBlocksEditor(
                         var tileOrigin by remember(block.id) { mutableStateOf(Offset.Zero) }
                         NativeSpikeBlockTile(
                             block = block, ink = ink, compact = false,
+                            valueText = block.value.takeIf { block.valueOptions.isEmpty() },
+                            selectedOption = block.valueOptions.firstOrNull(),
                             modifier = Modifier
                                 .onGloballyPositioned { tileOrigin = it.positionInRoot() }
                                 .pointerInput(block.id, workspaceBounds) {
