@@ -637,7 +637,8 @@ private fun NativeSpikeBlockTile(
                         .padding(start = 12.dp, end = 3.dp, top = 2.dp)
                         .height(if (compact) 35.dp else 42.dp)
                         .background(block.color.copy(alpha = .82f), RoundedCornerShape(4.dp))
-                        .border(1.dp, Color.White.copy(alpha = .28f), RoundedCornerShape(4.dp)),
+                        .border(1.dp, Color.White.copy(alpha = .28f), RoundedCornerShape(4.dp))
+                        .onGloballyPositioned { onSlotBounds?.invoke(if (branch == 0) "do" else "else", it.boundsInRoot()) },
                     contentAlignment = Alignment.TopStart
                 ) {
                     Text(
