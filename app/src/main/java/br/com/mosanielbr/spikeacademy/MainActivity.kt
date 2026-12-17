@@ -14,23 +14,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 
 private val SpikeLight = lightColorScheme(
-    primary = Color(0xFFFF6B35),
+    primary = Color(0xFF159CC7),
     onPrimary = Color.White,
-    secondary = Color(0xFF00A6A6),
-    background = Color(0xFFF5F6F8),
-    surface = Color.White,
-    onBackground = Color(0xFF202632),
-    onSurface = Color(0xFF202632)
+    secondary = Color(0xFFE5008A),
+    onSecondary = Color.White,
+    tertiary = Color(0xFF087EAA),
+    background = Color(0xFFFFFFFF),
+    surface = Color(0xFFFFFFFF),
+    surfaceVariant = Color(0xFFF1F7FB),
+    onBackground = Color(0xFF172B45),
+    onSurface = Color(0xFF172B45),
+    onSurfaceVariant = Color(0xFF65758B)
 )
 
 private val InventorDark = darkColorScheme(
-    primary = Color(0xFFFF914D),
-    onPrimary = Color(0xFF21170F),
-    secondary = Color(0xFF35C6B0),
-    background = Color(0xFF151B27),
-    surface = Color(0xFF222B3B),
-    onBackground = Color(0xFFF3F5F8),
-    onSurface = Color(0xFFF3F5F8)
+    primary = Color(0xFF42D7E8),
+    onPrimary = Color(0xFF08212B),
+    secondary = Color(0xFFA855F7),
+    onSecondary = Color.White,
+    tertiary = Color(0xFFC084FC),
+    background = Color(0xFF101827),
+    surface = Color(0xFF192438),
+    surfaceVariant = Color(0xFF24334B),
+    onBackground = Color(0xFFF4F7FC),
+    onSurface = Color(0xFFF4F7FC),
+    onSurfaceVariant = Color(0xFFAAB8CC)
 )
 
 class MainActivity : ComponentActivity() {
