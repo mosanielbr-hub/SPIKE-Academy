@@ -428,10 +428,21 @@ fun NativeSpikeBlocksEditor(
                                             change.consume()
                                             dragPointer += amount
                                             val i = program.indexOfFirst { it.instance == placed.instance }
-                                            if (i >= 0) program[i] = program[i].copy(
-                                                x = (program[i].x + amount.x / workspaceZoom).coerceAtLeast(0f),
-                                                y = (program[i].y + amount.y / workspaceZoom).coerceAtLeast(0f)
-                                            )
+                                            if (i >= 0) {
+                                                val dx = amount.x / workspaceZoom
+                                                val dy = amount.y / workspaceZoom
+                                                val groupId = program[i].stackId
+                                                val movingIds = program.filter { it.stackId == groupId }.map { it.instance }.toSet()
+                                                program.indices.forEach { j ->
+                                                    val block = program[j]
+                                                    if (block.instance in movingIds || block.parentInstance == placed.instance) {
+                                                        program[j] = block.copy(
+                                                            x = (block.x + dx).coerceAtLeast(0f),
+                                                            y = (block.y + dy).coerceAtLeast(0f)
+                                                        )
+                                                    }
+                                                }
+                                            }
                                         },
                                         onDragEnd = { finishBlockDrag(placed.instance, dragPointer) }
                                     )
