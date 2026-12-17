@@ -43,13 +43,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.ui.viewinterop.AndroidView
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import android.webkit.WebChromeClient
-import android.webkit.ConsoleMessage
-import android.webkit.WebResourceRequest
-import android.webkit.WebResourceError
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
@@ -154,15 +147,13 @@ fun FirstBlocksLesson(
     if (stage == 3) {
         SpikeEditorWorkspace(
             isDark = isDark,
+            blocks = blocks,
+            expected = expected,
             onExit = onBack,
-            onVerify = { view ->
-                view.evaluateJavascript("window.__academyVerify ? window.__academyVerify() : false") { result ->
-                    if (result == "true") {
-                        onCompleted()
-                        onBack()
-                    } else {
-                        Toast.makeText(activity, "Programa incorreto. Ajuste os blocos e tente novamente.", Toast.LENGTH_SHORT).show()
-                    }
+            onVerify = { correct ->
+                if (correct) {
+                    onCompleted()
+                    onBack()
                 }
             }
         )
@@ -356,180 +347,64 @@ fun FirstBlocksLesson(
 @Composable
 private fun SpikeEditorWorkspace(
     isDark: Boolean,
+    blocks: List<LessonBlock>,
+    expected: List<String>,
     onExit: () -> Unit,
-    onVerify: (WebView) -> Unit
+    onVerify: (Boolean) -> Unit
 ) {
-    val context = LocalContext.current
-    val activity = context as? Activity
-    var webView by remember { mutableStateOf<WebView?>(null) }
-    var pageReady by remember { mutableStateOf(false) }
-    var pageError by remember { mutableStateOf<String?>(null) }
-    val accent = if (isDark) Color(0xFF42D7E8) else Color(0xFF078BD5)
+    val panel = if (isDark) Color(0xFF192438) else Color(0xFFF1F7FB)
+    val text = if (isDark) Color(0xFFF4F7FC) else Color(0xFF172B45)
+    val muted = if (isDark) Color(0xFFAAB8CC) else Color(0xFF65758B)
+    val accent = if (isDark) Color(0xFF42D7E8) else Color(0xFF159CC7)
+    val placedBlocks = remember { mutableStateListOf<String>() }
+    var checked by remember { mutableStateOf(false) }
+    var passed by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().background(Color.White)) {
+    Column(Modifier.fillMaxSize().background(if (isDark) Color(0xFF101827) else Color.White)) {
         Row(
-            Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 12.dp),
+            Modifier.fillMaxWidth().height(52.dp).background(panel).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            TextButton(onClick = onExit) { Text("SAIR DA LIÇÃO", color = accent, fontWeight = FontWeight.Bold) }
-            Button(
-                onClick = { webView?.let(onVerify) },
-                enabled = pageReady && pageError == null,
-                colors = ButtonDefaults.buttonColors(containerColor = accent)
-            ) { Text("VERIFICAR") }
+            TextButton(onClick = onExit) {
+                Text("← SAIR DA LIÇÃO", color = accent, fontWeight = FontWeight.Bold)
+            }
+            Text("PROGRAMAÇÃO EM BLOCOS", color = text, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+            Text("OFFLINE", color = Color(0xFF20A66A), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
         }
-        AndroidView(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            factory = { viewContext ->
-                WebView(viewContext).apply {
-                    settings.javaScriptEnabled = true
-                    settings.domStorageEnabled = true
-                    settings.allowFileAccess = true
-                    settings.allowContentAccess = true
-                    settings.useWideViewPort = true
-                    settings.loadWithOverviewMode = false
-                    settings.setSupportZoom(true)
-                    settings.builtInZoomControls = false
-                    settings.displayZoomControls = false
-                    isVerticalScrollBarEnabled = false
-                    isHorizontalScrollBarEnabled = false
-                    setBackgroundColor(android.graphics.Color.WHITE)
-                    webChromeClient = object : WebChromeClient() {
-                        override fun onConsoleMessage(message: ConsoleMessage): Boolean {
-                            if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
-                                pageError = "Erro no editor: ${message.message()} (linha ${message.lineNumber()})"
-                            }
-                            return true
+        Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Monte a sequência arrastando os blocos para a área do programa.", color = muted, fontSize = 12.sp)
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                SpikeBlockWorkspace(
+                    blocks = blocks,
+                    expected = expected,
+                    placedBlocks = placedBlocks,
+                    checked = checked,
+                    passed = passed,
+                    onCheck = {
+                        checked = true
+                        val correct = placedBlocks.size == expected.size &&
+                            placedBlocks.indices.all { placedBlocks[it] == expected[it] }
+                        if (correct) {
+                            passed = true
+                            onVerify(true)
                         }
-                    }
-                    webViewClient = object : WebViewClient() {
-                        override fun onPageFinished(view: WebView?, url: String?) {
-                            view?.evaluateJavascript(
-                                "if(window.__slsim && window.__slsim.setTab) window.__slsim.setTab('blocks');",
-                                null
-                            )
-                            pageReady = true
-                        }
-                        override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
-                            if (request?.isForMainFrame == true) {
-                                pageError = "Não foi possível carregar o editor: ${error?.description ?: "erro desconhecido"}"
-                            }
-                        }
-                    }
-                    loadDataWithBaseURL(
-                        "file:///android_asset/",
-                        buildSpikeEditorHtml(viewContext),
-                        "text/html",
-                        "UTF-8",
-                        null
-                    )
-                }.also { webView = it }
-            },
-            update = { }
-        )
-        pageError?.let { message ->
-            Surface(color = Color(0xFFFFE8E8), modifier = Modifier.fillMaxWidth()) {
-                Text(message, color = Color(0xFF9B1C1C), modifier = Modifier.padding(10.dp), fontSize = 11.sp)
+                    },
+                    onReset = {
+                        placedBlocks.clear()
+                        checked = false
+                    },
+                    panel = panel,
+                    text = text,
+                    muted = muted,
+                    accent = accent
+                )
+            }
+            if (checked && !passed) {
+                Text("Ainda não está correto. Confira a ordem dos blocos destacados e tente novamente.", color = Color(0xFFE34B4B), fontSize = 11.sp)
             }
         }
     }
-    DisposableEffect(activity) {
-        onDispose {
-            webView?.apply { stopLoading(); loadUrl("about:blank"); removeAllViews(); destroy() }
-            webView = null
-        }
-    }
-}
-
-private fun buildSpikeEditorHtml(context: Context): String {
-    val source = listOf(
-        "spike_editor_part1.txt",
-        "spike_editor_part2.txt",
-        "spike_editor_part3.txt",
-        "spike_editor_part4.txt"
-    ).joinToString("\n") { name ->
-        context.assets.open(name).bufferedReader(Charsets.UTF_8).use { it.readText() }
-    }
-
-    val editorCss = """
-        html, body { width:100%; height:100%; margin:0!important; padding:0!important; overflow:hidden!important; }
-        body { min-width:0!important; }
-        .app { display:flex!important; flex-direction:column!important; height:100vh!important; min-height:0!important; }
-        .top, .simcol { display:none!important; }
-        .work { display:flex!important; flex:1 1 auto!important; min-height:0!important; width:100%!important; height:100%!important; padding:0!important; margin:0!important; gap:0!important; overflow:hidden!important; }
-        .code-pane { display:flex!important; flex:1 1 auto!important; width:100%!important; height:100%!important; min-height:0!important; border:0!important; border-radius:0!important; }
-        .code-pane > .pane-head { display:none!important; }
-        .code-body { display:flex!important; flex:1 1 auto!important; min-height:0!important; height:100%!important; overflow:hidden!important; }
-        .tabpanel#panelBlocks:not([hidden]) { display:flex!important; flex:1 1 auto!important; min-height:0!important; height:100%!important; width:100%!important; }
-        .tabpanel#panelBlocks[hidden] { display:none!important; }
-        #blocklyDiv { display:block!important; flex:1 1 auto!important; width:100%!important; height:100%!important; min-height:0!important; touch-action:none; }
-        #genBox, #panelPy, #panelPi, .gen { display:none!important; }
-        .blocklyToolboxDiv { overflow-y:auto!important; }
-    """.trimIndent()
-
-    val toolboxReplacement = """
-        toolbox: (() => {
-          const definition = BLOCOS.TOOLBOX(S.cfg.tipo, camPort());
-          const allowed = {
-            'Eventos': new Set(['ev_inicio']),
-            'Motores': new Set(['spk_vel', 'spk_iniciar', 'mot_parar']),
-            'Controle': new Set(['ctl_esperar'])
-          };
-          definition.contents = definition.contents.filter(category =>
-            Object.prototype.hasOwnProperty.call(allowed, category.name)
-          );
-          definition.contents.forEach(category => {
-            category.contents = category.contents.filter(item =>
-              item.kind !== 'block' || allowed[category.name].has(item.type)
-            );
-            category.contents.forEach(item => {
-              if (item.type === 'spk_vel') {
-                item.fields = { ...(item.fields || {}), PORT: 'A' };
-                item.inputs = { N: { shadow: { type: 'math_number', fields: { NUM: 50 } } } };
-              } else if (item.type === 'spk_iniciar' || item.type === 'mot_parar') {
-                item.fields = { ...(item.fields || {}), PORT: 'A' };
-              } else if (item.type === 'ctl_esperar') {
-                item.inputs = { N: { shadow: { type: 'math_number', fields: { NUM: 2 } } } };
-              }
-            });
-          });
-          return definition;
-        })(), renderer: 'zelos'
-    """.trimIndent().replace("\n", " ")
-
-    val verifier = """
-        window.__academyVerify = () => {
-          if (!ws) return false;
-          const roots = ws.getTopBlocks(true);
-          if (roots.length !== 1 || roots[0].type !== 'ev_inicio') return false;
-          const chain = [];
-          let block = roots[0].getInputTargetBlock('DO');
-          while (block) { chain.push(block); block = block.getNextBlock(); }
-          const required = ['spk_vel', 'spk_iniciar', 'ctl_esperar', 'mot_parar'];
-          if (chain.length !== required.length || chain.some((item, index) => item.type !== required[index])) return false;
-          const portA = item => item.getFieldValue('PORT') === 'A';
-          const numberValue = (item, input) => {
-            const value = item.getInputTargetBlock(input);
-            return value ? Number(value.getFieldValue('NUM')) : NaN;
-          };
-          return portA(chain[0]) && numberValue(chain[0], 'N') === 50 &&
-            portA(chain[1]) && numberValue(chain[2], 'N') === 2 && portA(chain[3]);
-        };
-    """.trimIndent()
-
-    return source
-        .replace("<title>Simulador Seguidor de Linha</title>", "<title>SPIKE Academy - Programação</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no\">")
-        .replace("</style>", "$editorCss\n</style>")
-        .replace("toolbox: BLOCOS.TOOLBOX(S.cfg.tipo, camPort()), renderer: 'zelos'", toolboxReplacement)
-        .replace(
-            "const saved = store.get('blocks');\n      let ok = false;\n      if (saved) { try { Blockly.serialization.workspaces.load(saved, ws); ok = ws.getTopBlocks().length > 0; } catch (e) { ok = false; } }\n      if (!ok) loadDefaultBlocks();",
-            "store.del('blocks');\n      ws.clear();"
-        )
-        .replace(
-            "window.__slsim = { S, runCode, setTab, generatedCode: () => ws && generatedCode() };",
-            "window.__slsim = { S, runCode, setTab, generatedCode: () => ws && generatedCode() };\n$verifier".replace("$verifier", verifier)
-        )
 }
 
 @Composable
@@ -623,7 +498,7 @@ private fun SpikeBlockWorkspace(
 
     Text("EDITOR DE BLOCOS", color = muted, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
     Row(
-        Modifier.fillMaxWidth().height(270.dp),
+        Modifier.fillMaxWidth().fillMaxHeight(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Column(
