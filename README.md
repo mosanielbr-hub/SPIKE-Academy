@@ -1,5 +1,7 @@
 # SPIKE Academy
 
+<p align="center"><img src="docs/assets/spike-academy-logo.svg" alt="SPIKE Academy" width="300"></p>
+
 **Aprenda programação. Desenvolva a lógica. Leve o conhecimento para o robô.**
 
 O **SPIKE Academy** é um aplicativo Android independente e de código aberto, criado para apoiar o aprendizado de programação aplicada ao **LEGO SPIKE Prime**. A proposta é organizar o conteúdo em unidades didáticas, explicações objetivas, exemplos e exercícios progressivos, tornando o estudo mais acessível e estruturado.
@@ -39,17 +41,20 @@ O conteúdo será implementado gradualmente. A lista representa a estrutura plan
 
 ## Aplicativo
 
-Atualmente, o projeto possui um protótipo navegável com cinco áreas principais:
+Atualmente, o aplicativo possui quatro áreas principais:
 
 - **Aprender:** trilha de unidades e acesso às lições.
 - **Praticar:** espaço reservado para exercícios.
 - **Biblioteca:** área para materiais de consulta.
-- **Conquistas:** estrutura inicial para acompanhar objetivos e progresso.
-- **Perfil:** visão das informações e estatísticas do estudante.
+- **Configurações:** nome do estudante e preferência de tema.
 
-### Imagens
+### Identidade visual
 
-As capturas de tela serão adicionadas aqui conforme as interfaces do aplicativo forem implementadas e validadas.
+A logo do SPIKE Academy está em `docs/assets/spike-academy-logo.svg`. O ícone do aplicativo Android usa um drawable vetorial nativo em `app/src/main/res/drawable/spike_academy_icon.xml`.
+
+### Capturas de tela
+
+As capturas serão adicionadas conforme as interfaces forem validadas.
 
 <!--
 Quando houver imagens, organizar nesta seção:
