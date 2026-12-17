@@ -239,16 +239,16 @@ private fun Header() {
 @Composable
 private fun StatsRow() {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        StatPill("⚡", "0 XP")
-        StatPill("◷", "0 dias")
-        StatPill("✓", "0%")
+        StatPill("⚡", "0 XP", Modifier.weight(1f))
+        StatPill("◷", "0 dias", Modifier.weight(1f))
+        StatPill("✓", "0%", Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun StatPill(symbol: String, value: String) {
+private fun StatPill(symbol: String, value: String, modifier: Modifier = Modifier) {
     Surface(
-        modifier = Modifier.weight(1f),
+        modifier = modifier,
         color = Panel,
         shape = RoundedCornerShape(13.dp)
     ) {
