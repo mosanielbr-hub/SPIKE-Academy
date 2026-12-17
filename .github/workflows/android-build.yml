@@ -35,7 +35,34 @@ jobs:
         with:
           gradle-version: '9.6.0'
 
+      - name: Configure persistent APK signing
+        env:
+          SPIKE_RELEASE_KEYSTORE_BASE64: ${{ secrets.SPIKE_RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$SPIKE_RELEASE_KEYSTORE_BASE64" || {
+            echo "::error::Missing SPIKE_RELEASE_KEYSTORE_BASE64 GitHub Actions secret."
+            exit 1
+          }
+          test -n "${{ secrets.SPIKE_RELEASE_STORE_PASSWORD }}" || {
+            echo "::error::Missing SPIKE_RELEASE_STORE_PASSWORD GitHub Actions secret."
+            exit 1
+          }
+          test -n "${{ secrets.SPIKE_RELEASE_KEY_ALIAS }}" || {
+            echo "::error::Missing SPIKE_RELEASE_KEY_ALIAS GitHub Actions secret."
+            exit 1
+          }
+          test -n "${{ secrets.SPIKE_RELEASE_KEY_PASSWORD }}" || {
+            echo "::error::Missing SPIKE_RELEASE_KEY_PASSWORD GitHub Actions secret."
+            exit 1
+          }
+          printf '%s' "$SPIKE_RELEASE_KEYSTORE_BASE64" | base64 --decode > app/spike-academy-upload.jks
+          test -s app/spike-academy-upload.jks
+
       - name: Build APK
+        env:
+          SPIKE_RELEASE_STORE_PASSWORD: ${{ secrets.SPIKE_RELEASE_STORE_PASSWORD }}
+          SPIKE_RELEASE_KEY_ALIAS: ${{ secrets.SPIKE_RELEASE_KEY_ALIAS }}
+          SPIKE_RELEASE_KEY_PASSWORD: ${{ secrets.SPIKE_RELEASE_KEY_PASSWORD }}
         run: gradle --no-daemon --stacktrace assembleDebug
 
       - name: Upload debug APK
