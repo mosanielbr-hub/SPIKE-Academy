@@ -4,6 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -18,7 +23,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -106,6 +110,8 @@ fun NativeSpikeBlocksEditor(
     var showValueDialog by remember { mutableStateOf(false) }
     var editValue by remember { mutableStateOf("") }
     var editIndex by remember { mutableIntStateOf(-1) }
+    var workspaceZoom by remember { mutableFloatStateOf(1f) }
+    var workspacePan by remember { mutableStateOf(Offset.Zero) }
     val palette = spikeNativeBlocks.filter { it.category == selectedCategory }
 
     Column(Modifier.fillMaxSize().background(bg)) {
@@ -121,7 +127,7 @@ fun NativeSpikeBlocksEditor(
         }
         Row(Modifier.fillMaxSize().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(
-                Modifier.width(112.dp).fillMaxHeight().background(panel, RoundedCornerShape(10.dp)).padding(5.dp),
+                Modifier.width(92.dp).fillMaxHeight().background(panel, RoundedCornerShape(10.dp)).padding(5.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
                 spikeCategories.forEach { category ->
@@ -140,7 +146,7 @@ fun NativeSpikeBlocksEditor(
                 }
             }
             Column(
-                Modifier.weight(.92f).fillMaxHeight().background(panel, RoundedCornerShape(10.dp)).padding(8.dp),
+                Modifier.weight(.72f).fillMaxHeight().background(panel, RoundedCornerShape(10.dp)).padding(8.dp),
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 Text(selectedCategory.uppercase(), color = muted, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
@@ -182,28 +188,54 @@ fun NativeSpikeBlocksEditor(
                 Text("Toque para adicionar ou arraste para a área do programa.", color = muted, fontSize = 9.sp, lineHeight = 12.sp)
             }
             Column(
-                Modifier.weight(1.35f).fillMaxHeight().background(panel, RoundedCornerShape(10.dp)).padding(9.dp),
+                Modifier.weight(2.05f).fillMaxHeight().background(panel, RoundedCornerShape(10.dp)).padding(9.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("PROGRAMA", color = muted, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
                     Spacer(Modifier.weight(1f))
                     Text("${program.size} blocos", color = Color(0xFF159CC7), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(8.dp))
+                    TextButton(onClick = { workspaceZoom = (workspaceZoom - 0.1f).coerceAtLeast(0.5f) }) { Text("−", fontSize = 18.sp) }
+                    Text("${(workspaceZoom * 100).toInt()}%", color = ink, fontSize = 10.sp)
+                    TextButton(onClick = { workspaceZoom = (workspaceZoom + 0.1f).coerceAtMost(2.2f) }) { Text("+", fontSize = 18.sp) }
+                    TextButton(onClick = { workspaceZoom = 1f; workspacePan = Offset.Zero }) { Text("↺", fontSize = 16.sp) }
                 }
                 Text("Quando o programa começar", color = ink, fontSize = 10.sp)
-                Column(
-                    Modifier.weight(1f).fillMaxWidth().background(panel2, RoundedCornerShape(8.dp)).padding(7.dp)
+                Box(
+                    Modifier.weight(1f).fillMaxWidth()
+                        .clipToBounds()
+                        .background(panel2, RoundedCornerShape(8.dp))
                         .onGloballyPositioned { workspaceBounds = it.boundsInRoot() }
+                        .pointerInput(Unit) {
+                            detectTransformGestures { _, pan, zoomChange, _ ->
+                                workspaceZoom = (workspaceZoom * zoomChange).coerceIn(0.5f, 2.2f)
+                                workspacePan += pan
+                            }
+                        }
                 ) {
                     if (program.isEmpty()) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("Adicione blocos da\\npaleta ao programa", color = muted, fontSize = 12.sp)
+                            Text("Adicione blocos da\\npaleta ao programa", color = muted, fontSize = 14.sp)
                         }
                     } else {
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            items(program.size, key = { program[it].instance }) { index ->
-                                val placed = program[index]
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(
+                            Modifier
+                                .graphicsLayer {
+                                    scaleX = workspaceZoom
+                                    scaleY = workspaceZoom
+                                    translationX = workspacePan.x
+                                    translationY = workspacePan.y
+                                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
+                                }
+                                .padding(14.dp)
+                                .widthIn(min = 320.dp)
+                        ) {
+                            program.forEachIndexed { index, placed ->
+                                Row(
+                                    Modifier.padding(bottom = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
                                     NativeSpikeBlockTile(
                                         block = placed.block,
                                         ink = ink,
