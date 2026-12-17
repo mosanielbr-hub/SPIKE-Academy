@@ -52,6 +52,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -576,6 +577,7 @@ private fun DraggableLessonBlock(
     val connector = if (compact) 7.dp else 9.dp
     Column(
         modifier.fillMaxWidth()
+            .graphicsLayer { translationX = dragOffset.x; translationY = dragOffset.y }
             .onGloballyPositioned { rootOrigin = it.positionInRoot() }
             .pointerInput(block.id) {
                 var pointer = Offset.Zero
@@ -587,10 +589,11 @@ private fun DraggableLessonBlock(
                     onDrag = { change, amount ->
                         change.consume()
                         pointer += amount
+                        dragOffset += amount
                         onDrag(pointer)
                     },
-                    onDragEnd = { onDrop(pointer) },
-                    onDragCancel = { onDrop(Offset.Unspecified) }
+                    onDragEnd = { onDrop(pointer); dragOffset = Offset.Zero },
+                    onDragCancel = { onDrop(Offset.Unspecified); dragOffset = Offset.Zero }
                 )
             }
     ) {
