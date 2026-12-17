@@ -1,15 +1,42 @@
 import * as ScratchBlocks from '@scratch/scratch-blocks';
 import './style.css';
 
+window.spikeEditorReady = false;
+window.spikeEditorError = null;
+
+function showStartupError(error) {
+  const message = error instanceof Error ? error.stack || error.message : String(error);
+  window.spikeEditorError = message;
+  window.spikeEditorReady = false;
+  const panel = document.getElementById('startup-error');
+  if (panel) {
+    panel.hidden = false;
+    panel.textContent = 'Não foi possível iniciar o editor de blocos.\n\n' + message;
+  }
+  console.error('[SPIKE Academy] Falha ao iniciar Scratch Blocks:', message);
+}
+
+window.addEventListener('error', event => {
+  showStartupError(event.error || event.message || 'Erro JavaScript desconhecido');
+});
+window.addEventListener('unhandledrejection', event => {
+  showStartupError(event.reason || 'Falha assíncrona desconhecida');
+});
+
+try {
+  const locales = ScratchBlocks.ScratchMsgs?.locales || {};
+  const locale = Object.prototype.hasOwnProperty.call(locales, 'pt-br') ? 'pt-br' : 'en';
+  if (!ScratchBlocks.ScratchMsgs?.setLocale) {
+    throw new Error('A API ScratchMsgs não foi exportada pelo pacote @scratch/scratch-blocks.');
+  }
+  // Scratch Blocks não aplica as mensagens sozinho. O Scratch GUI faz esta chamada antes de criar o workspace.
+  ScratchBlocks.ScratchMsgs.setLocale(locale);
+
 const B = ScratchBlocks.Blocks;
 const define = (type, init) => { B[type] = { init }; };
 const field = (name, value, min = -100, max = 100, precision = 1) =>
   new ScratchBlocks.FieldNumber(value, min, max, precision);
 const dropdown = (items) => new ScratchBlocks.FieldDropdown(items);
-const statement = (label, name = 'SUBSTACK') => {
-  this.appendDummyInput().appendField(label);
-  this.appendStatementInput(name);
-};
 
 define('spike_motor_run', function () {
   this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT')
@@ -91,8 +118,27 @@ define('spike_variable', function () {
   this.setOutput(true, 'Number'); this.setColour('#F39C35');
 });
 
+define('spike_number', function () {
+  this.appendDummyInput().appendField(field('NUMBER', 10, -999999, 999999), 'NUMBER');
+  this.setOutput(true, 'Number');
+  this.setColour('#159B58');
+});
+
 const toolbox = document.getElementById('toolbox');
-const workspace = ScratchBlocks.inject(document.getElementById('workspace'), {
+const workspaceElement = document.getElementById('workspace');
+if (!toolbox || !workspaceElement) {
+  throw new Error('Elementos #toolbox ou #workspace não encontrados no HTML.');
+}
+
+// Falhar antes do inject com a lista exata de tipos inexistentes evita um canvas vazio sem diagnóstico.
+const missingBlockTypes = [...toolbox.querySelectorAll('block[type]')]
+  .map(element => element.getAttribute('type'))
+  .filter(type => type && !ScratchBlocks.Blocks[type]);
+if (missingBlockTypes.length) {
+  throw new Error('Tipos de bloco não registrados: ' + [...new Set(missingBlockTypes)].join(', '));
+}
+
+const workspace = ScratchBlocks.inject(workspaceElement, {
   toolbox,
   media: './media/',
   sounds: false,
@@ -105,14 +151,44 @@ const workspace = ScratchBlocks.inject(document.getElementById('workspace'), {
   zoom: { controls: true, wheel: true, startScale: 0.9, maxScale: 1.7, minScale: 0.45, scaleSpeed: 1.15 },
   colours: { workspace: '#F7F8FA', toolbox: '#FFFFFF', flyout: '#F0F1F4', scrollbar: '#B8BEC8', insertionMarker: '#16A5D5', insertionMarkerOpacity: 0.3, scrollbarOpacity: 0.5, cursor: '#111827' }
 });
+
 window.spikeWorkspace = workspace;
 window.getSpikeBlockCount = () => workspace.getAllBlocks(false).length;
 window.clearSpikeWorkspace = () => workspace.clear();
+window.validateSpikeLessonProgram = () => {
+  const expected = [
+    'event_whenflagclicked',
+    'spike_motor_speed',
+    'spike_motor_start',
+    'control_wait',
+    'spike_motor_stop'
+  ];
+  const start = workspace.getTopBlocks(true).find(block => block.type === expected[0]);
+  if (!start) return false;
+  let current = start;
+  for (const type of expected) {
+    if (!current || current.type !== type) return false;
+    current = current.getNextBlock();
+  }
+  return current === null;
+};
+
 workspace.addChangeListener(() => {
   window.parent?.postMessage({ type: 'spike-block-count', count: workspace.getAllBlocks(false).length }, '*');
 });
-workspace.newBlock('event_whenflagclicked').initSvg();
-workspace.getAllBlocks(false)[0].render();
+const startBlock = workspace.newBlock('event_whenflagclicked');
+startBlock.initSvg();
+startBlock.render();
 workspace.cleanUp();
-setTimeout(() => ScratchBlocks.svgResize(workspace), 100);
-window.addEventListener('resize', () => ScratchBlocks.svgResize(workspace));
+if (typeof ScratchBlocks.svgResize === 'function') {
+  setTimeout(() => ScratchBlocks.svgResize(workspace), 100);
+  window.addEventListener('resize', () => ScratchBlocks.svgResize(workspace));
+}
+
+window.spikeEditorReady = true;
+document.body.classList.add('spike-editor-ready');
+console.info('[SPIKE Academy] Scratch Blocks iniciado. Blocos registrados:', Object.keys(ScratchBlocks.Blocks).length);
+
+} catch (error) {
+  showStartupError(error);
+}
