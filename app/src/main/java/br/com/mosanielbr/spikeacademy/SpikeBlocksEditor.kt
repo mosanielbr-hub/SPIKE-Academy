@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -345,9 +346,15 @@ fun NativeSpikeBlocksEditor(
                             modifier = Modifier
                                 .onGloballyPositioned { tileOrigin = it.positionInRoot() }
                                 .pointerInput(block.id, workspaceBounds) {
-                                    detectDragGestures(
+                                    // A short swipe belongs to LazyColumn scrolling.
+                                    // Only a long press activates block dragging, avoiding
+                                    // competition between the palette scroll and drag gesture.
+                                    detectDragGesturesAfterLongPress(
                                         onDragStart = { local -> dragPointer = tileOrigin + local },
-                                        onDrag = { change, amount -> change.consume(); dragPointer += amount },
+                                        onDrag = { change, amount ->
+                                            change.consume()
+                                            dragPointer += amount
+                                        },
                                         onDragEnd = { addFromPalette(block, dragPointer) },
                                         onDragCancel = { }
                                     )
