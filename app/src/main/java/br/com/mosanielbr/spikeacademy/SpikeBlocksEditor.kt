@@ -240,14 +240,17 @@ fun NativeSpikeBlocksEditor(
                                         block = placed.block,
                                         ink = ink,
                                         compact = true,
-                                        modifier = Modifier.weight(1f).clickable {
-                                            selectedIndex = index
-                                            if (placed.value.isNotBlank()) {
-                                                editIndex = index
-                                                editValue = placed.value
-                                                showValueDialog = true
+                                        valueText = placed.value.takeIf { placed.block.defaultValue != null },
+                                        modifier = Modifier
+                                            .widthIn(max = 440.dp)
+                                            .clickable {
+                                                selectedIndex = index
+                                                if (placed.block.defaultValue != null) {
+                                                    editIndex = index
+                                                    editValue = placed.value
+                                                    showValueDialog = true
+                                                }
                                             }
-                                        }
                                     )
                                     Column {
                                         Text("↑", Modifier.clickable(enabled = index > 0) {
@@ -308,6 +311,7 @@ private fun NativeSpikeBlockTile(
     block: SpikeNativeBlock,
     ink: Color,
     compact: Boolean,
+    valueText: String? = block.defaultValue,
     modifier: Modifier = Modifier
 ) {
     val radius = when (block.kind) {
@@ -322,13 +326,14 @@ private fun NativeSpikeBlockTile(
         }
         Row(
             Modifier.fillMaxWidth().background(block.color, radius).border(1.dp, block.color.copy(alpha = .8f), radius)
-                .padding(horizontal = if (compact) 7.dp else 9.dp, vertical = if (compact) 7.dp else 9.dp),
+                .padding(horizontal = 9.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(block.label, color = Color.White, fontSize = if (compact) 9.sp else 10.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            if (!compact && block.defaultValue != null) {
-                Surface(color = Color.White, shape = RoundedCornerShape(20.dp)) {
-                    Text(block.defaultValue, color = Color(0xFF263238), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
+            Text(block.label, color = Color.White, fontSize = 10.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            if (valueText != null) {
+                Spacer(Modifier.width(8.dp))
+                Surface(color = Color.White, shape = RoundedCornerShape(50)) {
+                    Text(valueText, color = Color(0xFF263238), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp))
                 }
             }
         }
