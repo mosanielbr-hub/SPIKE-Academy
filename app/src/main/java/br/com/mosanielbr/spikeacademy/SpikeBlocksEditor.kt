@@ -264,6 +264,15 @@ fun NativeSpikeBlocksEditor(
         val index = program.indexOfFirst { it.instance == instance }
         if (index < 0) return
         if (paletteBounds.contains(rootPoint)) {
+            val removed = program[index]
+            val lowerSegment = program.filter {
+                it.stackId == removed.stackId && it.y > removed.y + 1f
+            }
+            val detachedStack = System.nanoTime()
+            lowerSegment.forEach { lower ->
+                val i = program.indexOfFirst { it.instance == lower.instance }
+                if (i >= 0) program[i] = program[i].copy(stackId = detachedStack)
+            }
             selectedOptions.remove(instance)
             program.removeAt(index)
             checked = false
@@ -293,10 +302,13 @@ fun NativeSpikeBlocksEditor(
         val dx = x - moving.x
         val dy = y - moving.y
         val oldStackId = moving.stackId
-        val newStackId = targetStackId ?: oldStackId
+        val newStackId = targetStackId ?: System.nanoTime()
+        val movingIds = program.filter {
+            it.stackId == oldStackId && it.y >= moving.y - 1f
+        }.map { it.instance }.toSet()
         program.indices.forEach { i ->
             val item = program[i]
-            if (item.stackId == oldStackId) {
+            if (item.instance in movingIds) {
                 program[i] = item.copy(
                     x = (item.x + dx).coerceAtLeast(0f),
                     y = (item.y + dy).coerceAtLeast(0f),
@@ -455,8 +467,13 @@ fun NativeSpikeBlocksEditor(
                                             if (i >= 0) {
                                                 val dx = amount.x / workspaceZoom
                                                 val dy = amount.y / workspaceZoom
-                                                val groupId = program[i].stackId
-                                                val movingIds = program.filter { it.stackId == groupId }.map { it.instance }.toSet()
+                                                val selected = program[i]
+                                                val groupId = selected.stackId
+                                                // A block carries only its own lower stack segment.
+                                                // Blocks above it remain connected to their original stack.
+                                                val movingIds = program.filter {
+                                                    it.stackId == groupId && it.y >= selected.y - 1f
+                                                }.map { it.instance }.toSet()
                                                 program.indices.forEach { j ->
                                                     val block = program[j]
                                                     if (block.instance in movingIds || block.parentInstance == placed.instance) {
@@ -555,13 +572,23 @@ private fun NativeSpikeBlockTile(
         SpikeShape.CONTAINER -> RoundedCornerShape(8.dp)
         SpikeShape.STATEMENT -> RoundedCornerShape(7.dp)
     }
-    val tileWidth = if (compact) Modifier.widthIn(max = 270.dp) else Modifier.fillMaxWidth()
+    val intrinsicBlock = block.shape == SpikeShape.VALUE ||
+        block.shape == SpikeShape.BOOLEAN ||
+        block.category == "Variáveis" ||
+        block.category == "Operadores"
+    val tileWidth = when {
+        compact && intrinsicBlock -> Modifier.widthIn(min = 88.dp, max = 300.dp).wrapContentWidth()
+        compact -> Modifier.widthIn(min = 150.dp, max = 270.dp).wrapContentWidth()
+        intrinsicBlock -> Modifier.fillMaxWidth()
+        else -> Modifier.fillMaxWidth()
+    }
     Column(modifier.then(tileWidth).onGloballyPositioned { onBlockSize?.invoke(it.size) }) {
         if (block.shape == SpikeShape.STATEMENT || block.shape == SpikeShape.CONTAINER) {
             Box(Modifier.padding(start = 17.dp).size(24.dp, 5.dp).background(block.color, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)))
         }
         Row(
-            Modifier.fillMaxWidth().background(block.color, shape)
+            Modifier.then(if (compact && intrinsicBlock) Modifier.wrapContentWidth() else Modifier.fillMaxWidth())
+                .background(block.color, shape)
                 .border(1.dp, block.color.copy(alpha = .9f), shape)
                 .padding(horizontal = if (compact) 8.dp else 7.dp, vertical = if (compact) 6.dp else 7.dp),
             verticalAlignment = Alignment.CenterVertically
