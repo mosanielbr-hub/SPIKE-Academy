@@ -143,11 +143,11 @@ fun FirstBlocksLesson(
     var questionIndex by remember { mutableStateOf(0) }
     var selectedAnswer by remember { mutableStateOf<Int?>(null) }
     var answerChecked by remember { mutableStateOf(false) }
-    var quizPassed by remember { mutableStateOf(alreadyCompleted) }
-    var practiceChecked by remember { mutableStateOf(alreadyCompleted) }
-    var practicePassed by remember { mutableStateOf(alreadyCompleted) }
+    var quizPassed by remember { mutableStateOf(false) }
+    var practiceChecked by remember { mutableStateOf(false) }
+    var practicePassed by remember { mutableStateOf(false) }
     var practiceMessage by remember { mutableStateOf("") }
-    val placedBlocks = remember { mutableStateListOf<String>().apply { if (alreadyCompleted) addAll(expected) } }
+    val placedBlocks = remember { mutableStateListOf<String>() }
     val currentQuestion = questions[questionIndex]
     val correctNow = placedBlocks.size == expected.size && placedBlocks.indices.all { placedBlocks[it] == expected[it] }
 
