@@ -28,16 +28,15 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: web-editor/package.json
 
       - name: Build offline Scratch Blocks editor
         working-directory: web-editor
         run: |
           npm install --no-audit --no-fund
           npm run build
-          mkdir -p ../app/src/main/assets/spike-editor
+          mkdir -p ../app/src/main/assets/spike-editor/media
           cp -R dist/. ../app/src/main/assets/spike-editor/
+          if [ -d node_modules/@scratch/scratch-blocks/media ]; then cp -R node_modules/@scratch/scratch-blocks/media/. ../app/src/main/assets/spike-editor/media/; fi
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
