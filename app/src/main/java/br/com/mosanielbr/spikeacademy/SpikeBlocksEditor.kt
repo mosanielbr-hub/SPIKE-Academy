@@ -261,7 +261,17 @@ fun NativeSpikeBlocksEditor(
     fun addFromPalette(block: SpikeNativeBlock, rootPoint: Offset) {
         val p = workspacePoint(rootPoint)
         if (workspaceBounds.contains(rootPoint)) {
-            val slot = containerSlotBounds.entries.firstOrNull { it.value.contains(rootPoint) }
+            val slot = containerSlotBounds.entries.firstOrNull { entry ->
+                if (!entry.value.contains(rootPoint)) false
+                else {
+                    val parent = program.firstOrNull { it.instance == entry.key.substringBefore(":").toLongOrNull() }
+                    when (entry.key.substringAfter(":")) {
+                        "input" -> block.output != null && parent != null &&
+                            (parent.block.shape == SpikeShape.CONTAINER || parent.block.shape == SpikeShape.BOOLEAN || parent.block.value != null)
+                        else -> block.shape in setOf(SpikeShape.HAT, SpikeShape.STATEMENT, SpikeShape.CONTAINER)
+                    }
+                }
+            }
             val parentId = slot?.key?.substringBefore(":")?.toLongOrNull()
             val slotName = slot?.key?.substringAfter(":")
             val instance = System.nanoTime()
@@ -623,7 +633,11 @@ private fun NativeSpikeBlockTile(
             Text(
                 block.label, color = Color.White, fontSize = if (compact) 10.sp else 9.sp,
                 lineHeight = 12.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f, fill = false)
+                modifier = Modifier.weight(1f, fill = false).then(
+                    if (block.label.contains("◇") || block.label.contains("○"))
+                        Modifier.onGloballyPositioned { onSlotBounds?.invoke("input", it.boundsInRoot()) }
+                    else Modifier
+                )
             )
             if (block.valueOptions.isNotEmpty() && selectedOption != null) {
                 Spacer(Modifier.width(5.dp))
@@ -698,7 +712,12 @@ private fun NativeSpikeBlockTile(
                 Surface(
                     color = Color.White,
                     shape = RoundedCornerShape(50),
-                    modifier = if (onValueClick != null) Modifier.clickable { onValueClick() } else Modifier
+                    modifier = (if (onValueClick != null) Modifier.clickable { onValueClick() } else Modifier)
+                        .then(
+                            if (block.valueOptions.isEmpty() && block.value != null)
+                                Modifier.onGloballyPositioned { onSlotBounds?.invoke("input", it.boundsInRoot()) }
+                            else Modifier
+                        )
                 ) {
                     Text(valueText, color = Color(0xFF263238), fontSize = 9.sp,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp))
