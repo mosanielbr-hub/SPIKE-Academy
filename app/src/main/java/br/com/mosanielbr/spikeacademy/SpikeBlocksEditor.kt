@@ -282,7 +282,7 @@ fun NativeSpikeBlocksEditor(
                 }
             }
             Column(
-                Modifier.weight(.88f).fillMaxHeight().background(panel, RoundedCornerShape(10.dp)).padding(7.dp),
+                Modifier.weight(.88f).fillMaxHeight().background(panel, RoundedCornerShape(10.dp)).padding(7.dp).onGloballyPositioned { paletteBounds = it.boundsInRoot() },
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Text(selectedCategory.uppercase(), color = muted, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
@@ -344,20 +344,28 @@ fun NativeSpikeBlocksEditor(
                                 valueText = placed.value.takeIf { placed.block.value != null },
                                 modifier = Modifier.offset {
                                     IntOffset(placed.x.roundToInt(), placed.y.roundToInt())
+                                }.clickable(enabled = placed.block.value != null) {
+                                    editInstance = placed.instance
+                                    editValue = placed.value
+                                    showValueDialog = true
                                 }.pointerInput(placed.instance, workspaceZoom) {
                                     detectDragGestures(
+                                        onDragStart = {
+                                            dragPointer = workspaceOrigin + Offset(
+                                                placed.x * workspaceZoom + workspacePan.x,
+                                                placed.y * workspaceZoom + workspacePan.y
+                                            )
+                                        },
                                         onDrag = { change, amount ->
                                             change.consume()
+                                            dragPointer += amount
                                             val i = program.indexOfFirst { it.instance == placed.instance }
                                             if (i >= 0) program[i] = program[i].copy(
                                                 x = (program[i].x + amount.x / workspaceZoom).coerceAtLeast(0f),
                                                 y = (program[i].y + amount.y / workspaceZoom).coerceAtLeast(0f)
                                             )
                                         },
-                                        onDragEnd = {
-                                            val i = program.indexOfFirst { it.instance == placed.instance }
-                                            if (i >= 0) finishBlockDrag(placed.instance, workspaceOrigin + Offset(program[i].x * workspaceZoom + workspacePan.x, program[i].y * workspaceZoom + workspacePan.y))
-                                        }
+                                        onDragEnd = { finishBlockDrag(placed.instance, dragPointer) }
                                     )
                                 }.then(
                                     if (placed.block.value != null) Modifier.pointerInput(placed.instance) {
