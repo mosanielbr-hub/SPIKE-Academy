@@ -509,18 +509,6 @@ private fun SpikeEditorWorkspace(
                             return assetLoader.shouldInterceptRequest(android.net.Uri.parse(url))
                         }
 
-                        override fun onReceivedError(
-                            view: android.webkit.WebView,
-                            request: android.webkit.WebResourceRequest,
-                            error: android.webkit.WebResourceError
-                        ) {
-                            if (request.isForMainFrame) {
-                                editorError = "Falha ao abrir o editor: ${error.description}"
-                                ready = false
-                                android.util.Log.e("SpikeAcademyBlocks", editorError)
-                            }
-                        }
-
                         override fun onReceivedHttpError(
                             view: android.webkit.WebView,
                             request: android.webkit.WebResourceRequest,
