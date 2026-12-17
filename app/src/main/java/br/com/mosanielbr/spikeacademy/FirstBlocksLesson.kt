@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -339,5 +340,250 @@ private fun LessonNote(title: String, body: String, accent: Color, panel: Color,
             Spacer(Modifier.height(4.dp))
             Text(body, color = text, fontSize = 12.sp, lineHeight = 18.sp)
         }
+    }
+}
+
+
+private enum class LessonBlockCategory(val title: String, val icon: String, val tint: Color) {
+    EVENTS("Eventos", "▶", Color(0xFFE6B800)),
+    MOTORS("Motores", "⚙", Color(0xFF078BD5)),
+    MOVEMENT("Movimento", "↗", Color(0xFFE23DAE)),
+    CONTROL("Controle", "◷", Color(0xFFE8890C))
+}
+
+@Composable
+private fun SpikeBlockWorkspace(
+    blocks: List<LessonBlock>,
+    expected: List<String>,
+    placedBlocks: androidx.compose.runtime.snapshots.SnapshotStateList<String>,
+    checked: Boolean,
+    passed: Boolean,
+    onCheck: () -> Unit,
+    onReset: () -> Unit,
+    panel: Color,
+    text: Color,
+    muted: Color,
+    accent: Color
+) {
+    var selectedCategory by remember { mutableStateOf(LessonBlockCategory.EVENTS) }
+    var workspaceBounds by remember { mutableStateOf(Rect.Zero) }
+    val itemBounds = remember { androidx.compose.runtime.mutableStateMapOf<Int, Rect>() }
+    var dragId by remember { mutableStateOf<String?>(null) }
+    var dragFromIndex by remember { mutableStateOf<Int?>(null) }
+    var dragPointer by remember { mutableStateOf(Offset.Zero) }
+    var dragOrigin by remember { mutableStateOf(Offset.Zero) }
+    val density = LocalDensity.current
+    val slotHeight = with(density) { 58.dp.toPx() }
+
+    val categoryIds = when (selectedCategory) {
+        LessonBlockCategory.EVENTS -> listOf("event")
+        LessonBlockCategory.MOTORS -> listOf("speed", "start", "stop", "turn")
+        LessonBlockCategory.MOVEMENT -> emptyList()
+        LessonBlockCategory.CONTROL -> listOf("wait")
+    }
+    val byId = blocks.associateBy { it.id }
+
+    Text("EDITOR DE BLOCOS", color = muted, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
+    Row(
+        Modifier.fillMaxWidth().height(390.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Column(
+            Modifier.width(82.dp).fillMaxHeight().background(panel, RoundedCornerShape(14.dp)).padding(5.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            LessonBlockCategory.entries.forEach { category ->
+                val active = selectedCategory == category
+                Column(
+                    Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(11.dp))
+                        .background(if (active) category.tint.copy(alpha = 0.18f) else Color.Transparent)
+                        .clickable { selectedCategory = category }
+                        .padding(vertical = 7.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Box(
+                        Modifier.size(30.dp).background(category.tint, RoundedCornerShape(50)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(category.icon, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Black)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(category.title, color = if (active) category.tint else muted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
+        Column(
+            Modifier.weight(0.92f).fillMaxHeight().background(panel, RoundedCornerShape(14.dp)).padding(9.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("BLOCOS", color = muted, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
+            if (selectedCategory == LessonBlockCategory.MOVEMENT) {
+                Text("Os blocos de movimento serão liberados na próxima unidade.", color = muted, fontSize = 11.sp, lineHeight = 16.sp)
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Text("🔒", fontSize = 24.sp)
+                }
+            } else {
+                categoryIds.mapNotNull { byId[it] }.forEach { block ->
+                    DraggableLessonBlock(
+                        block = block,
+                        text = text,
+                        muted = muted,
+                        onDragStart = { origin, pointer ->
+                            if (!passed) {
+                                dragId = block.id
+                                dragFromIndex = null
+                                dragOrigin = origin
+                                dragPointer = pointer
+                            }
+                        },
+                        onDrag = { pointer -> dragPointer = pointer },
+                        onDrop = { pointer ->
+                            if (!passed && workspaceBounds.contains(pointer) && dragId != null) {
+                                val index = ((pointer.y - workspaceBounds.top) / slotHeight).roundToInt()
+                                    .coerceIn(0, placedBlocks.size)
+                                placedBlocks.add(index, dragId!!)
+                            }
+                            dragId = null
+                        }
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                Text("Arraste um bloco para o programa →", color = muted, fontSize = 9.sp, lineHeight = 13.sp)
+            }
+        }
+
+        Column(
+            Modifier.weight(1.25f).fillMaxHeight().background(panel, RoundedCornerShape(14.dp)).padding(9.dp)
+                .onGloballyPositioned { workspaceBounds = it.boundsInRoot() },
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("PROGRAMA", color = muted, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.weight(1f))
+                Text("${placedBlocks.size} blocos", color = accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            }
+            Text("Solte aqui para encaixar", color = muted, fontSize = 9.sp)
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+                if (placedBlocks.isEmpty()) {
+                    Box(
+                        Modifier.fillMaxWidth().height(90.dp).border(1.dp, muted.copy(alpha = 0.35f), RoundedCornerShape(10.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("Arraste o primeiro bloco", color = muted, fontSize = 10.sp)
+                    }
+                }
+                placedBlocks.forEachIndexed { index, id ->
+                    val block = byId[id] ?: return@forEachIndexed
+                    val wrong = checked && expected.getOrNull(index) != id
+                    DraggableLessonBlock(
+                        block = block,
+                        text = text,
+                        muted = muted,
+                        wrong = wrong,
+                        compact = true,
+                        modifier = Modifier.onGloballyPositioned { itemBounds[index] = it.boundsInRoot() },
+                        onDragStart = { origin, pointer ->
+                            if (!passed) {
+                                dragId = id
+                                dragFromIndex = index
+                                dragOrigin = origin
+                                dragPointer = pointer
+                            }
+                        },
+                        onDrag = { pointer -> dragPointer = pointer },
+                        onDrop = { pointer ->
+                            if (!passed && workspaceBounds.contains(pointer)) {
+                                val old = dragFromIndex
+                                if (old != null && old in placedBlocks.indices) {
+                                    val item = placedBlocks.removeAt(old)
+                                    val target = ((pointer.y - workspaceBounds.top) / slotHeight).roundToInt()
+                                        .coerceIn(0, placedBlocks.size)
+                                    placedBlocks.add(target, item)
+                                }
+                            }
+                            dragId = null
+                            dragFromIndex = null
+                        },
+                        onRemove = { if (!passed) placedBlocks.removeAt(index) }
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Button(
+                    onClick = onCheck,
+                    enabled = !passed,
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(containerColor = accent),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 7.dp, vertical = 4.dp)
+                ) { Text("VERIFICAR", fontSize = 9.sp) }
+                TextButton(onClick = onReset, enabled = !passed) { Text("LIMPAR", color = muted, fontSize = 9.sp) }
+            }
+        }
+    }
+    if (dragId != null) {
+        Text("Solte o bloco na área PROGRAMA para encaixá-lo.", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun DraggableLessonBlock(
+    block: LessonBlock,
+    text: Color,
+    muted: Color,
+    modifier: Modifier = Modifier,
+    wrong: Boolean = false,
+    compact: Boolean = false,
+    onDragStart: (Offset, Offset) -> Unit,
+    onDrag: (Offset) -> Unit,
+    onDrop: (Offset) -> Unit,
+    onRemove: (() -> Unit)? = null
+) {
+    var rootOrigin by remember { mutableStateOf(Offset.Zero) }
+    val density = LocalDensity.current
+    val connector = if (compact) 7.dp else 9.dp
+    Column(
+        modifier.fillMaxWidth()
+            .onGloballyPositioned { rootOrigin = it.positionInRoot() }
+            .pointerInput(block.id) {
+                var pointer = Offset.Zero
+                detectDragGestures(
+                    onDragStart = { local ->
+                        pointer = rootOrigin + local
+                        onDragStart(rootOrigin, pointer)
+                    },
+                    onDrag = { change, amount ->
+                        change.consume()
+                        pointer += amount
+                        onDrag(pointer)
+                    },
+                    onDragEnd = { onDrop(pointer) },
+                    onDragCancel = { onDrop(Offset.Unspecified) }
+                )
+            }
+    ) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+            Box(
+                Modifier.padding(start = 23.dp).size(width = 30.dp, height = connector)
+                    .background(if (wrong) Color(0xFFE34B4B) else block.color, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth()
+                .border(if (wrong) 2.dp else 1.dp, if (wrong) Color(0xFFE34B4B) else block.color, RoundedCornerShape(8.dp))
+                .background(if (wrong) Color(0xFFE34B4B) else block.color, RoundedCornerShape(8.dp))
+                .padding(horizontal = if (compact) 7.dp else 9.dp, vertical = if (compact) 7.dp else 9.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.size(if (compact) 8.dp else 10.dp).background(Color.White.copy(alpha = 0.95f), RoundedCornerShape(3.dp)))
+            Spacer(Modifier.width(6.dp))
+            Text(block.label, color = Color.White, fontSize = if (compact) 8.sp else 9.sp, lineHeight = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            if (onRemove != null) {
+                Text("×", Modifier.clickable { onRemove() }.padding(start = 4.dp), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black)
+            }
+        }
+        Box(Modifier.padding(start = 23.dp).size(width = 30.dp, height = connector)
+            .background(if (wrong) Color(0xFFE34B4B) else block.color, RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp)))
     }
 }
