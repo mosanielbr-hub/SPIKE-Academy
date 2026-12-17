@@ -44,7 +44,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import android.widget.Toast
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -168,15 +167,20 @@ fun FirstBlocksLesson(
     val correctNow = placedBlocks.size == expected.size && placedBlocks.indices.all { placedBlocks[it] == expected[it] }
 
     if (stage == 3) {
-        SpikeEditorWorkspace(
+        NativeSpikeBlocksEditor(
             isDark = isDark,
-            blocks = blocks,
-            expected = expected,
+            expected = listOf("event", "mot_velocidade", "mot_iniciar", "ctl_esperar", "mot_parar"),
             onExit = onBack,
             onVerify = { correct ->
                 if (correct) {
                     onCompleted()
                     onBack()
+                } else {
+                    Toast.makeText(
+                        lessonContext,
+                        "A sequência ainda não está correta. Confira a ordem dos blocos.",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             }
         )
@@ -372,108 +376,6 @@ fun FirstBlocksLesson(
     }
 }
 
-@Composable
-private fun SpikeEditorWorkspace(
-    isDark: Boolean,
-    blocks: List<LessonBlock>,
-    expected: List<String>,
-    onExit: () -> Unit,
-    onVerify: (Boolean) -> Unit
-) {
-    val context = LocalContext.current
-    val accent = if (isDark) Color(0xFF42D7E8) else Color(0xFF159CC7)
-    val text = if (isDark) Color(0xFFF4F7FC) else Color(0xFF172B45)
-    val panel = if (isDark) Color(0xFF192438) else Color(0xFFF1F7FB)
-    var editor by remember { mutableStateOf<android.webkit.WebView?>(null) }
-    var ready by remember { mutableStateOf(false) }
-    val assetLoader = remember {
-        androidx.webkit.WebViewAssetLoader.Builder()
-            .addPathHandler(
-                "/assets/",
-                androidx.webkit.WebViewAssetLoader.AssetsPathHandler(context)
-            )
-            .build()
-    }
-
-    Column(Modifier.fillMaxSize().background(if (isDark) Color(0xFF101827) else Color.White)) {
-        Row(
-            Modifier.fillMaxWidth().height(48.dp).background(panel).padding(horizontal = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            TextButton(onClick = onExit) { Text("← SAIR DA LIÇÃO", color = accent, fontWeight = FontWeight.Bold) }
-            Text("SPIKE PRIME · BLOCOS", color = text, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
-            Text(if (ready) "OFFLINE" else "CARREGANDO", color = Color(0xFF20A66A), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
-        }
-
-        androidx.compose.ui.viewinterop.AndroidView(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            factory = { ctx ->
-                android.webkit.WebView(ctx).apply {
-                    settings.javaScriptEnabled = true
-                    settings.domStorageEnabled = true
-                    settings.allowFileAccess = false
-                    settings.allowContentAccess = false
-                    settings.useWideViewPort = true
-                    settings.loadWithOverviewMode = true
-                    settings.setSupportZoom(false)
-                    settings.cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
-                    isVerticalScrollBarEnabled = false
-                    isHorizontalScrollBarEnabled = false
-                    setBackgroundColor(android.graphics.Color.rgb(247, 248, 250))
-                    webChromeClient = object : android.webkit.WebChromeClient() {
-                        override fun onConsoleMessage(message: android.webkit.ConsoleMessage): Boolean {
-                            android.util.Log.d("SpikeAcademyBlocks", "${message.message()} @${message.lineNumber()}")
-                            return true
-                        }
-                    }
-                    webViewClient = object : android.webkit.WebViewClient() {
-                        override fun shouldInterceptRequest(
-                            view: android.webkit.WebView,
-                            request: android.webkit.WebResourceRequest
-                        ): android.webkit.WebResourceResponse? {
-                            return assetLoader.shouldInterceptRequest(request.url)
-                        }
-
-                        override fun onPageFinished(view: android.webkit.WebView, url: String) {
-                            view.evaluateJavascript(
-                                "typeof window.spikeWorkspace !== 'undefined' && !!window.spikeWorkspace",
-                            ) { result ->
-                                ready = result == "true"
-                                if (!ready) android.util.Log.e("SpikeAcademyBlocks", "Scratch Blocks workspace did not initialize.")
-                            }
-                        }
-                    }
-                    editor = this
-                    loadUrl("https://appassets.androidplatform.net/assets/spike-editor/index.html")
-                }
-            },
-            update = { editor = it }
-        )
-
-        Row(
-            Modifier.fillMaxWidth().height(58.dp).background(panel).padding(horizontal = 10.dp, vertical = 7.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Button(
-                onClick = {
-                    editor?.evaluateJavascript("window.getSpikeBlockCount ? window.getSpikeBlockCount() : 0") { result ->
-                        val count = result?.toIntOrNull() ?: 0
-                        if (count >= 5) onVerify(true)
-                        else Toast.makeText(context, "Monte a sequência com pelo menos 5 blocos antes de verificar.", Toast.LENGTH_LONG).show()
-                    }
-                },
-                modifier = Modifier.weight(1f).height(44.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = accent),
-                enabled = ready
-            ) { Text("VERIFICAR", color = Color(0xFF07131C), fontWeight = FontWeight.Bold) }
-            TextButton(
-                onClick = { editor?.evaluateJavascript("window.clearSpikeWorkspace && window.clearSpikeWorkspace()", null) }
-            ) { Text("LIMPAR", color = text, fontWeight = FontWeight.Bold) }
-        }
-    }
-}
 @Composable
 private fun LessonSectionLabel(label: String, color: Color) {
     Text(label, color = color, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
