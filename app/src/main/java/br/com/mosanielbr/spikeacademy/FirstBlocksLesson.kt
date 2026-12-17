@@ -35,6 +35,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -239,7 +240,7 @@ fun FirstBlocksLesson(
                     }
                     if (quizPassed) LessonNote("Quiz concluído", "Você acertou as perguntas. Agora pode montar o programa na área prática.", green, panel, text)
                 }
-                else -> {
+                3 -> {
                     LessonSectionLabel("PARTE 4 · ATIVIDADE PRÁTICA", pink)
                     Text("Monte o programa como no SPIKE Prime.", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Arraste os blocos das categorias para a área de programação. Eles se encaixam em sequência. Você pode mover um bloco para reorganizar o programa.", color = muted, fontSize = 13.sp, lineHeight = 19.sp)
@@ -279,8 +280,31 @@ fun FirstBlocksLesson(
                     }
                     if (practicePassed) {
                         LessonNote("Missão concluída!", if (userName.isBlank()) "Você montou o programa corretamente. Excelente trabalho!" else "Muito bem, ${userName}! Você montou seu primeiro programa corretamente.", green, panel, text)
-                        Button(onClick = onCompleted, colors = ButtonDefaults.buttonColors(containerColor = green)) {
+                        Button(onClick = { onCompleted(); stage = 4 }, colors = ButtonDefaults.buttonColors(containerColor = green)) {
                             Text(if (alreadyCompleted) "IR PARA A PRÓXIMA LIÇÃO" else "CONCLUIR E IR PARA A PRÓXIMA LIÇÃO")
+                        }
+                    }
+                }
+                4 -> {
+                    Spacer(Modifier.height(24.dp))
+                    Box(
+                        Modifier.fillMaxWidth().background(panel, RoundedCornerShape(22.dp)).padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Box(Modifier.size(64.dp).background(green, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+                                Text("✓", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black)
+                            }
+                            Text("LIÇÃO CONCLUÍDA", color = green, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.3.sp)
+                            Text(if (userName.isBlank()) "Mandou bem!" else "Mandou bem, ${userName}!", color = text, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                            Text("Você concluiu sua primeira atividade de programação em blocos.", color = muted, fontSize = 13.sp, lineHeight = 19.sp)
+                            HorizontalDivider(color = muted.copy(alpha = 0.2f))
+                            Text("PRÓXIMA LIÇÃO", color = blue, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("02 · Motores e movimento", color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text("Na próxima etapa, você vai aprender a controlar motores, potência, direção e duração dos movimentos.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
+                            Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = blue)) {
+                                Text("VOLTAR À TRILHA DE APRENDIZAGEM")
+                            }
                         }
                     }
                 }
