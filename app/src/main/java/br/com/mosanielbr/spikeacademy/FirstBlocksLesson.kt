@@ -168,8 +168,9 @@ fun FirstBlocksLesson(
     val correctNow = placedBlocks.size == expected.size && placedBlocks.indices.all { placedBlocks[it] == expected[it] }
 
     if (stage == 3) {
-        NativeSpikeBlocksEditor(
+        SpikeEditorWorkspace(
             isDark = isDark,
+            blocks = blocks,
             expected = expected,
             onExit = onBack,
             onVerify = { correct ->
