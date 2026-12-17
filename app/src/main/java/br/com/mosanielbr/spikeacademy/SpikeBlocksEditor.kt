@@ -246,6 +246,18 @@ fun NativeSpikeBlocksEditor(
         Offset((rootPoint.x - workspaceOrigin.x - workspacePan.x) / workspaceZoom,
                (rootPoint.y - workspaceOrigin.y - workspacePan.y) / workspaceZoom)
 
+    fun nestedDescendants(rootInstance: Long): Set<Long> {
+        val result = mutableSetOf<Long>()
+        var frontier = setOf(rootInstance)
+        while (frontier.isNotEmpty()) {
+            val next = program.filter { it.parentInstance in frontier && it.instance !in result }
+                .map { it.instance }.toSet()
+            result.addAll(next)
+            frontier = next
+        }
+        return result
+    }
+
     fun addFromPalette(block: SpikeNativeBlock, rootPoint: Offset) {
         val p = workspacePoint(rootPoint)
         if (workspaceBounds.contains(rootPoint)) {
@@ -272,6 +284,14 @@ fun NativeSpikeBlocksEditor(
             lowerSegment.forEach { lower ->
                 val i = program.indexOfFirst { it.instance == lower.instance }
                 if (i >= 0) program[i] = program[i].copy(stackId = detachedStack)
+            }
+            program.filter { it.parentInstance == instance }.forEach { child ->
+                val childIndex = program.indexOfFirst { it.instance == child.instance }
+                if (childIndex >= 0) program[childIndex] = child.copy(
+                    parentInstance = null,
+                    parentSlot = null,
+                    stackId = System.nanoTime()
+                )
             }
             selectedOptions.remove(instance)
             program.removeAt(index)
@@ -314,7 +334,7 @@ fun NativeSpikeBlocksEditor(
                     y = (item.y + dy).coerceAtLeast(0f),
                     stackId = newStackId
                 )
-            } else if (item.parentInstance == instance) {
+            } else if (item.instance in nestedDescendants(instance)) {
                 program[i] = item.copy(
                     x = (item.x + dx).coerceAtLeast(0f),
                     y = (item.y + dy).coerceAtLeast(0f)
@@ -473,7 +493,7 @@ fun NativeSpikeBlocksEditor(
                                                 // Blocks above it remain connected to their original stack.
                                                 val movingIds = program.filter {
                                                     it.stackId == groupId && it.y >= selected.y - 1f
-                                                }.map { it.instance }.toSet()
+                                                }.map { it.instance }.toSet() + nestedDescendants(placed.instance)
                                                 program.indices.forEach { j ->
                                                     val block = program[j]
                                                     if (block.instance in movingIds || block.parentInstance == placed.instance) {
