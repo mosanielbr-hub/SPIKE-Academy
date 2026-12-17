@@ -1,6 +1,6 @@
 # SPIKE Academy
 
-<p align="center"><img src="docs/assets/spike-academy-logo.svg" alt="SPIKE Academy" width="300"></p>
+<p align="center"><img src="docs/assets/spike-academy-logo.webp" alt="SPIKE Academy" width="300"></p>
 
 **Aprenda programação. Desenvolva a lógica. Leve o conhecimento para o robô.**
 
@@ -50,7 +50,7 @@ Atualmente, o aplicativo possui quatro áreas principais:
 
 ### Identidade visual
 
-A logo do SPIKE Academy está em `docs/assets/spike-academy-logo.svg`. O ícone do aplicativo Android usa um drawable vetorial nativo em `app/src/main/res/drawable/spike_academy_icon.xml`.
+A logo do SPIKE Academy está em `docs/assets/spike-academy-logo.webp`. O ícone do aplicativo Android usa um drawable vetorial nativo em `app/src/main/res/drawable/spike_academy_icon.xml`.
 
 ### Capturas de tela
 
