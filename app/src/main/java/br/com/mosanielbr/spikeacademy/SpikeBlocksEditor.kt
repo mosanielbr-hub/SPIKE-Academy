@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -199,6 +200,7 @@ fun NativeSpikeBlocksEditor(
     val muted = if (isDark) Color(0xFF93A0AF) else Color(0xFF5A6575)
     var selectedCategory by remember { mutableStateOf("Eventos") }
     val program = remember { mutableStateListOf<PlacedSpikeBlock>() }
+    val selectedOptions = remember { mutableStateMapOf<Long, String>() }
     var paletteOrigin by remember { mutableStateOf(Offset.Zero) }
     var workspaceOrigin by remember { mutableStateOf(Offset.Zero) }
     var paletteBounds by remember { mutableStateOf(Rect.Zero) }
@@ -224,6 +226,7 @@ fun NativeSpikeBlocksEditor(
         if (workspaceBounds.contains(rootPoint)) {
             val item = PlacedSpikeBlock(System.nanoTime(), block, p.x.coerceAtLeast(0f), p.y.coerceAtLeast(0f))
             program.add(item)
+            block.valueOptions.firstOrNull()?.let { selectedOptions[item.instance] = it }
             checked = false
         }
     }
@@ -232,6 +235,7 @@ fun NativeSpikeBlocksEditor(
         val index = program.indexOfFirst { it.instance == instance }
         if (index < 0) return
         if (paletteBounds.contains(rootPoint)) {
+            selectedOptions.remove(instance)
             program.removeAt(index)
             checked = false
             return
@@ -350,7 +354,9 @@ fun NativeSpikeBlocksEditor(
                         program.forEach { placed ->
                             NativeSpikeBlockTile(
                                 block = placed.block, ink = ink, compact = true,
-                                valueText = placed.value.takeIf { placed.block.value != null },
+                                valueText = placed.value.takeIf { placed.block.value != null && placed.block.valueOptions.isEmpty() },
+                                selectedOption = selectedOptions[placed.instance],
+                                onOptionSelected = { selectedOptions[placed.instance] = it },
                                 onValueClick = {
                                     editInstance = placed.instance
                                     editValue = placed.value
@@ -424,10 +430,13 @@ private fun NativeSpikeBlockTile(
     ink: Color,
     compact: Boolean,
     valueText: String? = block.value,
+    selectedOption: String? = block.valueOptions.firstOrNull(),
+    onOptionSelected: ((String) -> Unit)? = null,
     onValueClick: (() -> Unit)? = null,
     onBlockSize: ((IntSize) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    var optionPickerExpanded by remember(block.id) { mutableStateOf(false) }
     val shape = when (block.shape) {
         SpikeShape.HAT -> RoundedCornerShape(topStart = 18.dp, topEnd = 8.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
         SpikeShape.VALUE -> RoundedCornerShape(50)
@@ -451,6 +460,74 @@ private fun NativeSpikeBlockTile(
                 lineHeight = 12.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f, fill = false)
             )
+            if (block.valueOptions.isNotEmpty() && selectedOption != null) {
+                Spacer(Modifier.width(5.dp))
+                Box {
+                    Surface(
+                        color = Color.White,
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier.clickable { optionPickerExpanded = true }
+                    ) {
+                        Row(
+                            Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (selectedOption in setOf("magenta", "azul", "ciano", "verde", "amarelo", "vermelho", "branco", "preto", "sem cor")) {
+                                Box(
+                                    Modifier.size(12.dp)
+                                        .background(spikeOptionColor(selectedOption), CircleShape)
+                                        .border(0.6.dp, Color.DarkGray.copy(alpha = .4f), CircleShape)
+                                )
+                            } else {
+                                Text(selectedOption, color = Color(0xFF263238), fontSize = 9.sp)
+                            }
+                            Spacer(Modifier.width(3.dp))
+                            Text("▾", color = Color(0xFF263238), fontSize = 8.sp)
+                        }
+                    }
+                    DropdownMenu(
+                        expanded = optionPickerExpanded,
+                        onDismissRequest = { optionPickerExpanded = false }
+                    ) {
+                        val colorOptions = block.valueOptions.all {
+                            it in setOf("magenta", "azul", "ciano", "verde", "amarelo", "vermelho", "branco", "preto", "sem cor")
+                        }
+                        if (colorOptions) {
+                            block.valueOptions.chunked(3).forEach { rowOptions ->
+                                Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    rowOptions.forEach { option ->
+                                        Surface(
+                                            modifier = Modifier.size(38.dp).clickable {
+                                                onOptionSelected?.invoke(option)
+                                                optionPickerExpanded = false
+                                            },
+                                            shape = CircleShape,
+                                            color = spikeOptionColor(option),
+                                            border = androidx.compose.foundation.BorderStroke(1.dp, Color.Black.copy(alpha = .18f))
+                                        ) {
+                                            if (option == "sem cor") {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Text("╱", color = Color.Red, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            block.valueOptions.forEach { option ->
+                                DropdownMenuItem(
+                                    text = { Text(option) },
+                                    onClick = {
+                                        onOptionSelected?.invoke(option)
+                                        optionPickerExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             if (valueText != null) {
                 Spacer(Modifier.width(5.dp))
                 Surface(
@@ -470,4 +547,16 @@ private fun NativeSpikeBlockTile(
             Box(Modifier.padding(start = 17.dp).size(24.dp, 5.dp).background(block.color, RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp)))
         }
     }
+}
+
+private fun spikeOptionColor(option: String): Color = when (option) {
+    "magenta" -> Color(0xFFE500A4)
+    "azul" -> Color(0xFF168DE2)
+    "ciano" -> Color(0xFF55D5E5)
+    "verde" -> Color(0xFF00A85A)
+    "amarelo" -> Color(0xFFFFE66D)
+    "vermelho" -> Color(0xFFF01828)
+    "branco" -> Color.White
+    "preto" -> Color.Black
+    else -> Color(0xFFF5F5F5)
 }
