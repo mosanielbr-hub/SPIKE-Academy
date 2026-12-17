@@ -291,7 +291,25 @@ fun NativeSpikeBlocksEditor(
                 targetStackId = target.first.stackId
             }
         }
-        program[index] = moving.copy(x = x.coerceAtLeast(0f), y = y.coerceAtLeast(0f))
+        val dx = x - moving.x
+        val dy = y - moving.y
+        val oldStackId = moving.stackId
+        val newStackId = targetStackId ?: oldStackId
+        program.indices.forEach { i ->
+            val item = program[i]
+            if (item.stackId == oldStackId) {
+                program[i] = item.copy(
+                    x = (item.x + dx).coerceAtLeast(0f),
+                    y = (item.y + dy).coerceAtLeast(0f),
+                    stackId = newStackId
+                )
+            } else if (item.parentInstance == instance) {
+                program[i] = item.copy(
+                    x = (item.x + dx).coerceAtLeast(0f),
+                    y = (item.y + dy).coerceAtLeast(0f)
+                )
+            }
+        }
         checked = false
     }
 
