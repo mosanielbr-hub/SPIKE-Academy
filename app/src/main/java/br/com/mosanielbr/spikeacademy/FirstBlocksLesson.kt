@@ -3,6 +3,24 @@ package br.com.mosanielbr.spikeacademy
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
+import android.app.Activity
+import android.content.pm.ActivityInfo
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -215,65 +233,47 @@ fun FirstBlocksLesson(
                 }
                 else -> {
                     LessonSectionLabel("PARTE 4 · ATIVIDADE PRÁTICA", pink)
-                    Text("Monte o programa na ordem correta.", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Objetivo: configurar o motor A em 50%, iniciar o motor, esperar 2 segundos e pará-lo. Adicione os blocos abaixo e organize-os de cima para baixo.", color = muted, fontSize = 13.sp, lineHeight = 19.sp)
-                    LessonNote("Dica", "O bloco amarelo inicia o programa. Depois, configure a velocidade antes de iniciar o motor.", blue, panel, text)
-                    Text("BLOCOS DISPONÍVEIS", color = muted, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                    blocks.forEach { block ->
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            LessonBlockTile(block, false, panel, text, Modifier.weight(1f))
-                            TextButton(onClick = { if (!practicePassed) placedBlocks.add(block.id) }) { Text("+ ADICIONAR", color = blue, fontSize = 10.sp) }
-                        }
-                    }
-                    Text("SEU PROGRAMA · ${placedBlocks.size} BLOCOS", color = muted, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                    if (placedBlocks.isEmpty()) {
-                        Text("Adicione os blocos necessários para começar.", color = muted, fontSize = 13.sp)
-                    } else {
-                        placedBlocks.forEachIndexed { index, id ->
-                            val block = blocks.first { it.id == id }
-                            val wrong = practiceChecked && (index >= expected.size || expected.getOrNull(index) != id)
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("%02d".format(index + 1), color = muted, fontSize = 11.sp, modifier = Modifier.width(25.dp))
-                                LessonBlockTile(block, wrong, panel, text, Modifier.weight(1f))
-                                Column {
-                                    TextButton(onClick = { if (index > 0 && !practicePassed) { val item = placedBlocks.removeAt(index); placedBlocks.add(index - 1, item); practiceChecked = false } }, enabled = index > 0 && !practicePassed) { Text("↑", color = blue) }
-                                    TextButton(onClick = { if (index < placedBlocks.lastIndex && !practicePassed) { val item = placedBlocks.removeAt(index); placedBlocks.add(index + 1, item); practiceChecked = false } }, enabled = index < placedBlocks.lastIndex && !practicePassed) { Text("↓", color = blue) }
-                                    TextButton(onClick = { if (!practicePassed) { placedBlocks.removeAt(index); practiceChecked = false } }, enabled = !practicePassed) { Text("×", color = red) }
-                                }
-                            }
-                        }
-                    }
-                    if (practiceChecked && !correctNow) {
-                        LessonNote("Ainda há blocos fora de posição", practiceMessage, red, panel, text)
-                    }
-                    if (practicePassed) {
-                        LessonNote("Missão concluída!", if (userName.isBlank()) "Você montou o programa corretamente. Excelente trabalho!" else "Muito bem, ${userName}! Você montou seu primeiro programa corretamente.", green, panel, text)
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = {
+                    Text("Monte o programa como no SPIKE Prime.", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Arraste os blocos das categorias para a área de programação. Eles se encaixam em sequência. Você pode mover um bloco para reorganizar o programa.", color = muted, fontSize = 13.sp, lineHeight = 19.sp)
+                    SpikeBlockWorkspace(
+                        blocks = blocks,
+                        expected = expected,
+                        placedBlocks = placedBlocks,
+                        checked = practiceChecked,
+                        passed = practicePassed,
+                        onCheck = {
                             practiceChecked = true
                             if (correctNow) {
                                 practicePassed = true
-                                practiceMessage = "Todos os blocos estão na posição correta."
+                                practiceMessage = "Todos os blocos estão encaixados na ordem correta."
                             } else {
                                 val wrongIndexes = placedBlocks.indices.filter { expected.getOrNull(it) != placedBlocks[it] || it >= expected.size }
                                 practiceMessage = if (wrongIndexes.isEmpty() && placedBlocks.size < expected.size) {
                                     "Faltam ${expected.size - placedBlocks.size} bloco(s)."
                                 } else {
-                                    "Confira os blocos destacados em vermelho. A sequência precisa ter cinco blocos e seguir a ordem indicada no objetivo."
+                                    "Os blocos destacados em vermelho estão fora da sequência esperada. Arraste-os para a posição correta."
                                 }
                             }
-                        }, enabled = quizPassed && !practicePassed, colors = ButtonDefaults.buttonColors(containerColor = blue)) {
-                            Text("VERIFICAR PROGRAMA")
-                        }
-                        TextButton(onClick = { placedBlocks.clear(); practiceChecked = false; practiceMessage = ""; practicePassed = false }) {
-                            Text("LIMPAR", color = pink)
-                        }
+                        },
+                        onReset = {
+                            placedBlocks.clear()
+                            practiceChecked = false
+                            practiceMessage = ""
+                            practicePassed = false
+                        },
+                        panel = panel,
+                        text = text,
+                        muted = muted,
+                        accent = blue
+                    )
+                    if (practiceChecked && !correctNow && !practicePassed) {
+                        LessonNote("Confira os encaixes", practiceMessage, red, panel, text)
                     }
-                    if (practicePassed && !alreadyCompleted) {
-                        Button(onClick = onCompleted, colors = ButtonDefaults.buttonColors(containerColor = green)) { Text("CONCLUIR LIÇÃO") }
-                    } else if (practicePassed && alreadyCompleted) {
-                        Text("LIÇÃO JÁ CONCLUÍDA", color = green, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    if (practicePassed) {
+                        LessonNote("Missão concluída!", if (userName.isBlank()) "Você montou o programa corretamente. Excelente trabalho!" else "Muito bem, ${userName}! Você montou seu primeiro programa corretamente.", green, panel, text)
+                        Button(onClick = onCompleted, colors = ButtonDefaults.buttonColors(containerColor = green)) {
+                            Text(if (alreadyCompleted) "IR PARA A PRÓXIMA LIÇÃO" else "CONCLUIR E IR PARA A PRÓXIMA LIÇÃO")
+                        }
                     }
                 }
             }
