@@ -520,6 +520,7 @@ private fun NativeSpikeBlockTile(
     onOptionSelected: ((String) -> Unit)? = null,
     onValueClick: (() -> Unit)? = null,
     onBlockSize: ((IntSize) -> Unit)? = null,
+    onSlotBounds: ((String, Rect) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var optionPickerExpanded by remember(block.id) { mutableStateOf(false) }
