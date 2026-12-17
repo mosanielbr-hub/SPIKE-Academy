@@ -216,6 +216,7 @@ fun NativeSpikeBlocksEditor(
     var paletteBounds by remember { mutableStateOf(Rect.Zero) }
     var workspaceBounds by remember { mutableStateOf(Rect.Zero) }
     val placedSizes = remember { mutableStateMapOf<Long, IntSize>() }
+    val placedBounds = remember { mutableStateMapOf<Long, Rect>() }
     val containerSlotBounds = remember { mutableStateMapOf<String, Rect>() }
     var workspaceZoom by remember { mutableFloatStateOf(1f) }
     var workspacePan by remember { mutableStateOf(Offset.Zero) }
@@ -268,7 +269,7 @@ fun NativeSpikeBlocksEditor(
                     when (entry.key.substringAfter(":")) {
                         "input" -> block.output != null && parent != null &&
                             (parent.block.shape == SpikeShape.CONTAINER || parent.block.shape == SpikeShape.BOOLEAN || parent.block.value != null)
-                        else -> block.shape in setOf(SpikeShape.HAT, SpikeShape.STATEMENT, SpikeShape.CONTAINER)
+                        else -> parent != null && block.shape in setOf(SpikeShape.HAT, SpikeShape.STATEMENT, SpikeShape.CONTAINER)
                     }
                 }
             }
@@ -327,7 +328,7 @@ fun NativeSpikeBlocksEditor(
         // another statement's previous connector. Value/boolean blocks remain free
         // expression shapes and cannot connect to statement stacks.
         if (moving.block.hasPrevious) {
-            val target = program.filter { it.instance != instance && it.block.hasNext && it.stackId != moving.stackId && it.block.shape in setOf(SpikeShape.HAT, SpikeShape.STATEMENT, SpikeShape.CONTAINER) && it.parentInstance == moving.parentInstance }
+            val target = program.filter { it.instance != instance && it.block.hasNext && it.stackId != moving.stackId && it.block.shape in setOf(SpikeShape.HAT, SpikeShape.STATEMENT, SpikeShape.CONTAINER) && it.parentInstance == moving.parentInstance && it.parentSlot == moving.parentSlot }
                 .map { candidate ->
                     val h = placedSizes[candidate.instance]?.height?.toFloat() ?: with(density) { 48.dp.toPx() }
                     candidate to Offset(candidate.x, candidate.y + h - with(density) { 4.dp.toPx() })
@@ -477,47 +478,41 @@ fun NativeSpikeBlocksEditor(
                         translationX = workspacePan.x; translationY = workspacePan.y
                         transformOrigin = TransformOrigin(0f, 0f)
                     }) {
-                        program.forEach { placed ->
-                            NativeSpikeBlockTile(
-                                block = placed.block, ink = ink, compact = true,
-                                valueText = placed.value.takeIf { placed.block.value != null && placed.block.valueOptions.isEmpty() },
-                                selectedOption = selectedOptions[placed.instance],
-                                onOptionSelected = { selectedOptions[placed.instance] = it },
-                                onValueClick = {
-                                    editInstance = placed.instance
-                                    editValue = placed.value
-                                    showValueDialog = true
-                                },
-                                onBlockSize = { placedSizes[placed.instance] = it },
-                                onSlotBounds = { slot, bounds -> containerSlotBounds[placed.instance.toString() + ":" + slot] = bounds },
-                                modifier = Modifier.offset {
+                        fun blockModifier(placed: PlacedSpikeBlock, topLevel: Boolean): Modifier {
+                            val positioned = if (topLevel) {
+                                Modifier.offset {
                                     IntOffset(placed.x.roundToInt(), placed.y.roundToInt())
-                                }.pointerInput(placed.instance, workspaceZoom) {
+                                }
+                            } else {
+                                Modifier
+                            }
+                            return positioned
+                                .onGloballyPositioned { placedBounds[placed.instance] = it.boundsInRoot() }
+                                .pointerInput(placed.instance, workspaceZoom) {
                                     detectDragGestures(
-                                        onDragStart = {
-                                            dragPointer = workspaceOrigin + Offset(
-                                                placed.x * workspaceZoom + workspacePan.x,
-                                                placed.y * workspaceZoom + workspacePan.y
-                                            )
+                                        onDragStart = { local ->
+                                            val bounds = placedBounds[placed.instance]
+                                            dragPointer = bounds?.let { Offset(it.left, it.top) + local }
+                                                ?: workspaceOrigin + Offset(
+                                                    placed.x * workspaceZoom + workspacePan.x,
+                                                    placed.y * workspaceZoom + workspacePan.y
+                                                )
                                         },
                                         onDrag = { change, amount ->
                                             change.consume()
                                             dragPointer += amount
-                                            val i = program.indexOfFirst { it.instance == placed.instance }
-                                            if (i >= 0) {
+                                            val selectedIndex = program.indexOfFirst { it.instance == placed.instance }
+                                            if (selectedIndex >= 0) {
                                                 val dx = amount.x / workspaceZoom
                                                 val dy = amount.y / workspaceZoom
-                                                val selected = program[i]
-                                                val groupId = selected.stackId
-                                                // A block carries only its own lower stack segment.
-                                                // Blocks above it remain connected to their original stack.
+                                                val selected = program[selectedIndex]
                                                 val movingIds = program.filter {
-                                                    it.stackId == groupId && it.y >= selected.y - 1f
+                                                    it.stackId == selected.stackId && it.y >= selected.y - 1f
                                                 }.map { it.instance }.toSet() + nestedDescendants(placed.instance)
-                                                program.indices.forEach { j ->
-                                                    val block = program[j]
-                                                    if (block.instance in movingIds || block.parentInstance == placed.instance) {
-                                                        program[j] = block.copy(
+                                                program.indices.forEach { index ->
+                                                    val block = program[index]
+                                                    if (block.instance in movingIds) {
+                                                        program[index] = block.copy(
                                                             x = (block.x + dx).coerceAtLeast(0f),
                                                             y = (block.y + dy).coerceAtLeast(0f)
                                                         )
@@ -525,11 +520,34 @@ fun NativeSpikeBlocksEditor(
                                                 }
                                             }
                                         },
-                                        onDragEnd = { finishBlockDrag(placed.instance, dragPointer) }
+                                        onDragEnd = { finishBlockDrag(placed.instance, dragPointer) },
+                                        onDragCancel = { finishBlockDrag(placed.instance, dragPointer) }
                                     )
                                 }
-                            )
                         }
+
+                        program.filter { it.parentInstance == null }
+                            .sortedBy { it.y }
+                            .forEach { placed ->
+                                NativePlacedSpikeBlock(
+                                    placed = placed,
+                                    program = program,
+                                    ink = ink,
+                                    selectedOptions = selectedOptions,
+                                    onOptionSelected = { id, option -> selectedOptions[id] = option },
+                                    onValueClick = { id, value ->
+                                        editInstance = id
+                                        editValue = value
+                                        showValueDialog = true
+                                    },
+                                    onBlockSize = { id, size -> placedSizes[id] = size },
+                                    onSlotBounds = { id, slot, bounds ->
+                                        containerSlotBounds[id.toString() + ":" + slot] = bounds
+                                    },
+                                    modifier = blockModifier(placed, true),
+                                    modifierForChild = { child -> blockModifier(child, false) }
+                                )
+                            }
                     }
                     if (program.isEmpty()) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -592,6 +610,82 @@ fun NativeSpikeBlocksEditor(
 }
 
 @Composable
+private fun NativePlacedSpikeBlock(
+    placed: PlacedSpikeBlock,
+    program: List<PlacedSpikeBlock>,
+    ink: Color,
+    selectedOptions: Map<Long, String>,
+    onOptionSelected: (Long, String) -> Unit,
+    onValueClick: (Long, String) -> Unit,
+    onBlockSize: (Long, IntSize) -> Unit,
+    onSlotBounds: (Long, String, Rect) -> Unit,
+    modifier: Modifier = Modifier,
+    modifierForChild: (PlacedSpikeBlock) -> Modifier
+) {
+    val inputChild = program.firstOrNull {
+        it.parentInstance == placed.instance && it.parentSlot == "input"
+    }
+
+    NativeSpikeBlockTile(
+        block = placed.block,
+        ink = ink,
+        compact = true,
+        valueText = placed.value.takeIf {
+            placed.block.value != null && placed.block.valueOptions.isEmpty()
+        },
+        selectedOption = selectedOptions[placed.instance],
+        onOptionSelected = { option -> onOptionSelected(placed.instance, option) },
+        onValueClick = { onValueClick(placed.instance, placed.value) },
+        onBlockSize = { size -> onBlockSize(placed.instance, size) },
+        onSlotBounds = { slot, bounds -> onSlotBounds(placed.instance, slot, bounds) },
+        inputContent = if (inputChild == null) null else {
+            {
+                NativePlacedSpikeBlock(
+                    placed = inputChild,
+                    program = program,
+                    ink = ink,
+                    selectedOptions = selectedOptions,
+                    onOptionSelected = onOptionSelected,
+                    onValueClick = onValueClick,
+                    onBlockSize = onBlockSize,
+                    onSlotBounds = onSlotBounds,
+                    modifier = modifierForChild(inputChild),
+                    modifierForChild = modifierForChild
+                )
+            }
+        },
+        branchContent = { branch ->
+            val slotName = if (branch == 0) "do" else "else"
+            val children = program
+                .filter { it.parentInstance == placed.instance && it.parentSlot == slotName }
+                .sortedBy { it.y }
+
+            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                if (children.isEmpty()) {
+                    Spacer(Modifier.height(18.dp))
+                } else {
+                    children.forEach { child ->
+                        NativePlacedSpikeBlock(
+                            placed = child,
+                            program = program,
+                            ink = ink,
+                            selectedOptions = selectedOptions,
+                            onOptionSelected = onOptionSelected,
+                            onValueClick = onValueClick,
+                            onBlockSize = onBlockSize,
+                            onSlotBounds = onSlotBounds,
+                            modifier = modifierForChild(child),
+                            modifierForChild = modifierForChild
+                        )
+                    }
+                }
+            }
+        },
+        modifier = modifier
+    )
+}
+
+@Composable
 private fun NativeSpikeBlockTile(
     block: SpikeNativeBlock,
     ink: Color,
@@ -602,6 +696,8 @@ private fun NativeSpikeBlockTile(
     onValueClick: (() -> Unit)? = null,
     onBlockSize: ((IntSize) -> Unit)? = null,
     onSlotBounds: ((String, Rect) -> Unit)? = null,
+    inputContent: (@Composable () -> Unit)? = null,
+    branchContent: (@Composable (Int) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var optionPickerExpanded by remember(block.id) { mutableStateOf(false) }
@@ -709,7 +805,16 @@ private fun NativeSpikeBlockTile(
                     }
                 }
             }
-            if (valueText != null) {
+            if (inputContent != null) {
+                Spacer(Modifier.width(5.dp))
+                Box(
+                    Modifier.onGloballyPositioned {
+                        onSlotBounds?.invoke("input", it.boundsInRoot())
+                    }
+                ) {
+                    inputContent()
+                }
+            } else if (valueText != null) {
                 Spacer(Modifier.width(5.dp))
                 Surface(
                     color = Color.White,
@@ -734,19 +839,29 @@ private fun NativeSpikeBlockTile(
                 Box(
                     Modifier.fillMaxWidth()
                         .padding(start = 12.dp, end = 3.dp, top = 2.dp)
-                        .height(if (compact) 104.dp else 112.dp)
+                        .heightIn(min = if (compact) 42.dp else 48.dp)
                         .background(block.color.copy(alpha = .82f), RoundedCornerShape(4.dp))
                         .border(1.dp, Color.White.copy(alpha = .28f), RoundedCornerShape(4.dp))
-                        .onGloballyPositioned { onSlotBounds?.invoke(if (branch == 0) "do" else "else", it.boundsInRoot()) },
-                    contentAlignment = Alignment.TopStart
+                        .onGloballyPositioned {
+                            onSlotBounds?.invoke(if (branch == 0) "do" else "else", it.boundsInRoot())
+                        }
                 ) {
-                    Text(
-                        if (block.containerBranches == 2 && branch == 1) "senão" else "faça",
-                        color = Color.White.copy(alpha = .9f),
-                        fontSize = if (compact) 8.sp else 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(start = 5.dp, top = 3.dp)
-                    )
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 3.dp),
+                        verticalArrangement = Arrangement.spacedBy(1.dp)
+                    ) {
+                        Text(
+                            if (block.containerBranches == 2 && branch == 1) "senão" else "faça",
+                            color = Color.White.copy(alpha = .9f),
+                            fontSize = if (compact) 8.sp else 9.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (branchContent != null) {
+                            branchContent(branch)
+                        } else {
+                            Spacer(Modifier.height(18.dp))
+                        }
+                    }
                 }
             }
         }
