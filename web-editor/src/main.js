@@ -124,6 +124,55 @@ define('spike_number', function () {
   this.setColour('#159B58');
 });
 
+const scratchBlockColors = {
+  motion: { colourPrimary: '#4C97FF', colourSecondary: '#4280D7', colourTertiary: '#3373CC', colourQuaternary: '#3373CC' },
+  looks: { colourPrimary: '#9966FF', colourSecondary: '#855CD6', colourTertiary: '#774DCB', colourQuaternary: '#774DCB' },
+  sounds: { colourPrimary: '#CF63CF', colourSecondary: '#C94FC9', colourTertiary: '#BD42BD', colourQuaternary: '#BD42BD' },
+  control: { colourPrimary: '#FFAB19', colourSecondary: '#EC9C13', colourTertiary: '#CF8B17', colourQuaternary: '#CF8B17' },
+  event: { colourPrimary: '#FFBF00', colourSecondary: '#E6AC00', colourTertiary: '#CC9900', colourQuaternary: '#CC9900' },
+  sensing: { colourPrimary: '#5CB1D6', colourSecondary: '#47A8D1', colourTertiary: '#2E8EB8', colourQuaternary: '#2E8EB8' },
+  pen: { colourPrimary: '#0FBD8C', colourSecondary: '#0DA57A', colourTertiary: '#0B8E69', colourQuaternary: '#0B8E69' },
+  operators: { colourPrimary: '#59C059', colourSecondary: '#46B946', colourTertiary: '#389438', colourQuaternary: '#389438' },
+  data: { colourPrimary: '#FF8C1A', colourSecondary: '#FF8000', colourTertiary: '#DB6E00', colourQuaternary: '#DB6E00' },
+  data_lists: { colourPrimary: '#FF661A', colourSecondary: '#FF5500', colourTertiary: '#E64D00', colourQuaternary: '#E64D00' },
+  more: { colourPrimary: '#FF6680', colourSecondary: '#FF4D6A', colourTertiary: '#FF3355', colourQuaternary: '#FF3355' },
+  text: '#FFFFFF',
+  workspace: '#F7F8FA',
+  toolboxHover: '#4C97FF',
+  toolboxSelected: '#E9EEF2',
+  toolboxText: '#575E75',
+  toolbox: '#FFFFFF',
+  flyout: '#F0F1F4',
+  scrollbar: '#B8BEC8',
+  scrollbarHover: '#9AA4B2',
+  textField: '#FFFFFF',
+  textFieldText: '#575E75',
+  insertionMarker: '#16A5D5',
+  insertionMarkerOpacity: 0.3,
+  dragShadowOpacity: 0.6,
+  stackGlow: '#FFF200',
+  stackGlowSize: 4,
+  stackGlowOpacity: 1,
+  replacementGlow: '#FFFFFF',
+  replacementGlowSize: 2,
+  replacementGlowOpacity: 1,
+  colourPickerStroke: '#FFFFFF',
+  fieldShadow: 'rgba(255, 255, 255, 0.3)',
+  dropDownShadow: 'rgba(0, 0, 0, .3)',
+  numPadBackground: '#547AB2',
+  numPadBorder: '#435F91',
+  numPadActiveBackground: '#435F91',
+  numPadText: 'white',
+  valueReportBackground: '#FFFFFF',
+  valueReportBorder: '#AAAAAA',
+  menuHover: 'rgba(0, 0, 0, 0.2)'
+};
+
+// Scratch Blocks uses these four-value category palettes to generate a selected/hover block style.
+// Passing no Theme causes its renderer to derive selected colors from Blockly's Classic theme,
+// which does not define Scratch's colourTertiary and fails during renderer initialization.
+const scratchTheme = new ScratchBlocks.Theme('default', scratchBlockColors);
+
 const toolbox = document.getElementById('toolbox');
 const workspaceElement = document.getElementById('workspace');
 if (!toolbox || !workspaceElement) {
@@ -140,6 +189,8 @@ if (missingBlockTypes.length) {
 
 const workspace = ScratchBlocks.inject(workspaceElement, {
   toolbox,
+  theme: scratchTheme,
+  scratchTheme: 'classic',
   media: './media/',
   sounds: false,
   comments: false,
@@ -149,10 +200,13 @@ const workspace = ScratchBlocks.inject(workspaceElement, {
   scrollbars: true,
   trashcan: true,
   zoom: { controls: true, wheel: true, startScale: 0.9, maxScale: 1.7, minScale: 0.45, scaleSpeed: 1.15 },
-  colours: { workspace: '#F7F8FA', toolbox: '#FFFFFF', flyout: '#F0F1F4', scrollbar: '#B8BEC8', insertionMarker: '#16A5D5', insertionMarkerOpacity: 0.3, scrollbarOpacity: 0.5, cursor: '#111827' }
 });
 
 window.spikeWorkspace = workspace;
+workspace.registerToolboxCategoryCallback(
+  'VARIABLE',
+  ScratchBlocks.ScratchVariables.getVariablesCategory
+);
 window.getSpikeBlockCount = () => workspace.getAllBlocks(false).length;
 window.clearSpikeWorkspace = () => workspace.clear();
 window.validateSpikeLessonProgram = () => {
