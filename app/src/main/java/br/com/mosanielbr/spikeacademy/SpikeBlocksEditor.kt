@@ -274,6 +274,7 @@ fun NativeSpikeBlocksEditor(
         val current = workspacePoint(rootPoint)
         var x = current.x
         var y = current.y
+        var targetStackId: Long? = null
         // Snap only compatible statement connectors: a hat/statement can connect to
         // another statement's previous connector. Value/boolean blocks remain free
         // expression shapes and cannot connect to statement stacks.
@@ -287,6 +288,7 @@ fun NativeSpikeBlocksEditor(
             if (target != null && (target.second - Offset(x, y)).getDistance() <= snapDistance) {
                 x = target.second.x
                 y = target.second.y
+                targetStackId = target.first.stackId
             }
         }
         program[index] = moving.copy(x = x.coerceAtLeast(0f), y = y.coerceAtLeast(0f))
