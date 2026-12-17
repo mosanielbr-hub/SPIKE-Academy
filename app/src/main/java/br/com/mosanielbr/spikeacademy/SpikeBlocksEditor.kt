@@ -250,7 +250,7 @@ fun NativeSpikeBlocksEditor(
         val result = mutableSetOf<Long>()
         var frontier = setOf(rootInstance)
         while (frontier.isNotEmpty()) {
-            val next = program.filter { it.parentInstance in frontier && it.instance !in result }
+            val next = program.filter { it.parentInstance != null && it.parentInstance in frontier && it.instance !in result }
                 .map { it.instance }.toSet()
             result.addAll(next)
             frontier = next
