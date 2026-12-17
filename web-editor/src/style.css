@@ -7,3 +7,23 @@ body { font-family:Arial,sans-serif; touch-action:none; }
 .blocklyFlyoutBackground { fill:#F0F1F4 !important; }
 .blocklyMainBackground { stroke:none !important; }
 .blocklyScrollbarHandle { fill:#9AA4B2 !important; }
+
+#startup-error {
+  position: fixed;
+  z-index: 10000;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  max-height: 38vh;
+  overflow: auto;
+  margin: 0;
+  padding: 12px;
+  border: 2px solid #D93025;
+  border-radius: 8px;
+  background: #FFF1F0;
+  color: #8A1C13;
+  font: 12px/1.45 Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#startup-error[hidden] { display: none; }
