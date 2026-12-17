@@ -414,6 +414,7 @@ fun NativeSpikeBlocksEditor(
                                     showValueDialog = true
                                 },
                                 onBlockSize = { placedSizes[placed.instance] = it },
+                                onSlotBounds = { slot, bounds -> containerSlotBounds[placed.instance.toString() + ":" + slot] = bounds },
                                 modifier = Modifier.offset {
                                     IntOffset(placed.x.roundToInt(), placed.y.roundToInt())
                                 }.pointerInput(placed.instance, workspaceZoom) {
