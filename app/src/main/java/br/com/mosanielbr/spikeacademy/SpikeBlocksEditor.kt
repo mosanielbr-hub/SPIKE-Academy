@@ -217,7 +217,6 @@ fun NativeSpikeBlocksEditor(
     var workspaceBounds by remember { mutableStateOf(Rect.Zero) }
     val placedSizes = remember { mutableStateMapOf<Long, IntSize>() }
     val containerSlotBounds = remember { mutableStateMapOf<String, Rect>() }
-    val containerSlotBounds = remember { mutableStateMapOf<String, Rect>() }
     var workspaceZoom by remember { mutableFloatStateOf(1f) }
     var workspacePan by remember { mutableStateOf(Offset.Zero) }
     var dragPointer by remember { mutableStateOf(Offset.Zero) }
