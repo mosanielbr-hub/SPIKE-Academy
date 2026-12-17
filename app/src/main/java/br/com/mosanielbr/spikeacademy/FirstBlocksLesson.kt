@@ -167,9 +167,8 @@ fun FirstBlocksLesson(
     val correctNow = placedBlocks.size == expected.size && placedBlocks.indices.all { placedBlocks[it] == expected[it] }
 
     if (stage == 3) {
-        NativeSpikeBlocksEditor(
+        SpikeEditorWorkspace(
             isDark = isDark,
-            expected = listOf("event", "mot_velocidade", "mot_iniciar", "ctl_esperar", "mot_parar"),
             onExit = onBack,
             onVerify = { correct ->
                 if (correct) {
@@ -178,7 +177,7 @@ fun FirstBlocksLesson(
                 } else {
                     Toast.makeText(
                         lessonContext,
-                        "A sequência ainda não está correta. Confira a ordem dos blocos.",
+                        "Monte a sequência correta: velocidade, iniciar motor, esperar e parar motor.",
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -373,6 +372,212 @@ fun FirstBlocksLesson(
             }
         }
     }
+    }
+}
+
+@Composable
+private fun SpikeEditorWorkspace(
+    isDark: Boolean,
+    onExit: () -> Unit,
+    onVerify: (Boolean) -> Unit
+) {
+    val context = LocalContext.current
+    val accent = if (isDark) Color(0xFF42D7E8) else Color(0xFF159CC7)
+    val text = if (isDark) Color(0xFFF4F7FC) else Color(0xFF172B45)
+    val panel = if (isDark) Color(0xFF192438) else Color(0xFFF1F7FB)
+    var editor by remember { mutableStateOf<android.webkit.WebView?>(null) }
+    var ready by remember { mutableStateOf(false) }
+    var editorError by remember { mutableStateOf("") }
+
+    val assetLoader = remember {
+        androidx.webkit.WebViewAssetLoader.Builder()
+            .setDomain("appassets.androidplatform.net")
+            .addPathHandler(
+                "/assets/",
+                androidx.webkit.WebViewAssetLoader.AssetsPathHandler(context)
+            )
+            .build()
+    }
+
+    fun inspectEditor(view: android.webkit.WebView, attemptsRemaining: Int) {
+        view.evaluateJavascript(
+            "(function(){if(window.spikeEditorReady===true && window.spikeWorkspace)return 'READY';if(window.spikeEditorError)return 'ERROR';return 'WAIT';})()"
+        ) { raw ->
+            when (raw?.trim('"')) {
+                "READY" -> {
+                    ready = true
+                    editorError = ""
+                    android.util.Log.i("SpikeAcademyBlocks", "Scratch Blocks inicializado.")
+                }
+                "ERROR" -> {
+                    ready = false
+                    editorError = "O JavaScript encontrou um erro. A mensagem detalhada aparece no painel do editor."
+                    android.util.Log.e("SpikeAcademyBlocks", editorError)
+                }
+                else -> {
+                    if (attemptsRemaining > 0) {
+                        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                            { inspectEditor(view, attemptsRemaining - 1) },
+                            250L
+                        )
+                    } else {
+                        ready = false
+                        editorError = "O editor não inicializou após 10 segundos. Verifique o painel de diagnóstico."
+                        android.util.Log.e("SpikeAcademyBlocks", editorError)
+                    }
+                }
+            }
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(if (isDark) Color(0xFF101827) else Color.White)) {
+        Row(
+            Modifier.fillMaxWidth().height(48.dp).background(panel).padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            TextButton(onClick = onExit) { Text("← SAIR DA LIÇÃO", color = accent, fontWeight = FontWeight.Bold) }
+            Text("SPIKE PRIME · BLOCOS", color = text, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+            Text(
+                when {
+                    ready -> "EDITOR PRONTO"
+                    editorError.isNotBlank() -> "ERRO"
+                    else -> "CARREGANDO"
+                },
+                color = when {
+                    ready -> Color(0xFF20A66A)
+                    editorError.isNotBlank() -> Color(0xFFE34B4B)
+                    else -> Color(0xFFE8890C)
+                },
+                fontSize = 10.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+        }
+
+        if (editorError.isNotBlank()) {
+            Text(
+                editorError,
+                modifier = Modifier.fillMaxWidth().background(Color(0xFFFFE7E7)).padding(horizontal = 10.dp, vertical = 6.dp),
+                color = Color(0xFF9B2525),
+                fontSize = 11.sp
+            )
+        }
+
+        androidx.compose.ui.viewinterop.AndroidView(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            factory = { ctx ->
+                android.webkit.WebView(ctx).apply {
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.allowFileAccess = false
+                    settings.allowContentAccess = false
+                    settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                    settings.useWideViewPort = true
+                    settings.loadWithOverviewMode = true
+                    settings.setSupportZoom(false)
+                    settings.cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
+                    isVerticalScrollBarEnabled = false
+                    isHorizontalScrollBarEnabled = false
+                    setBackgroundColor(android.graphics.Color.rgb(247, 248, 250))
+
+                    webChromeClient = object : android.webkit.WebChromeClient() {
+                        override fun onConsoleMessage(message: android.webkit.ConsoleMessage): Boolean {
+                            val detail = "${message.message()} @${message.sourceId()}:${message.lineNumber()}"
+                            if (message.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) {
+                                editorError = detail
+                                android.util.Log.e("SpikeAcademyBlocks", detail)
+                            } else {
+                                android.util.Log.d("SpikeAcademyBlocks", detail)
+                            }
+                            return true
+                        }
+                    }
+
+                    webViewClient = object : androidx.webkit.WebViewClientCompat() {
+                        override fun shouldInterceptRequest(
+                            view: android.webkit.WebView,
+                            request: android.webkit.WebResourceRequest
+                        ): android.webkit.WebResourceResponse? {
+                            return assetLoader.shouldInterceptRequest(request.url)
+                        }
+
+                        @Suppress("DEPRECATION")
+                        override fun shouldInterceptRequest(
+                            view: android.webkit.WebView,
+                            url: String
+                        ): android.webkit.WebResourceResponse? {
+                            return assetLoader.shouldInterceptRequest(android.net.Uri.parse(url))
+                        }
+
+                        override fun onReceivedError(
+                            view: android.webkit.WebView,
+                            request: android.webkit.WebResourceRequest,
+                            error: android.webkit.WebResourceError
+                        ) {
+                            if (request.isForMainFrame) {
+                                editorError = "Falha ao abrir o editor: ${error.description}"
+                                ready = false
+                                android.util.Log.e("SpikeAcademyBlocks", editorError)
+                            }
+                        }
+
+                        override fun onReceivedHttpError(
+                            view: android.webkit.WebView,
+                            request: android.webkit.WebResourceRequest,
+                            response: android.webkit.WebResourceResponse
+                        ) {
+                            if (response.statusCode >= 400) {
+                                val detail = "Recurso não encontrado (HTTP ${response.statusCode}): ${request.url}"
+                                editorError = detail
+                                android.util.Log.e("SpikeAcademyBlocks", detail)
+                            }
+                        }
+
+                        override fun onPageFinished(view: android.webkit.WebView, url: String) {
+                            android.util.Log.i("SpikeAcademyBlocks", "Página local carregada: $url")
+                            inspectEditor(view, 40)
+                        }
+                    }
+
+                    editor = this
+                    loadUrl("https://appassets.androidplatform.net/assets/spike-editor/index.html")
+                }
+            },
+            update = { editor = it }
+        )
+
+        Row(
+            Modifier.fillMaxWidth().height(58.dp).background(panel).padding(horizontal = 10.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Button(
+                onClick = {
+                    editor?.evaluateJavascript(
+                        "window.validateSpikeLessonProgram ? window.validateSpikeLessonProgram() : false"
+                    ) { result ->
+                        if (result == "true") {
+                            onVerify(true)
+                        } else {
+                            Toast.makeText(
+                                context,
+                                "A sequência ainda não está correta. Confira os blocos e a ordem.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                },
+                modifier = Modifier.weight(1f).height(44.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = accent),
+                enabled = ready
+            ) { Text("VERIFICAR", color = Color(0xFF07131C), fontWeight = FontWeight.Bold) }
+            TextButton(
+                onClick = {
+                    editor?.evaluateJavascript("window.clearSpikeWorkspace && window.clearSpikeWorkspace()", null)
+                },
+                enabled = ready
+            ) { Text("LIMPAR", color = text, fontWeight = FontWeight.Bold) }
+        }
     }
 }
 
