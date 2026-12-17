@@ -378,11 +378,7 @@ fun NativeSpikeBlocksEditor(
                                         },
                                         onDragEnd = { finishBlockDrag(placed.instance, dragPointer) }
                                     )
-                                }.then(
-                                    if (placed.block.value != null) Modifier.pointerInput(placed.instance) {
-                                        detectDragGestures(onDragStart = { }, onDrag = { change, _ -> change.consume() })
-                                    } else Modifier
-                                )
+                                }
                             )
                         }
                     }
@@ -440,12 +436,12 @@ private fun NativeSpikeBlockTile(
         SpikeShape.STATEMENT -> RoundedCornerShape(7.dp)
     }
     val tileWidth = if (compact) Modifier.widthIn(max = 270.dp) else Modifier.fillMaxWidth()
-    Column(modifier.then(tileWidth)) {
+    Column(modifier.then(tileWidth).onGloballyPositioned { onBlockSize?.invoke(it.size) }) {
         if (block.shape == SpikeShape.STATEMENT || block.shape == SpikeShape.CONTAINER) {
             Box(Modifier.padding(start = 17.dp).size(24.dp, 5.dp).background(block.color, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)))
         }
         Row(
-            Modifier.fillMaxWidth().onGloballyPositioned { onBlockSize?.invoke(it.size) }.background(block.color, shape)
+            Modifier.fillMaxWidth().background(block.color, shape)
                 .border(1.dp, block.color.copy(alpha = .9f), shape)
                 .padding(horizontal = if (compact) 8.dp else 7.dp, vertical = if (compact) 6.dp else 7.dp),
             verticalAlignment = Alignment.CenterVertically
