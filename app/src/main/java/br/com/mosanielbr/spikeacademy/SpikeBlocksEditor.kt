@@ -46,14 +46,18 @@ private data class SpikeNativeBlock(
     val hasPrevious: Boolean = true,
     val hasNext: Boolean = true,
     val valueOptions: List<String> = emptyList(),
-    val valueSuffix: String = ""
+    val valueSuffix: String = "",
+    val containerBranches: Int = 0
 )
 private data class PlacedSpikeBlock(
     val instance: Long,
     val block: SpikeNativeBlock,
     val x: Float,
     val y: Float,
-    val value: String = block.value ?: ""
+    val value: String = block.value ?: "",
+    val stackId: Long = instance,
+    val parentInstance: Long? = null,
+    val parentSlot: String? = null
 )
 
 private val spikeCategories = listOf(
@@ -80,8 +84,8 @@ private val spikeNativeBlocks = buildList {
     val custom = Color(0xFFE65C91)
     fun b(id: String, cat: String, label: String, color: Color, shape: SpikeShape = SpikeShape.STATEMENT,
           value: String? = null, output: String? = null, prev: Boolean = true, next: Boolean = true,
-          options: List<String> = emptyList(), suffix: String = "") {
-        add(SpikeNativeBlock(id, cat, label, color, shape, value, output, prev, next, options, suffix))
+          options: List<String> = emptyList(), suffix: String = "", branches: Int = 0) {
+        add(SpikeNativeBlock(id, cat, label, color, shape, value, output, prev, next, options, suffix, branches))
     }
     // EVENTOS
     b("event", "Eventos", "quando o programa iniciar", event, SpikeShape.HAT, prev = false)
@@ -132,12 +136,12 @@ private val spikeNativeBlocks = buildList {
 
     // CONTROLE
     b("ctl_esperar", "Controle", "esperar", control, value = "1 s")
-    b("ctl_repeat", "Controle", "repete", control, SpikeShape.CONTAINER, "10 vezes")
-    b("ctl_forever", "Controle", "repete para sempre", control, SpikeShape.CONTAINER)
-    b("ctl_if", "Controle", "se condição, então", control, SpikeShape.CONTAINER, "◇")
-    b("ctl_if_else", "Controle", "se condição, então / senão", control, SpikeShape.CONTAINER, "◇")
+    b("ctl_repeat", "Controle", "repete", control, SpikeShape.CONTAINER, "10", suffix = "vezes", branches = 1)
+    b("ctl_forever", "Controle", "repete para sempre", control, SpikeShape.CONTAINER, branches = 1)
+    b("ctl_if", "Controle", "se", control, SpikeShape.CONTAINER, "◇", branches = 1)
+    b("ctl_if_else", "Controle", "se", control, SpikeShape.CONTAINER, "◇", branches = 2)
     b("ctl_wait_until", "Controle", "espera até que", control, value = "◇")
-    b("ctl_repeat_until", "Controle", "até que, repete", control, SpikeShape.CONTAINER, "◇")
+    b("ctl_repeat_until", "Controle", "repita até que", control, SpikeShape.CONTAINER, "◇", branches = 1)
     b("ctl_stop_threads", "Controle", "parar outras pilhas", control)
     b("ctl_stop", "Controle", "parar", control, value = "todas", options = listOf("todas", "esta pilha", "outras pilhas"))
 
@@ -212,6 +216,7 @@ fun NativeSpikeBlocksEditor(
     var paletteBounds by remember { mutableStateOf(Rect.Zero) }
     var workspaceBounds by remember { mutableStateOf(Rect.Zero) }
     val placedSizes = remember { mutableStateMapOf<Long, IntSize>() }
+    val containerSlotBounds = remember { mutableStateMapOf<String, Rect>() }
     var workspaceZoom by remember { mutableFloatStateOf(1f) }
     var workspacePan by remember { mutableStateOf(Offset.Zero) }
     var dragPointer by remember { mutableStateOf(Offset.Zero) }
