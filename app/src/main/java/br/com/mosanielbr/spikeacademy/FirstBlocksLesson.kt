@@ -121,8 +121,17 @@ fun FirstBlocksLesson(
         )
     )
 
-    var stage by remember { mutableStateOf(0) }
-    val activity = LocalContext.current as? Activity
+    val lessonContext = LocalContext.current
+    val lessonProgress = remember {
+        lessonContext.getSharedPreferences("spike_academy_lesson_progress", Context.MODE_PRIVATE)
+    }
+    var stage by remember {
+        mutableStateOf(
+            if (alreadyCompleted) 4
+            else lessonProgress.getInt("first_blocks_stage", 0).coerceIn(0, 3)
+        )
+    }
+    val activity = lessonContext as? Activity
     SideEffect {
         activity?.requestedOrientation = if (stage == 3) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     }
@@ -133,14 +142,27 @@ fun FirstBlocksLesson(
     }
 
 
-    var questionIndex by remember { mutableStateOf(0) }
-    var selectedAnswer by remember { mutableStateOf<Int?>(null) }
-    var answerChecked by remember { mutableStateOf(false) }
-    var quizPassed by remember { mutableStateOf(false) }
+    var questionIndex by remember {
+        mutableStateOf(lessonProgress.getInt("first_blocks_question", 0).coerceIn(0, questions.lastIndex))
+    }
+    var selectedAnswer by remember {
+        mutableStateOf(lessonProgress.getInt("first_blocks_selected_answer", -1).takeIf { it >= 0 })
+    }
+    var answerChecked by remember { mutableStateOf(lessonProgress.getBoolean("first_blocks_answer_checked", false)) }
+    var quizPassed by remember { mutableStateOf(lessonProgress.getBoolean("first_blocks_quiz_passed", false)) }
     var practiceChecked by remember { mutableStateOf(false) }
     var practicePassed by remember { mutableStateOf(false) }
     var practiceMessage by remember { mutableStateOf("") }
     val placedBlocks = remember { mutableStateListOf<String>() }
+    SideEffect {
+        lessonProgress.edit()
+            .putInt("first_blocks_stage", stage)
+            .putInt("first_blocks_question", questionIndex)
+            .putInt("first_blocks_selected_answer", selectedAnswer ?: -1)
+            .putBoolean("first_blocks_answer_checked", answerChecked)
+            .putBoolean("first_blocks_quiz_passed", quizPassed)
+            .apply()
+    }
     val currentQuestion = questions[questionIndex]
     val correctNow = placedBlocks.size == expected.size && placedBlocks.indices.all { placedBlocks[it] == expected[it] }
 
@@ -242,6 +264,7 @@ fun FirstBlocksLesson(
                                 Button(onClick = {
                                     if (questionIndex == questions.lastIndex) {
                                         quizPassed = true
+                                        stage = 3
                                     } else {
                                         questionIndex += 1
                                         selectedAnswer = null
@@ -297,7 +320,11 @@ fun FirstBlocksLesson(
                     }
                     if (practicePassed) {
                         LessonNote("Missão concluída!", if (userName.isBlank()) "Você montou o programa corretamente. Excelente trabalho!" else "Muito bem, ${userName}! Você montou seu primeiro programa corretamente.", green, panel, text)
-                        Button(onClick = { onCompleted(); stage = 4 }, colors = ButtonDefaults.buttonColors(containerColor = green)) {
+                        Button(onClick = {
+                            onCompleted()
+                            stage = 4
+                            lessonProgress.edit().putInt("first_blocks_stage", 4).apply()
+                        }, colors = ButtonDefaults.buttonColors(containerColor = green)) {
                             Text(if (alreadyCompleted) "IR PARA A PRÓXIMA LIÇÃO" else "CONCLUIR E IR PARA A PRÓXIMA LIÇÃO")
                         }
                     }
