@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "br.com.mosanielbr.spikeacademy"
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "br.com.mosanielbr.spikeacademy"
