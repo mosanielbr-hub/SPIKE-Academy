@@ -10,11 +10,6 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
@@ -121,6 +116,17 @@ fun FirstBlocksLesson(
     )
 
     var stage by remember { mutableStateOf(if (alreadyCompleted) 3 else 0) }
+    val activity = LocalContext.current as? Activity
+    SideEffect {
+        activity?.requestedOrientation = if (stage == 3) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
+    DisposableEffect(activity) {
+        onDispose {
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
+    }
+
+
     var questionIndex by remember { mutableStateOf(0) }
     var selectedAnswer by remember { mutableStateOf<Int?>(null) }
     var answerChecked by remember { mutableStateOf(false) }
@@ -385,11 +391,11 @@ private fun SpikeBlockWorkspace(
 
     Text("EDITOR DE BLOCOS", color = muted, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
     Row(
-        Modifier.fillMaxWidth().height(390.dp),
+        Modifier.fillMaxWidth().height(270.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Column(
-            Modifier.width(82.dp).fillMaxHeight().background(panel, RoundedCornerShape(14.dp)).padding(5.dp),
+            Modifier.width(76.dp).fillMaxHeight().background(panel, RoundedCornerShape(14.dp)).padding(5.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             LessonBlockCategory.entries.forEach { category ->
@@ -455,8 +461,7 @@ private fun SpikeBlockWorkspace(
         }
 
         Column(
-            Modifier.weight(1.25f).fillMaxHeight().background(panel, RoundedCornerShape(14.dp)).padding(9.dp)
-                .onGloballyPositioned { workspaceBounds = it.boundsInRoot() },
+            Modifier.weight(1.25f).fillMaxHeight().background(panel, RoundedCornerShape(14.dp)).padding(9.dp),
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -465,7 +470,7 @@ private fun SpikeBlockWorkspace(
                 Text("${placedBlocks.size} blocos", color = accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
             Text("Solte aqui para encaixar", color = muted, fontSize = 9.sp)
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).onGloballyPositioned { workspaceBounds = it.boundsInRoot() }) {
                 if (placedBlocks.isEmpty()) {
                     Box(
                         Modifier.fillMaxWidth().height(90.dp).border(1.dp, muted.copy(alpha = 0.35f), RoundedCornerShape(10.dp)),
