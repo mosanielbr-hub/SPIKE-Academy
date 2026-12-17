@@ -19,6 +19,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -98,6 +99,8 @@ fun NativeSpikeBlocksEditor(
     val program = remember { mutableStateListOf<PlacedSpikeBlock>() }
     var workspaceBounds by remember { mutableStateOf(Rect.Zero) }
     var dragBlock by remember { mutableStateOf<SpikeNativeBlock?>(null) }
+    var paletteItemOrigin by remember { mutableStateOf(Offset.Zero) }
+    var dragPointer by remember { mutableStateOf(Offset.Zero) }
     var selectedIndex by remember { mutableIntStateOf(-1) }
     var checked by remember { mutableStateOf(false) }
     var showValueDialog by remember { mutableStateOf(false) }
@@ -145,17 +148,34 @@ fun NativeSpikeBlocksEditor(
                     items(palette, key = { it.id }) { block ->
                         NativeSpikeBlockTile(
                             block = block, ink = ink, compact = false,
-                            modifier = Modifier.pointerInput(block.id) {
-                                detectDragGestures(
-                                    onDragStart = { dragBlock = block },
-                                    onDrag = { change, _ -> change.consume() },
-                                    onDragEnd = { /* o bloco é inserido ao tocar; arraste também é suportado abaixo */ }
-                                )
-                            }.clickable {
-                                program.add(PlacedSpikeBlock(System.nanoTime(), block))
-                                selectedIndex = program.lastIndex
-                                checked = false
-                            }
+                            modifier = Modifier
+                                .onGloballyPositioned { paletteItemOrigin = it.positionInRoot() }
+                                .pointerInput(block.id, workspaceBounds) {
+                                    detectDragGestures(
+                                        onDragStart = { local ->
+                                            dragBlock = block
+                                            dragPointer = paletteItemOrigin + local
+                                        },
+                                        onDrag = { change, amount ->
+                                            change.consume()
+                                            dragPointer += amount
+                                        },
+                                        onDragEnd = {
+                                            if (workspaceBounds.contains(dragPointer) && dragBlock?.id == block.id) {
+                                                program.add(PlacedSpikeBlock(System.nanoTime(), block))
+                                                selectedIndex = program.lastIndex
+                                                checked = false
+                                            }
+                                            dragBlock = null
+                                        },
+                                        onDragCancel = { dragBlock = null }
+                                    )
+                                }
+                                .clickable {
+                                    program.add(PlacedSpikeBlock(System.nanoTime(), block))
+                                    selectedIndex = program.lastIndex
+                                    checked = false
+                                }
                         )
                     }
                 }
