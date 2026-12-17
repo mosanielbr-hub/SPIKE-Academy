@@ -250,7 +250,11 @@ fun NativeSpikeBlocksEditor(
     fun addFromPalette(block: SpikeNativeBlock, rootPoint: Offset) {
         val p = workspacePoint(rootPoint)
         if (workspaceBounds.contains(rootPoint)) {
-            val item = PlacedSpikeBlock(System.nanoTime(), block, p.x.coerceAtLeast(0f), p.y.coerceAtLeast(0f))
+            val slot = containerSlotBounds.entries.firstOrNull { it.value.contains(rootPoint) }
+            val parentId = slot?.key?.substringBefore(":")?.toLongOrNull()
+            val slotName = slot?.key?.substringAfter(":")
+            val instance = System.nanoTime()
+            val item = PlacedSpikeBlock(instance, block, p.x.coerceAtLeast(0f), p.y.coerceAtLeast(0f), parentInstance = parentId, parentSlot = slotName)
             program.add(item)
             block.valueOptions.firstOrNull()?.let { selectedOptions[item.instance] = it }
             checked = false
