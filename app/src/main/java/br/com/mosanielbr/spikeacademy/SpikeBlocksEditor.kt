@@ -2,13 +2,8 @@ package br.com.mosanielbr.spikeacademy
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,75 +12,173 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import kotlin.math.roundToInt
+import kotlin.math.abs
 
-private data class SpikeNativeCategory(val name: String, val color: Color, val icon: String)
+private enum class SpikeShape { HAT, STATEMENT, VALUE, BOOLEAN, CONTAINER }
+private data class SpikeNativeCategory(val name: String, val color: Color)
 private data class SpikeNativeBlock(
     val id: String,
     val category: String,
     val label: String,
     val color: Color,
-    val kind: String = "statement",
-    val defaultValue: String? = null
+    val shape: SpikeShape = SpikeShape.STATEMENT,
+    val value: String? = null,
+    val output: String? = null,
+    val hasPrevious: Boolean = true,
+    val hasNext: Boolean = true
+)
+private data class PlacedSpikeBlock(
+    val instance: Long,
+    val block: SpikeNativeBlock,
+    val x: Float,
+    val y: Float,
+    val value: String = block.value ?: ""
 )
 
 private val spikeCategories = listOf(
-    SpikeNativeCategory("Eventos", Color(0xFFE6A800), "⚑"),
-    SpikeNativeCategory("Motores", Color(0xFF0A84D6), "⚙"),
-    SpikeNativeCategory("Movimento", Color(0xFFD63FAE), "↗"),
-    SpikeNativeCategory("Sensores", Color(0xFF3E9EBF), "◉"),
-    SpikeNativeCategory("Luz e console", Color(0xFF7D5BD6), "☼"),
-    SpikeNativeCategory("Controle", Color(0xFFE8890C), "↻"),
-    SpikeNativeCategory("Operadores", Color(0xFF3FA34D), "∑"),
-    SpikeNativeCategory("Variáveis", Color(0xFFE2701A), "x"),
-    SpikeNativeCategory("Minhas funções", Color(0xFFD9506A), "ƒ")
+    SpikeNativeCategory("Eventos", Color(0xFFE5B400)),
+    SpikeNativeCategory("Motores", Color(0xFF078DCE)),
+    SpikeNativeCategory("Movimento", Color(0xFFE83DB7)),
+    SpikeNativeCategory("Luz", Color(0xFF9258E8)),
+    SpikeNativeCategory("Controle", Color(0xFFF2A000)),
+    SpikeNativeCategory("Sensores", Color(0xFF26BBD2)),
+    SpikeNativeCategory("Operadores", Color(0xFF159B58)),
+    SpikeNativeCategory("Variáveis", Color(0xFFF08B27)),
+    SpikeNativeCategory("Meus Blocos", Color(0xFFE65C91))
 )
 
-private val spikeNativeBlocks = listOf(
-    SpikeNativeBlock("event", "Eventos", "quando o programa começar", Color(0xFFE6A800), "hat"),
-    SpikeNativeBlock("mot_ligar", "Motores", "motor A ligar com potência", Color(0xFF0A84D6), defaultValue = "50%"),
-    SpikeNativeBlock("mot_velocidade", "Motores", "motor A girar a", Color(0xFF0A84D6), defaultValue = "500 °/s"),
-    SpikeNativeBlock("mot_graus", "Motores", "motor A girar por", Color(0xFF0A84D6), defaultValue = "360° · 500 °/s"),
-    SpikeNativeBlock("mot_parar", "Motores", "motor A parar", Color(0xFF0A84D6)),
-    SpikeNativeBlock("spk_vel", "Motores", "motor A definir velocidade para", Color(0xFF0A84D6), defaultValue = "75%"),
-    SpikeNativeBlock("spk_iniciar", "Motores", "motor A iniciar o motor", Color(0xFF0A84D6)),
-    SpikeNativeBlock("mov_andar", "Movimento", "andar com potência", Color(0xFFD63FAE), defaultValue = "40%"),
-    SpikeNativeBlock("mov_direcao", "Movimento", "virar a direção para", Color(0xFFD63FAE), defaultValue = "0°"),
-    SpikeNativeBlock("mov_tracao", "Movimento", "tração: esquerdo / direito", Color(0xFFD63FAE), defaultValue = "40% / 40%"),
-    SpikeNativeBlock("mov_parar", "Movimento", "parar a tração", Color(0xFFD63FAE)),
-    SpikeNativeBlock("sen_camera", "Sensores", "valor da câmera na porta A", Color(0xFF3E9EBF), "value"),
-    SpikeNativeBlock("sen_refl", "Sensores", "reflexão do sensor A", Color(0xFF3E9EBF), "value"),
-    SpikeNativeBlock("sen_cor", "Sensores", "cor do sensor A", Color(0xFF3E9EBF), "value"),
-    SpikeNativeBlock("sen_guinada", "Sensores", "ângulo de guinada", Color(0xFF3E9EBF), "value"),
-    SpikeNativeBlock("sen_cron", "Sensores", "cronômetro (s)", Color(0xFF3E9EBF), "value"),
-    SpikeNativeBlock("luz_cor", "Luz e console", "acender a luz do hub em", Color(0xFF7D5BD6), defaultValue = "verde"),
-    SpikeNativeBlock("luz_escrever", "Luz e console", "escrever no display", Color(0xFF7D5BD6), defaultValue = "Olá"),
-    SpikeNativeBlock("luz_print", "Luz e console", "mostrar no console", Color(0xFF7D5BD6), defaultValue = "texto"),
-    SpikeNativeBlock("ctl_esperar", "Controle", "esperar", Color(0xFFE8890C), defaultValue = "1 s"),
-    SpikeNativeBlock("ctl_sempre", "Controle", "sempre executar", Color(0xFFE8890C), "container"),
-    SpikeNativeBlock("ctl_esperar_ate", "Controle", "esperar até condição", Color(0xFFE8890C), "container"),
-    SpikeNativeBlock("ctl_if", "Controle", "se condição então", Color(0xFFE8890C), "container"),
-    SpikeNativeBlock("ctl_repeat", "Controle", "repetir", Color(0xFFE8890C), "container", "10 vezes"),
-    SpikeNativeBlock("math_number", "Operadores", "número", Color(0xFF3FA34D), "value", "0"),
-    SpikeNativeBlock("math_arithmetic", "Operadores", " [ A ] + [ B ] ", Color(0xFF3FA34D), "value"),
-    SpikeNativeBlock("logic_compare", "Operadores", " [ A ] > [ B ] ", Color(0xFF3FA34D), "value"),
-    SpikeNativeBlock("logic_boolean", "Operadores", "verdadeiro / falso", Color(0xFF3FA34D), "value"),
-    SpikeNativeBlock("text", "Operadores", "texto", Color(0xFF3FA34D), "value", "texto"),
-    SpikeNativeBlock("variables_set", "Variáveis", "definir variável para", Color(0xFFE2701A), defaultValue = "0"),
-    SpikeNativeBlock("variables_get", "Variáveis", "valor da variável", Color(0xFFE2701A), "value"),
-    SpikeNativeBlock("procedures_def", "Minhas funções", "definir função", Color(0xFFD9506A), "container")
-)
+private val spikeNativeBlocks = buildList {
+    val event = Color(0xFFE5B400)
+    val motor = Color(0xFF078DCE)
+    val move = Color(0xFFE83DB7)
+    val light = Color(0xFF9258E8)
+    val control = Color(0xFFF2A000)
+    val sensor = Color(0xFF26BBD2)
+    val op = Color(0xFF159B58)
+    val variable = Color(0xFFF08B27)
+    val custom = Color(0xFFE65C91)
+    fun b(id: String, cat: String, label: String, color: Color, shape: SpikeShape = SpikeShape.STATEMENT,
+          value: String? = null, output: String? = null, prev: Boolean = true, next: Boolean = true) {
+        add(SpikeNativeBlock(id, cat, label, color, shape, value, output, prev, next))
+    }
+    // EVENTOS
+    b("event", "Eventos", "quando o programa iniciar", event, SpikeShape.HAT, prev = false)
+    b("event_color", "Eventos", "porta A · quando a cor é", event, SpikeShape.HAT, "vermelho", prev = false)
+    b("event_button", "Eventos", "porta A · quando pressionado", event, SpikeShape.HAT, "pressionado", prev = false)
+    b("event_distance", "Eventos", "sensor · quando mais perto que", event, SpikeShape.HAT, "15 cm", prev = false)
+    b("event_tilt", "Eventos", "quando inclinado", event, SpikeShape.HAT, "↑", prev = false)
+    b("event_front", "Eventos", "quando parte da frente está para cima", event, SpikeShape.HAT, prev = false)
+    b("event_shake", "Eventos", "quando balançado", event, SpikeShape.HAT, prev = false)
+    b("event_left", "Eventos", "quando botão esquerdo pressionado", event, SpikeShape.HAT, prev = false)
+    b("event_timer", "Eventos", "quando o temporizador >", event, SpikeShape.HAT, "10", prev = false)
+    b("event_condition", "Eventos", "quando condição", event, SpikeShape.HAT, "◇", prev = false)
+    b("event_message", "Eventos", "quando receber mensagem", event, SpikeShape.HAT, "Mensagem 1", prev = false)
+    b("event_broadcast", "Eventos", "difundir mensagem", event, value = "Mensagem 1")
+    b("event_broadcast_wait", "Eventos", "difundir mensagem e esperar", event, value = "Mensagem 1")
 
-private data class PlacedSpikeBlock(val instance: Long, val block: SpikeNativeBlock, var value: String = block.defaultValue ?: "")
+    // MOTORES
+    b("mot_ligar", "Motores", "A · executar ↻ por", motor, value = "1 rotação")
+    b("mot_path", "Motores", "A · ir pelo caminho mais curto", motor, value = "posição")
+    b("mot_iniciar", "Motores", "A · iniciar motor ↻", motor, value = "↻")
+    b("mot_parar", "Motores", "A · parar motor", motor)
+    b("mot_velocidade", "Motores", "A · definir velocidade a", motor, value = "75%")
+    b("mot_posicao", "Motores", "A · posição", motor, SpikeShape.VALUE, output = "number", prev = false, next = false)
+    b("mot_velocidade_valor", "Motores", "A · velocidade", motor, SpikeShape.VALUE, output = "number", prev = false, next = false)
+
+    // MOVIMENTO
+    b("mov_mover", "Movimento", "mover ↑ por", move, value = "10 rotações")
+    b("mov_iniciar", "Movimento", "iniciar movimento ↑", move, value = "↑")
+    b("mov_direcao", "Movimento", "mover direita: 30 por", move, value = "10 rotações")
+    b("mov_iniciar_dir", "Movimento", "iniciar movimento direita: 30", move)
+    b("mov_parar", "Movimento", "parar de mover", move)
+    b("mov_velocidade", "Movimento", "definir velocidade de movimento a", move, value = "50")
+    b("mov_motores", "Movimento", "definir motores de movimento como", move, value = "A + B")
+    b("mov_rotacao", "Movimento", "definir 1 rotação do motor a", move, value = "17.5 cm")
+    b("mov_distancia", "Movimento", "distância percorrida", move, SpikeShape.VALUE, output = "number", prev = false, next = false)
+
+    // LUZ
+    b("light_on_time", "Luz", "ligar ▦ por", light, value = "2 segundos")
+    b("light_on", "Luz", "ligar ▦", light, value = "cor")
+    b("light_write", "Luz", "gravar", light, value = "Hello")
+    b("light_off", "Luz", "desligar pixels", light)
+    b("light_brightness", "Luz", "definir brilho de pixels a", light, value = "75%")
+    b("light_pixel", "Luz", "definir pixel em 1, 1 a", light, value = "100")
+    b("light_rotate", "Luz", "gira ↻", light, value = "↻")
+    b("light_orientation", "Luz", "definir orientação para", light, value = "vertical")
+    b("light_button", "Luz", "definir luz do botão central como", light, value = "vermelho")
+    b("light_motor", "Luz", "A · acender luz", light, value = "cor")
+
+    // CONTROLE
+    b("ctl_esperar", "Controle", "esperar", control, value = "1 s")
+    b("ctl_repeat", "Controle", "repete", control, SpikeShape.CONTAINER, "10 vezes")
+    b("ctl_forever", "Controle", "repete para sempre", control, SpikeShape.CONTAINER)
+    b("ctl_if", "Controle", "se condição, então", control, SpikeShape.CONTAINER, "◇")
+    b("ctl_if_else", "Controle", "se condição, então / senão", control, SpikeShape.CONTAINER, "◇")
+    b("ctl_wait_until", "Controle", "espera até que", control, value = "◇")
+    b("ctl_repeat_until", "Controle", "até que, repete", control, SpikeShape.CONTAINER, "◇")
+    b("ctl_stop_threads", "Controle", "parar outras pilhas", control)
+    b("ctl_stop", "Controle", "parar todas", control, value = "todas")
+
+    // SENSORES
+    b("sen_color_is", "Sensores", "A · é a cor", sensor, SpikeShape.BOOLEAN, "vermelho", "boolean", false, false)
+    b("sen_color", "Sensores", "A · cor", sensor, SpikeShape.VALUE, output = "color", prev = false, next = false)
+    b("sen_reflection", "Sensores", "A · reflexo < 50% ?", sensor, SpikeShape.BOOLEAN, "50%", "boolean", false, false)
+    b("sen_reflected", "Sensores", "A · luz refletida", sensor, SpikeShape.VALUE, output = "number", prev = false, next = false)
+    b("sen_pressed", "Sensores", "A · é pressionado?", sensor, SpikeShape.BOOLEAN, "pressionado", "boolean", false, false)
+    b("sen_pressure", "Sensores", "A · pressão em %", sensor, SpikeShape.VALUE, output = "number", prev = false, next = false)
+    b("sen_distance_is", "Sensores", "A · é mais perto que", sensor, SpikeShape.BOOLEAN, "15 cm", "boolean", false, false)
+    b("sen_distance", "Sensores", "A · distância em %", sensor, SpikeShape.VALUE, output = "number", prev = false, next = false)
+    b("sen_tilt", "Sensores", "inclinado ↑ ?", sensor, SpikeShape.BOOLEAN, output = "boolean", prev = false, next = false)
+    b("sen_front", "Sensores", "parte da frente está para cima?", sensor, SpikeShape.BOOLEAN, output = "boolean", prev = false, next = false)
+    b("sen_shake", "Sensores", "é balançado?", sensor, SpikeShape.BOOLEAN, output = "boolean", prev = false, next = false)
+    b("sen_angle", "Sensores", "arfagem · ângulo", sensor, SpikeShape.VALUE, output = "number", prev = false, next = false)
+    b("sen_yaw", "Sensores", "definir o ângulo de guinada como 0", sensor)
+    b("sen_button", "Sensores", "esquerda · botão pressionado", sensor, SpikeShape.BOOLEAN, output = "boolean", prev = false, next = false)
+    b("sen_timer", "Sensores", "temporizador", sensor, SpikeShape.VALUE, output = "number", prev = false, next = false)
+    b("sen_timer_reset", "Sensores", "redefinir temporizador", sensor)
+
+    // OPERADORES
+    b("op_random", "Operadores", "um valor ao acaso entre 1 e 10", op, SpikeShape.VALUE, "1 … 10", "number", false, false)
+    b("op_add", "Operadores", "○ + ○", op, SpikeShape.VALUE, "○", "number", false, false)
+    b("op_sub", "Operadores", "○ − ○", op, SpikeShape.VALUE, "○", "number", false, false)
+    b("op_mul", "Operadores", "○ × ○", op, SpikeShape.VALUE, "○", "number", false, false)
+    b("op_div", "Operadores", "○ / ○", op, SpikeShape.VALUE, "○", "number", false, false)
+    b("op_lt", "Operadores", "○ < 100", op, SpikeShape.BOOLEAN, "100", "boolean", false, false)
+    b("op_eq", "Operadores", "○ = 100", op, SpikeShape.BOOLEAN, "100", "boolean", false, false)
+    b("op_gt", "Operadores", "○ > 100", op, SpikeShape.BOOLEAN, "100", "boolean", false, false)
+    b("op_and", "Operadores", "○ e ◇", op, SpikeShape.BOOLEAN, output = "boolean", prev = false, next = false)
+    b("op_or", "Operadores", "◇ ou ◇", op, SpikeShape.BOOLEAN, output = "boolean", prev = false, next = false)
+    b("op_not", "Operadores", "é falso que ◇", op, SpikeShape.BOOLEAN, output = "boolean", prev = false, next = false)
+    b("op_between", "Operadores", "0 está entre -10 e 10?", op, SpikeShape.BOOLEAN, output = "boolean", prev = false, next = false)
+    b("op_join", "Operadores", "a junção de apple com banana", op, SpikeShape.VALUE, output = "text", prev = false, next = false)
+    b("op_letter", "Operadores", "o caractere 1 de apple", op, SpikeShape.VALUE, output = "text", prev = false, next = false)
+    b("op_length", "Operadores", "o comprimento de apple", op, SpikeShape.VALUE, output = "number", prev = false, next = false)
+    b("op_contains", "Operadores", "apple contém a", op, SpikeShape.BOOLEAN, output = "boolean", prev = false, next = false)
+    b("op_mod", "Operadores", "o resto de ○ a dividir por ○", op, SpikeShape.VALUE, output = "number", prev = false, next = false)
+    b("op_round", "Operadores", "o arredondamento de ○", op, SpikeShape.VALUE, output = "number", prev = false, next = false)
+    b("op_abs", "Operadores", "o valor absoluto de ○", op, SpikeShape.VALUE, output = "number", prev = false, next = false)
+
+    // VARIÁVEIS E BLOCOS PERSONALIZADOS
+    b("var_set", "Variáveis", "altera variável para", variable, value = "0")
+    b("var_change", "Variáveis", "adiciona a variável o valor", variable, value = "1")
+    b("var_get", "Variáveis", "variável", variable, SpikeShape.VALUE, output = "any", prev = false, next = false)
+    b("custom_function", "Meus Blocos", "função", custom, SpikeShape.HAT, prev = false)
+}
 
 @Composable
 fun NativeSpikeBlocksEditor(
@@ -96,25 +189,66 @@ fun NativeSpikeBlocksEditor(
 ) {
     val bg = if (isDark) Color(0xFF0E1318) else Color(0xFFE9EDF1)
     val panel = if (isDark) Color(0xFF161C23) else Color.White
-    val panel2 = if (isDark) Color(0xFF1C232C) else Color(0xFFF4F6F8)
+    val canvasBg = if (isDark) Color(0xFF202832) else Color(0xFFF8FAFC)
     val ink = if (isDark) Color(0xFFE4E9EF) else Color(0xFF17202B)
     val muted = if (isDark) Color(0xFF93A0AF) else Color(0xFF5A6575)
     var selectedCategory by remember { mutableStateOf("Eventos") }
     val program = remember { mutableStateListOf<PlacedSpikeBlock>() }
-    var workspaceBounds by remember { mutableStateOf(Rect.Zero) }
+    var paletteOrigin by remember { mutableStateOf(Offset.Zero) }
+    var workspaceOrigin by remember { mutableStateOf(Offset.Zero) }
     var paletteBounds by remember { mutableStateOf(Rect.Zero) }
-    val placedBounds = remember { mutableStateMapOf<Long, Rect>() }
-    var dragBlock by remember { mutableStateOf<SpikeNativeBlock?>(null) }
-    var paletteItemOrigin by remember { mutableStateOf(Offset.Zero) }
+    var workspaceBounds by remember { mutableStateOf(Rect.Zero) }
+    var workspaceZoom by remember { mutableFloatStateOf(1f) }
+    var workspacePan by remember { mutableStateOf(Offset.Zero) }
     var dragPointer by remember { mutableStateOf(Offset.Zero) }
-    var selectedIndex by remember { mutableIntStateOf(-1) }
     var checked by remember { mutableStateOf(false) }
     var showValueDialog by remember { mutableStateOf(false) }
     var editValue by remember { mutableStateOf("") }
-    var editIndex by remember { mutableIntStateOf(-1) }
-    var workspaceZoom by remember { mutableFloatStateOf(1f) }
-    var workspacePan by remember { mutableStateOf(Offset.Zero) }
+    var editInstance by remember { mutableStateOf<Long?>(null) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val snapDistance = with(density) { 30.dp.toPx() }
     val palette = spikeNativeBlocks.filter { it.category == selectedCategory }
+
+    fun workspacePoint(rootPoint: Offset): Offset =
+        Offset((rootPoint.x - workspaceOrigin.x - workspacePan.x) / workspaceZoom,
+               (rootPoint.y - workspaceOrigin.y - workspacePan.y) / workspaceZoom)
+
+    fun addFromPalette(block: SpikeNativeBlock, rootPoint: Offset) {
+        val p = workspacePoint(rootPoint)
+        if (workspaceBounds.contains(rootPoint)) {
+            val item = PlacedSpikeBlock(System.nanoTime(), block, p.x.coerceAtLeast(0f), p.y.coerceAtLeast(0f))
+            program.add(item)
+            checked = false
+        }
+    }
+
+    fun finishBlockDrag(instance: Long, rootPoint: Offset) {
+        val index = program.indexOfFirst { it.instance == instance }
+        if (index < 0) return
+        if (paletteBounds.contains(rootPoint)) {
+            program.removeAt(index)
+            checked = false
+            return
+        }
+        val moving = program[index]
+        val current = workspacePoint(rootPoint)
+        var x = current.x
+        var y = current.y
+        // Snap only compatible statement connectors: a hat/statement can connect to
+        // another statement's previous connector. Value/boolean blocks remain free
+        // expression shapes and cannot connect to statement stacks.
+        if (moving.block.hasPrevious) {
+            val target = program.filter { it.instance != instance && it.block.hasNext }
+                .map { it to Offset(it.x, it.y + with(density) { 48.dp.toPx() }) }
+                .minByOrNull { (_, point) -> (point - Offset(x, y)).getDistance() }
+            if (target != null && (target.second - Offset(x, y)).getDistance() <= snapDistance) {
+                x = target.first.x
+                y = target.first.y + with(density) { 48.dp.toPx() }
+            }
+        }
+        program[index] = moving.copy(x = x.coerceAtLeast(0f), y = y.coerceAtLeast(0f))
+        checked = false
+    }
 
     Column(Modifier.fillMaxSize().background(bg)) {
         Row(
@@ -123,205 +257,144 @@ fun NativeSpikeBlocksEditor(
         ) {
             TextButton(onClick = onExit) { Text("← SAIR DA LIÇÃO", color = Color(0xFF159CC7), fontWeight = FontWeight.Bold) }
             Spacer(Modifier.weight(1f))
-            Text("SPIKE PRIME · EDITOR DE BLOCOS", color = ink, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+            Text("SPIKE PRIME · BLOCOS", color = ink, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.weight(1f))
             Text("NATIVO", color = Color(0xFF20A66A), fontSize = 10.sp, fontWeight = FontWeight.Bold)
         }
         Row(Modifier.fillMaxSize().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(
-                Modifier.width(92.dp).fillMaxHeight().background(panel, RoundedCornerShape(10.dp)).padding(5.dp),
+                Modifier.width(88.dp).fillMaxHeight().background(panel, RoundedCornerShape(10.dp)).padding(5.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
                 spikeCategories.forEach { category ->
                     val active = selectedCategory == category.name
                     Row(
-                        Modifier.fillMaxWidth().weight(1f).background(
-                            if (active) category.color.copy(alpha = if (isDark) .22f else .13f) else Color.Transparent,
-                            RoundedCornerShape(7.dp)
-                        ).clickable { selectedCategory = category.name }.padding(horizontal = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        Modifier.fillMaxWidth().weight(1f)
+                            .background(if (active) category.color.copy(alpha = .16f) else Color.Transparent, RoundedCornerShape(7.dp))
+                            .clickable { selectedCategory = category.name }.padding(horizontal = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(Modifier.size(5.dp).background(category.color, RoundedCornerShape(2.dp)))
-                        Text(category.name, color = if (active) category.color else ink, fontSize = 10.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, lineHeight = 12.sp)
+                        Box(Modifier.size(5.dp).background(category.color, RoundedCornerShape(3.dp)))
+                        Spacer(Modifier.width(4.dp))
+                        Text(category.name, color = if (active) category.color else ink, fontSize = 9.sp, lineHeight = 10.sp,
+                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium)
                     }
                 }
             }
             Column(
-                Modifier.weight(.72f).fillMaxHeight().background(panel, RoundedCornerShape(10.dp)).padding(8.dp).onGloballyPositioned { paletteBounds = it.boundsInRoot() },
-                verticalArrangement = Arrangement.spacedBy(7.dp)
+                Modifier.weight(.88f).fillMaxHeight().background(panel, RoundedCornerShape(10.dp)).padding(7.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
-                Text(selectedCategory.uppercase(), color = muted, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Text(selectedCategory.uppercase(), color = muted, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(palette, key = { it.id }) { block ->
+                        var tileOrigin by remember(block.id) { mutableStateOf(Offset.Zero) }
                         NativeSpikeBlockTile(
                             block = block, ink = ink, compact = false,
                             modifier = Modifier
-                                .onGloballyPositioned { paletteItemOrigin = it.positionInRoot() }
+                                .onGloballyPositioned { tileOrigin = it.positionInRoot() }
                                 .pointerInput(block.id, workspaceBounds) {
                                     detectDragGestures(
-                                        onDragStart = { local ->
-                                            dragBlock = block
-                                            dragPointer = paletteItemOrigin + local
-                                        },
-                                        onDrag = { change, amount ->
-                                            change.consume()
-                                            dragPointer += amount
-                                        },
-                                        onDragEnd = {
-                                            if (workspaceBounds.contains(dragPointer) && dragBlock?.id == block.id) {
-                                                program.add(PlacedSpikeBlock(System.nanoTime(), block))
-                                                selectedIndex = program.lastIndex
-                                                checked = false
-                                            }
-                                            dragBlock = null
-                                        },
-                                        onDragCancel = { dragBlock = null }
+                                        onDragStart = { local -> dragPointer = tileOrigin + local },
+                                        onDrag = { change, amount -> change.consume(); dragPointer += amount },
+                                        onDragEnd = { addFromPalette(block, dragPointer) },
+                                        onDragCancel = { }
                                     )
-                                }
-                                .clickable {
-                                    program.add(PlacedSpikeBlock(System.nanoTime(), block))
-                                    selectedIndex = program.lastIndex
-                                    checked = false
                                 }
                         )
                     }
                 }
-                Text("Toque para adicionar ou arraste para a área do programa.", color = muted, fontSize = 9.sp, lineHeight = 12.sp)
+                Text("Arraste um bloco para a área de programação.", color = muted, fontSize = 9.sp, lineHeight = 11.sp)
             }
             Column(
-                Modifier.weight(2.05f).fillMaxHeight().background(panel, RoundedCornerShape(10.dp)).padding(9.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                Modifier.weight(1.55f).fillMaxHeight().background(panel, RoundedCornerShape(10.dp)).padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("PROGRAMA", color = muted, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                    Text("PROGRAMA", color = muted, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.weight(1f))
                     Text("${program.size} blocos", color = Color(0xFF159CC7), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(8.dp))
-                    TextButton(onClick = { workspaceZoom = (workspaceZoom - 0.1f).coerceAtLeast(0.5f) }) { Text("−", fontSize = 18.sp) }
-                    Text("${(workspaceZoom * 100).toInt()}%", color = ink, fontSize = 10.sp)
-                    TextButton(onClick = { workspaceZoom = (workspaceZoom + 0.1f).coerceAtMost(2.2f) }) { Text("+", fontSize = 18.sp) }
-                    TextButton(onClick = { workspaceZoom = 1f; workspacePan = Offset.Zero }) { Text("↺", fontSize = 16.sp) }
+                    TextButton(onClick = { workspaceZoom = (workspaceZoom - .1f).coerceAtLeast(.5f) }) { Text("−") }
+                    Text("${(workspaceZoom * 100).roundToInt()}%", color = ink, fontSize = 9.sp)
+                    TextButton(onClick = { workspaceZoom = (workspaceZoom + .1f).coerceAtMost(2.2f) }) { Text("+") }
+                    TextButton(onClick = { workspaceZoom = 1f; workspacePan = Offset.Zero }) { Text("↺") }
                 }
-                Text("Quando o programa começar", color = ink, fontSize = 10.sp)
                 Box(
-                    Modifier.weight(1f).fillMaxWidth()
-                        .clipToBounds()
-                        .background(panel2, RoundedCornerShape(8.dp))
-                        .onGloballyPositioned { workspaceBounds = it.boundsInRoot() }
+                    Modifier.weight(1f).fillMaxWidth().clipToBounds()
+                        .background(canvasBg, RoundedCornerShape(8.dp))
+                        .onGloballyPositioned {
+                            workspaceBounds = it.boundsInRoot()
+                            workspaceOrigin = it.positionInRoot()
+                        }
                         .pointerInput(Unit) {
                             detectTransformGestures { _, pan, zoomChange, _ ->
-                                workspaceZoom = (workspaceZoom * zoomChange).coerceIn(0.5f, 2.2f)
+                                workspaceZoom = (workspaceZoom * zoomChange).coerceIn(.5f, 2.2f)
                                 workspacePan += pan
                             }
                         }
                 ) {
-                    if (program.isEmpty()) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("Adicione blocos da\\npaleta ao programa", color = muted, fontSize = 14.sp)
-                        }
-                    } else {
-                        Column(
-                            Modifier
-                                .graphicsLayer {
-                                    scaleX = workspaceZoom
-                                    scaleY = workspaceZoom
-                                    translationX = workspacePan.x
-                                    translationY = workspacePan.y
-                                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
-                                }
-                                .padding(14.dp)
-                                .widthIn(min = 320.dp)
-                        ) {
-                            program.forEachIndexed { index, placed ->
-                                Row(
-                                    Modifier
-                                        .onGloballyPositioned { placedBounds[placed.instance] = it.boundsInRoot() }
-                                        .pointerInput(placed.instance, program.size) {
-                                            detectDragGestures(
-                                                onDragStart = {
-                                                    dragPointer = placedBounds[placed.instance]?.center ?: Offset.Zero
-                                                },
-                                                onDrag = { change, amount ->
-                                                    change.consume()
-                                                    dragPointer += amount
-                                                },
-                                                onDragEnd = {
-                                                    val from = program.indexOfFirst { it.instance == placed.instance }
-                                                    if (from >= 0 && paletteBounds.contains(dragPointer)) {
-                                                        program.removeAt(from)
-                                                        placedBounds.remove(placed.instance)
-                                                        checked = false
-                                                    } else if (from >= 0) {
-                                                        val targetId = placedBounds.entries
-                                                            .filter { it.key != placed.instance }
-                                                            .minByOrNull { kotlin.math.abs(it.value.center.y - dragPointer.y) }
-                                                            ?.key
-                                                        val to = program.indexOfFirst { it.instance == targetId }
-                                                        if (to >= 0 && to != from) {
-                                                            val moving = program.removeAt(from)
-                                                            program.add(to, moving)
-                                                            checked = false
-                                                        }
-                                                    }
-                                                }
+                    Box(Modifier.fillMaxSize().graphicsLayer {
+                        scaleX = workspaceZoom; scaleY = workspaceZoom
+                        translationX = workspacePan.x; translationY = workspacePan.y
+                        transformOrigin = TransformOrigin(0f, 0f)
+                    }) {
+                        program.forEach { placed ->
+                            NativeSpikeBlockTile(
+                                block = placed.block, ink = ink, compact = true,
+                                valueText = placed.value.takeIf { placed.block.value != null },
+                                modifier = Modifier.offset {
+                                    IntOffset(placed.x.roundToInt(), placed.y.roundToInt())
+                                }.pointerInput(placed.instance, workspaceZoom) {
+                                    detectDragGestures(
+                                        onDrag = { change, amount ->
+                                            change.consume()
+                                            val i = program.indexOfFirst { it.instance == placed.instance }
+                                            if (i >= 0) program[i] = program[i].copy(
+                                                x = (program[i].x + amount.x / workspaceZoom).coerceAtLeast(0f),
+                                                y = (program[i].y + amount.y / workspaceZoom).coerceAtLeast(0f)
                                             )
                                         },
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    NativeSpikeBlockTile(
-                                        block = placed.block,
-                                        ink = ink,
-                                        compact = true,
-                                        valueText = placed.value.takeIf { placed.block.defaultValue != null },
-                                        fixedWidth = true,
-                                        modifier = Modifier
-                                            .widthIn(max = 300.dp)
-                                            .clickable {
-                                                selectedIndex = index
-                                                if (placed.block.defaultValue != null) {
-                                                    editIndex = index
-                                                    editValue = placed.value
-                                                    showValueDialog = true
-                                                }
-                                            }
+                                        onDragEnd = {
+                                            val i = program.indexOfFirst { it.instance == placed.instance }
+                                            if (i >= 0) finishBlockDrag(placed.instance, workspaceOrigin + Offset(program[i].x * workspaceZoom + workspacePan.x, program[i].y * workspaceZoom + workspacePan.y))
+                                        }
                                     )
-                                }
-                            }
+                                }.then(
+                                    if (placed.block.value != null) Modifier.pointerInput(placed.instance) {
+                                        detectDragGestures(onDragStart = { }, onDrag = { change, _ -> change.consume() })
+                                    } else Modifier
+                                )
+                            )
+                        }
+                    }
+                    if (program.isEmpty()) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text("Arraste os blocos da paleta para qualquer posição.", color = muted, fontSize = 12.sp)
                         }
                     }
                 }
-                if (checked) {
-                    val valid = program.map { it.block.id } == expected
-                    Text(if (valid) "Sequência correta!" else "A sequência ainda não corresponde ao desafio.", color = if (valid) Color(0xFF20A66A) else Color(0xFFE34B4B), fontSize = 10.sp)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(
-                        onClick = {
-                            checked = true
-                            onVerify(program.map { it.block.id } == expected)
-                        },
+                        onClick = { onVerify(program.map { it.block.id } == expected) },
                         modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)
-                    ) { Text("VERIFICAR", fontSize = 9.sp) }
-                    OutlinedButton(
-                        onClick = { program.clear(); checked = false; selectedIndex = -1 },
-                        contentPadding = PaddingValues(horizontal = 5.dp, vertical = 2.dp)
-                    ) { Text("LIMPAR", fontSize = 9.sp) }
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 3.dp)
+                    ) { Text("VERIFICAR", fontSize = 10.sp) }
+                    OutlinedButton(onClick = { program.clear() }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 3.dp)) {
+                        Text("LIMPAR", fontSize = 10.sp)
+                    }
                 }
             }
         }
     }
-    if (showValueDialog && editIndex in program.indices) {
+    if (showValueDialog && editInstance != null) {
         AlertDialog(
             onDismissRequest = { showValueDialog = false },
-            title = { Text("Editar parâmetro") },
-            text = {
-                OutlinedTextField(value = editValue, onValueChange = { editValue = it }, singleLine = true, label = { Text("Valor") })
-            },
+            title = { Text("Editar valor") },
+            text = { OutlinedTextField(value = editValue, onValueChange = { editValue = it }, singleLine = true) },
             confirmButton = {
                 TextButton(onClick = {
-                    program[editIndex] = program[editIndex].copy(value = editValue)
+                    val i = program.indexOfFirst { it.instance == editInstance }
+                    if (i >= 0) program[i] = program[i].copy(value = editValue)
                     showValueDialog = false
                 }) { Text("Salvar") }
             },
@@ -335,37 +408,42 @@ private fun NativeSpikeBlockTile(
     block: SpikeNativeBlock,
     ink: Color,
     compact: Boolean,
-    valueText: String? = block.defaultValue,
-    fixedWidth: Boolean = false,
+    valueText: String? = block.value,
     modifier: Modifier = Modifier
 ) {
-    val radius = when (block.kind) {
-        "hat" -> RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 5.dp, bottomEnd = 5.dp)
-        "value" -> RoundedCornerShape(18.dp)
-        "container" -> RoundedCornerShape(7.dp)
-        else -> RoundedCornerShape(6.dp)
+    val shape = when (block.shape) {
+        SpikeShape.HAT -> RoundedCornerShape(topStart = 18.dp, topEnd = 8.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
+        SpikeShape.VALUE -> RoundedCornerShape(50)
+        SpikeShape.BOOLEAN -> RoundedCornerShape(50)
+        SpikeShape.CONTAINER -> RoundedCornerShape(8.dp)
+        SpikeShape.STATEMENT -> RoundedCornerShape(7.dp)
     }
-    Column(if (fixedWidth) modifier.widthIn(max = 300.dp) else modifier.fillMaxWidth()) {
-        if (block.kind != "hat" && block.kind != "value") {
-            Box(Modifier.padding(start = 17.dp).size(25.dp, 5.dp).background(block.color, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)))
+    val tileWidth = if (compact) Modifier.widthIn(max = 270.dp) else Modifier.fillMaxWidth()
+    Column(modifier.then(tileWidth)) {
+        if (block.shape == SpikeShape.STATEMENT || block.shape == SpikeShape.CONTAINER) {
+            Box(Modifier.padding(start = 17.dp).size(24.dp, 5.dp).background(block.color, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)))
         }
         Row(
-            Modifier.fillMaxWidth().background(block.color, radius).border(1.dp, block.color.copy(alpha = .8f), radius)
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+            Modifier.fillMaxWidth().background(block.color, shape)
+                .border(1.dp, block.color.copy(alpha = .9f), shape)
+                .padding(horizontal = if (compact) 8.dp else 7.dp, vertical = if (compact) 6.dp else 7.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(block.label, color = Color.White, fontSize = 10.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(
+                block.label, color = Color.White, fontSize = if (compact) 10.sp else 9.sp,
+                lineHeight = 12.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f, fill = false)
+            )
             if (valueText != null) {
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(5.dp))
                 Surface(color = Color.White, shape = RoundedCornerShape(50)) {
-                    Text(valueText, color = Color(0xFF263238), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp))
+                    Text(valueText, color = Color(0xFF263238), fontSize = 9.sp,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp))
                 }
             }
         }
-        if (block.kind == "container") {
-            Box(Modifier.padding(start = 13.dp).width(5.dp).height(if (compact) 9.dp else 15.dp).background(block.color))
-        } else if (block.kind != "value") {
-            Box(Modifier.padding(start = 17.dp).size(25.dp, 5.dp).background(block.color, RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp)))
+        if (block.shape == SpikeShape.STATEMENT || block.shape == SpikeShape.CONTAINER || block.shape == SpikeShape.HAT) {
+            Box(Modifier.padding(start = 17.dp).size(24.dp, 5.dp).background(block.color, RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp)))
         }
     }
 }
