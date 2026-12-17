@@ -4,13 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>SPIKE Academy Blocks</title>
+  <script>
+    window.spikeEditorReady = false;
+    window.spikeEditorError = null;
+    function showSpikeStartupError(error) {
+      const message = error && (error.stack || error.message) ? (error.stack || error.message) : String(error);
+      window.spikeEditorError = message;
+      const panel = document.getElementById('startup-error');
+      if (panel) {
+        panel.hidden = false;
+        panel.textContent = 'Falha ao carregar o editor Scratch Blocks.\\n\\n' + message;
+      }
+      console.error('[SPIKE Academy] Erro de carregamento:', message);
+    }
+    window.addEventListener('error', event => showSpikeStartupError(event.error || event.message));
+    window.addEventListener('unhandledrejection', event => showSpikeStartupError(event.reason));
+  </script>
 </head>
 <body>
+  <pre id="startup-error" hidden></pre>
   <div id="toolbox">
-    <category name="Eventos" categorystyle="event_category">
+    <category name="Eventos" colour="#E6A800">
       <block type="event_whenflagclicked"></block>
     </category>
-    <category name="Motores" categorystyle="motion_category">
+    <category name="Motores" colour="#0F9ED5">
       <block type="spike_motor_run"></block>
       <block type="spike_motor_start"></block>
       <block type="spike_motor_stop"></block>
@@ -18,18 +35,18 @@
       <block type="spike_motor_position"></block>
       <block type="spike_motor_velocity"></block>
     </category>
-    <category name="Movimento" categorystyle="movement_category">
+    <category name="Movimento" colour="#D94AB8">
       <block type="spike_move"></block>
       <block type="spike_move_start"></block>
       <block type="spike_move_stop"></block>
       <block type="spike_move_speed"></block>
     </category>
-    <category name="Luz" categorystyle="looks_category">
+    <category name="Luz" colour="#9254DE">
       <block type="spike_light_on"></block>
       <block type="spike_light_off"></block>
       <block type="spike_light_brightness"></block>
     </category>
-    <category name="Controle" categorystyle="control_category">
+    <category name="Controle" colour="#E8890C">
       <block type="control_wait"></block>
       <block type="control_repeat"></block>
       <block type="control_forever"></block>
@@ -38,14 +55,14 @@
       <block type="control_wait_until"></block>
       <block type="control_repeat_until"></block>
     </category>
-    <category name="Sensores" categorystyle="sensing_category">
+    <category name="Sensores" colour="#32BBD0">
       <block type="spike_color_sensor"></block>
       <block type="spike_color_value"></block>
       <block type="spike_distance"></block>
       <block type="spike_force"></block>
       <block type="spike_tilt"></block>
     </category>
-    <category name="Operadores" categorystyle="operator_category">
+    <category name="Operadores" colour="#4CBB5A">
       <block type="operator_add"></block>
       <block type="operator_subtract"></block>
       <block type="operator_multiply"></block>
@@ -58,9 +75,9 @@
       <block type="operator_not"></block>
       <block type="spike_number"></block>
     </category>
-    <category name="Variáveis" categorystyle="data_category" custom="VARIABLE"></category>
+    <category name="Variáveis" colour="#F39C35" custom="VARIABLE"></category>
   </div>
   <div id="workspace"></div>
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>
