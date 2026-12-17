@@ -4273,7 +4273,7 @@ print("guinada:", round(hub.imu.heading(), 1))
     try {
       G = BLOCOS.install(Blockly, python);
       ws = Blockly.inject(div, {
-        toolbox: BLOCOS.TOOLBOX(S.cfg.tipo, camPort()), renderer: 'zelos', theme: makeBlocklyTheme(), trashcan: false, sounds: false,
+        toolbox: BLOCOS.TOOLBOX(S.cfg.tipo, camPort()), renderer: 'zelos', theme: makeBlocklyTheme(), trashcan: false, sounds: false, snapRadius: 64, dragRadius: 6,
         zoom: { controls: false, wheel: true, startScale: 0.68, maxScale: 2, minScale: 0.3, pinch: true },
         move: { scrollbars: true, drag: true, wheel: false }, grid: { spacing: 28, length: 2, colour: isDark() ? '#26303B' : '#DCE2E8', snap: false },
       });
