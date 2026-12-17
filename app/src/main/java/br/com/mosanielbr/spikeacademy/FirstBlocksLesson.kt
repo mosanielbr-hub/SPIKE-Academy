@@ -320,7 +320,7 @@ private fun LessonBlockTile(
     val borderColor = if (wrong) Color(0xFFE34B4B) else block.color
     Surface(
         modifier = modifier.border(if (wrong) 3.dp else 1.dp, borderColor, RoundedCornerShape(11.dp)),
-        color = if (wrong) Color(0xFFFFE3E1) else block.color,
+        color = if (wrong) Color(0xFFE34B4B) else block.color,
         shape = RoundedCornerShape(11.dp)
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
