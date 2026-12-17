@@ -197,8 +197,7 @@ fun NativeSpikeBlocksEditor(
                 ) {
                     if (program.isEmpty()) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("Adicione blocos da
-paleta ao programa", color = muted, fontSize = 12.sp)
+                            Text("Adicione blocos da\\npaleta ao programa", color = muted, fontSize = 12.sp)
                         }
                     } else {
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
