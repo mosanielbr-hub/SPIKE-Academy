@@ -41,10 +41,12 @@ Também é possível compilar automaticamente pelo GitHub Actions. Acesse a aba 
 
 ## Estado do projeto
 
-**v0.1.0 — Fundação do projeto**
+**v0.1.0 — Fundação e protótipo navegável**
 
 - Estrutura Android inicial.
-- Tela inicial experimental em Jetpack Compose.
+- Interface inicial em Jetpack Compose com navegação entre Aprender, Praticar, Biblioteca, Conquistas e Perfil.
+- Trilha inicial de seis unidades didáticas.
+- Identidade visual escura com roxo e componentes reutilizáveis.
 - Identidade visual inicial em preto e roxo.
 - Workflow de compilação automática do APK.
 
