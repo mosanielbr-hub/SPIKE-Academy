@@ -201,6 +201,11 @@ fun NativeSpikeBlocksEditor(
     var selectedCategory by remember { mutableStateOf("Eventos") }
     val program = remember { mutableStateListOf<PlacedSpikeBlock>() }
     val selectedOptions = remember { mutableStateMapOf<Long, String>() }
+    val createdVariables = remember { mutableStateListOf<String>() }
+    val createdFunctions = remember { mutableStateListOf<String>() }
+    var showCreateVariable by remember { mutableStateOf(false) }
+    var showCreateFunction by remember { mutableStateOf(false) }
+    var newItemName by remember { mutableStateOf("") }
     var paletteOrigin by remember { mutableStateOf(Offset.Zero) }
     var workspaceOrigin by remember { mutableStateOf(Offset.Zero) }
     var paletteBounds by remember { mutableStateOf(Rect.Zero) }
@@ -215,7 +220,21 @@ fun NativeSpikeBlocksEditor(
     var editInstance by remember { mutableStateOf<Long?>(null) }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val snapDistance = with(density) { 30.dp.toPx() }
-    val palette = spikeNativeBlocks.filter { it.category == selectedCategory }
+    val generatedVariableBlocks = createdVariables.flatMap { name ->
+        listOf(
+            SpikeNativeBlock("var_set_$name", "Variáveis", "altera $name para", Color(0xFFF08B27), value = "0"),
+            SpikeNativeBlock("var_change_$name", "Variáveis", "adiciona a $name o valor", Color(0xFFF08B27), value = "1"),
+            SpikeNativeBlock("var_get_$name", "Variáveis", name, Color(0xFFF08B27), SpikeShape.VALUE, output = "any", hasPrevious = false, hasNext = false)
+        )
+    }
+    val generatedFunctionBlocks = createdFunctions.map { name ->
+        SpikeNativeBlock("custom_$name", "Meus Blocos", name, Color(0xFFE65C91), SpikeShape.HAT, hasPrevious = false)
+    }
+    val palette = when (selectedCategory) {
+        "Variáveis" -> generatedVariableBlocks
+        "Meus Blocos" -> generatedFunctionBlocks
+        else -> spikeNativeBlocks.filter { it.category == selectedCategory }
+    }
 
     fun workspacePoint(rootPoint: Offset): Offset =
         Offset((rootPoint.x - workspaceOrigin.x - workspacePan.x) / workspaceZoom,
@@ -299,7 +318,24 @@ fun NativeSpikeBlocksEditor(
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Text(selectedCategory.uppercase(), color = muted, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (selectedCategory == "Variáveis") {
+                        item(key = "create-variable-action") {
+                            OutlinedButton(onClick = { newItemName = ""; showCreateVariable = true }, modifier = Modifier.fillMaxWidth()) {
+                                Text("＋ Criar variável", fontSize = 11.sp)
+                            }
+                        }
+                    }
+                    if (selectedCategory == "Meus Blocos") {
+                        item(key = "create-function-action") {
+                            OutlinedButton(onClick = { newItemName = ""; showCreateFunction = true }, modifier = Modifier.fillMaxWidth()) {
+                                Text("＋ Criar função", fontSize = 11.sp)
+                            }
+                        }
+                    }
                     items(palette, key = { it.id }) { block ->
                         var tileOrigin by remember(block.id) { mutableStateOf(Offset.Zero) }
                         NativeSpikeBlockTile(
@@ -420,6 +456,30 @@ fun NativeSpikeBlocksEditor(
                 }) { Text("Salvar") }
             },
             dismissButton = { TextButton(onClick = { showValueDialog = false }) { Text("Cancelar") } }
+        )
+    }
+    if (showCreateVariable || showCreateFunction) {
+        val creatingVariable = showCreateVariable
+        AlertDialog(
+            onDismissRequest = { showCreateVariable = false; showCreateFunction = false },
+            title = { Text(if (creatingVariable) "Criar variável" else "Criar função") },
+            text = {
+                OutlinedTextField(value = newItemName, onValueChange = { newItemName = it.take(24) }, singleLine = true, label = { Text("Nome") })
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val name = newItemName.trim()
+                    if (name.isNotEmpty()) {
+                        if (creatingVariable && name !in createdVariables) createdVariables.add(name)
+                        if (!creatingVariable && name !in createdFunctions) createdFunctions.add(name)
+                    }
+                    showCreateVariable = false
+                    showCreateFunction = false
+                }) { Text("Criar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCreateVariable = false; showCreateFunction = false }) { Text("Cancelar") }
+            }
         )
     }
 }
