@@ -52,13 +52,13 @@ private data class AcademyPalette(
 )
 
 private fun palette(dark: Boolean) = if (dark) AcademyPalette(
-    Color(0xFF151B27), Color(0xFF222B3B), Color(0xFF2D394D),
-    Color(0xFFF3F5F8), Color(0xFFAAB5C5), Color(0xFFFF914D),
-    Color(0xFF35C6B0), Color(0xFFFFD166)
+    Color(0xFF101827), Color(0xFF192438), Color(0xFF24334B),
+    Color(0xFFF4F7FC), Color(0xFFAAB8CC), Color(0xFF42D7E8),
+    Color(0xFFA855F7), Color(0xFFC084FC)
 ) else AcademyPalette(
-    Color(0xFFF5F6F8), Color.White, Color(0xFFE9EEF3),
-    Color(0xFF202632), Color(0xFF697586), Color(0xFFFF6B35),
-    Color(0xFF00A6A6), Color(0xFFFFC145)
+    Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0xFFF1F7FB),
+    Color(0xFF172B45), Color(0xFF65758B), Color(0xFF159CC7),
+    Color(0xFFE5008A), Color(0xFFF472B6)
 )
 
 private data class AcademyTab(val label: String, val symbol: String)
@@ -180,9 +180,9 @@ private fun LearningScreen(modifier: Modifier, p: AcademyPalette, userName: Stri
         Spacer(Modifier.height(12.dp))
         UnitCard("01", "Primeiros passos", "Lógica, blocos e sequência de comandos", "PRÓXIMA ETAPA", p.primary, false, p)
         UnitCard("02", "Motores e movimento", "Portas, potência, direção e duração", "EM BREVE", p.secondary, true, p)
-        UnitCard("03", "Sensores", "Leitura de dados e interação com o ambiente", "EM BREVE", p.yellow, true, p)
-        UnitCard("04", "Estruturas de controle", "Condições, comparações e repetições", "EM BREVE", Color(0xFF6F91E8), true, p)
-        UnitCard("05", "Dados e organização", "Variáveis, operadores e funções", "EM BREVE", Color(0xFFB17AE6), true, p)
+        UnitCard("03", "Sensores", "Leitura de dados e interação com o ambiente", "EM BREVE", p.secondary, true, p)
+        UnitCard("04", "Estruturas de controle", "Condições, comparações e repetições", "EM BREVE", p.primary, true, p)
+        UnitCard("05", "Dados e organização", "Variáveis, operadores e funções", "EM BREVE", p.yellow, true, p)
         UnitCard("06", "Desafios de robótica", "Use a lógica para resolver missões", "EM BREVE", p.secondary, true, p)
         Spacer(Modifier.height(24.dp))
     }
