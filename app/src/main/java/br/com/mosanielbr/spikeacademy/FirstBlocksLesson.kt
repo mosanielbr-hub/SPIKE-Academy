@@ -573,7 +573,7 @@ private fun DraggableLessonBlock(
     onRemove: (() -> Unit)? = null
 ) {
     var rootOrigin by remember { mutableStateOf(Offset.Zero) }
-    val density = LocalDensity.current
+    var dragOffset by remember { mutableStateOf(Offset.Zero) }
     val connector = if (compact) 7.dp else 9.dp
     Column(
         modifier.fillMaxWidth()
