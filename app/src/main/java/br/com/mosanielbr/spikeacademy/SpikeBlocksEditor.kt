@@ -282,7 +282,7 @@ fun NativeSpikeBlocksEditor(
                 instance, block,
                 dropX.coerceAtLeast(0f), dropY.coerceAtLeast(0f),
                 parentInstance = parentId, parentSlot = slotName,
-                stackId = parentId ?: instance
+                stackId = instance
             )
             program.add(item)
             block.valueOptions.firstOrNull()?.let { selectedOptions[item.instance] = it }
