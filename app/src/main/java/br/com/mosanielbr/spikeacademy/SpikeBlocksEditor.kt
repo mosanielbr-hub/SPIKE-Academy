@@ -102,6 +102,8 @@ fun NativeSpikeBlocksEditor(
     var selectedCategory by remember { mutableStateOf("Eventos") }
     val program = remember { mutableStateListOf<PlacedSpikeBlock>() }
     var workspaceBounds by remember { mutableStateOf(Rect.Zero) }
+    var paletteBounds by remember { mutableStateOf(Rect.Zero) }
+    val placedBounds = remember { mutableStateMapOf<Long, Rect>() }
     var dragBlock by remember { mutableStateOf<SpikeNativeBlock?>(null) }
     var paletteItemOrigin by remember { mutableStateOf(Offset.Zero) }
     var dragPointer by remember { mutableStateOf(Offset.Zero) }
@@ -146,7 +148,7 @@ fun NativeSpikeBlocksEditor(
                 }
             }
             Column(
-                Modifier.weight(.72f).fillMaxHeight().background(panel, RoundedCornerShape(10.dp)).padding(8.dp),
+                Modifier.weight(.72f).fillMaxHeight().background(panel, RoundedCornerShape(10.dp)).padding(8.dp).onGloballyPositioned { paletteBounds = it.boundsInRoot() },
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 Text(selectedCategory.uppercase(), color = muted, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
@@ -233,7 +235,38 @@ fun NativeSpikeBlocksEditor(
                         ) {
                             program.forEachIndexed { index, placed ->
                                 Row(
-                                    Modifier.padding(bottom = 8.dp),
+                                    Modifier
+                                        .onGloballyPositioned { placedBounds[placed.instance] = it.boundsInRoot() }
+                                        .pointerInput(placed.instance, program.size) {
+                                            detectDragGestures(
+                                                onDragStart = {
+                                                    dragPointer = placedBounds[placed.instance]?.center ?: Offset.Zero
+                                                },
+                                                onDrag = { change, amount ->
+                                                    change.consume()
+                                                    dragPointer += amount
+                                                },
+                                                onDragEnd = {
+                                                    val from = program.indexOfFirst { it.instance == placed.instance }
+                                                    if (from >= 0 && paletteBounds.contains(dragPointer)) {
+                                                        program.removeAt(from)
+                                                        placedBounds.remove(placed.instance)
+                                                        checked = false
+                                                    } else if (from >= 0) {
+                                                        val targetId = placedBounds.entries
+                                                            .filter { it.key != placed.instance }
+                                                            .minByOrNull { kotlin.math.abs(it.value.center.y - dragPointer.y) }
+                                                            ?.key
+                                                        val to = program.indexOfFirst { it.instance == targetId }
+                                                        if (to >= 0 && to != from) {
+                                                            val moving = program.removeAt(from)
+                                                            program.add(to, moving)
+                                                            checked = false
+                                                        }
+                                                    }
+                                                }
+                                            )
+                                        },
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     NativeSpikeBlockTile(
@@ -241,8 +274,9 @@ fun NativeSpikeBlocksEditor(
                                         ink = ink,
                                         compact = true,
                                         valueText = placed.value.takeIf { placed.block.defaultValue != null },
+                                        fixedWidth = true,
                                         modifier = Modifier
-                                            .widthIn(max = 440.dp)
+                                            .widthIn(max = 300.dp)
                                             .clickable {
                                                 selectedIndex = index
                                                 if (placed.block.defaultValue != null) {
@@ -252,16 +286,6 @@ fun NativeSpikeBlocksEditor(
                                                 }
                                             }
                                     )
-                                    Column {
-                                        Text("↑", Modifier.clickable(enabled = index > 0) {
-                                            val item = program.removeAt(index); program.add(index - 1, item); checked = false
-                                        }.padding(horizontal = 5.dp), color = muted, fontSize = 16.sp)
-                                        Text("↓", Modifier.clickable(enabled = index < program.lastIndex) {
-                                            val item = program.removeAt(index); program.add(index + 1, item); checked = false
-                                        }.padding(horizontal = 5.dp), color = muted, fontSize = 16.sp)
-                                        Text("×", Modifier.clickable { program.removeAt(index); selectedIndex = -1; checked = false }
-                                            .padding(horizontal = 5.dp), color = Color(0xFFE34B4B), fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                                    }
                                 }
                             }
                         }
@@ -312,6 +336,7 @@ private fun NativeSpikeBlockTile(
     ink: Color,
     compact: Boolean,
     valueText: String? = block.defaultValue,
+    fixedWidth: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val radius = when (block.kind) {
@@ -320,13 +345,13 @@ private fun NativeSpikeBlockTile(
         "container" -> RoundedCornerShape(7.dp)
         else -> RoundedCornerShape(6.dp)
     }
-    Column(modifier.fillMaxWidth()) {
+    Column(if (fixedWidth) modifier.widthIn(max = 300.dp) else modifier.fillMaxWidth()) {
         if (block.kind != "hat" && block.kind != "value") {
             Box(Modifier.padding(start = 17.dp).size(25.dp, 5.dp).background(block.color, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)))
         }
         Row(
             Modifier.fillMaxWidth().background(block.color, radius).border(1.dp, block.color.copy(alpha = .8f), radius)
-                .padding(horizontal = 9.dp, vertical = 9.dp),
+                .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(block.label, color = Color.White, fontSize = 10.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
