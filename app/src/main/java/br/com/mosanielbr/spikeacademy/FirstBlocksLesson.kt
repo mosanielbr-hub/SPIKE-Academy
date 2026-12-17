@@ -44,6 +44,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import android.widget.Toast
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -378,61 +379,139 @@ private fun SpikeEditorWorkspace(
     onExit: () -> Unit,
     onVerify: (Boolean) -> Unit
 ) {
-    val panel = if (isDark) Color(0xFF192438) else Color(0xFFF1F7FB)
-    val text = if (isDark) Color(0xFFF4F7FC) else Color(0xFF172B45)
-    val muted = if (isDark) Color(0xFFAAB8CC) else Color(0xFF65758B)
+    val context = LocalContext.current
     val accent = if (isDark) Color(0xFF42D7E8) else Color(0xFF159CC7)
-    val placedBlocks = remember { mutableStateListOf<String>() }
-    var checked by remember { mutableStateOf(false) }
-    var passed by remember { mutableStateOf(false) }
+    val text = if (isDark) Color(0xFFF4F7FC) else Color(0xFF172B45)
+    val panel = if (isDark) Color(0xFF192438) else Color(0xFFF1F7FB)
+    var webView by remember { mutableStateOf<android.webkit.WebView?>(null) }
+    var pageReady by remember { mutableStateOf(false) }
+    var blockCount by remember { mutableStateOf(0) }
 
     Column(Modifier.fillMaxSize().background(if (isDark) Color(0xFF101827) else Color.White)) {
         Row(
-            Modifier.fillMaxWidth().height(52.dp).background(panel).padding(horizontal = 12.dp),
+            Modifier.fillMaxWidth().height(48.dp).background(panel).padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             TextButton(onClick = onExit) {
                 Text("← SAIR DA LIÇÃO", color = accent, fontWeight = FontWeight.Bold)
             }
-            Text("PROGRAMAÇÃO EM BLOCOS", color = text, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
-            Text("OFFLINE", color = Color(0xFF20A66A), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+            Text("SPIKE PRIME · BLOCOS", color = text, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+            Text(if (pageReady) "OFFLINE" else "CARREGANDO", color = Color(0xFF20A66A), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
         }
-        Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Monte a sequência arrastando os blocos para a área do programa.", color = muted, fontSize = 12.sp)
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                SpikeBlockWorkspace(
-                    blocks = blocks,
-                    expected = expected,
-                    placedBlocks = placedBlocks,
-                    checked = checked,
-                    passed = passed,
-                    onCheck = {
-                        checked = true
-                        val correct = placedBlocks.size == expected.size &&
-                            placedBlocks.indices.all { placedBlocks[it] == expected[it] }
-                        if (correct) {
-                            passed = true
-                            onVerify(true)
+
+        androidx.compose.ui.viewinterop.AndroidView(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            factory = { ctx ->
+                android.webkit.WebView(ctx).apply {
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.allowFileAccess = true
+                    settings.allowContentAccess = true
+                    settings.useWideViewPort = true
+                    settings.loadWithOverviewMode = true
+                    settings.setSupportZoom(true)
+                    settings.builtInZoomControls = false
+                    settings.displayZoomControls = false
+                    isVerticalScrollBarEnabled = false
+                    isHorizontalScrollBarEnabled = false
+                    setBackgroundColor(if (isDark) android.graphics.Color.rgb(18, 23, 29) else android.graphics.Color.rgb(247, 249, 251))
+                    webChromeClient = object : android.webkit.WebChromeClient() {
+                        override fun onConsoleMessage(message: android.webkit.ConsoleMessage): Boolean {
+                            android.util.Log.d("SpikeBlockly", "${message.message()} @${message.lineNumber()}")
+                            return true
                         }
-                    },
-                    onReset = {
-                        placedBlocks.clear()
-                        checked = false
-                    },
-                    panel = panel,
-                    text = text,
-                    muted = muted,
-                    accent = accent
-                )
-            }
-            if (checked && !passed) {
-                Text("Ainda não está correto. Confira a ordem dos blocos destacados e tente novamente.", color = Color(0xFFE34B4B), fontSize = 11.sp)
-            }
+                    }
+                    webViewClient = object : android.webkit.WebViewClient() {
+                        override fun onPageFinished(view: android.webkit.WebView, url: String) {
+                            val theme = if (isDark) "dark" else "light"
+                            val js = """
+                                (function() {
+                                  document.documentElement.setAttribute('data-theme', '$theme');
+                                  var b = document.getElementById('tabBlocks');
+                                  if (b) b.click();
+                                  setTimeout(function() {
+                                    if (window.Blockly && Blockly.getMainWorkspace) {
+                                      var w = Blockly.getMainWorkspace();
+                                      if (w) Blockly.svgResize(w);
+                                    }
+                                  }, 500);
+                                })();
+                            """.trimIndent()
+                            view.evaluateJavascript(js) {
+                                pageReady = true
+                            }
+                        }
+                    }
+                    val html = buildSpikeAcademyBlocklyHtml(ctx, isDark)
+                    loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null)
+                    webView = this
+                }
+            },
+            update = { webView = it }
+        )
+
+        Row(
+            Modifier.fillMaxWidth().height(58.dp).background(panel).padding(horizontal = 10.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Button(
+                onClick = {
+                    webView?.evaluateJavascript(
+                        "document.querySelectorAll('#blocklyDiv .blocklyDraggable').length.toString()"
+                    ) { result ->
+                        val count = result?.trim()?.trim('"')?.toIntOrNull() ?: 0
+                        blockCount = count
+                        if (count >= 5) onVerify(true)
+                        else Toast.makeText(context, "Monte a sequência com pelo menos 5 blocos antes de verificar.", Toast.LENGTH_LONG).show()
+                    }
+                },
+                modifier = Modifier.weight(1f).height(44.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = accent)
+            ) { Text("VERIFICAR", color = Color(0xFF07131C), fontWeight = FontWeight.Bold) }
+
+            TextButton(
+                onClick = {
+                    webView?.evaluateJavascript(
+                        "if(window.Blockly && Blockly.getMainWorkspace) Blockly.getMainWorkspace().clear();"
+                    , null)
+                    blockCount = 0
+                }
+            ) { Text("LIMPAR", color = text, fontWeight = FontWeight.Bold) }
         }
     }
 }
 
+private fun buildSpikeAcademyBlocklyHtml(context: Context, isDark: Boolean): String {
+    val names = listOf(
+        "spike_editor_part1.txt",
+        "spike_editor_part2.txt",
+        "spike_editor_part3.txt",
+        "spike_editor_part4.txt"
+    )
+    val source = buildString {
+        names.forEach { name ->
+            context.assets.open(name).bufferedReader(Charsets.UTF_8).use { append(it.readText()) }
+            append("\\n")
+        }
+    }
+    val academyCss = """
+        <style>
+          html, body { width:100%; height:100%; margin:0; overflow:hidden; }
+          body { min-height:0 !important; }
+          .top, .simcol, .pane-head, .gen, #confirmBar { display:none !important; }
+          .app { display:block !important; height:100% !important; min-height:0 !important; }
+          .work { display:block !important; height:100% !important; min-height:0 !important; padding:0 !important; }
+          .code-pane { display:flex !important; height:100% !important; min-height:0 !important; border:0 !important; border-radius:0 !important; }
+          .code-body, .tabpanel, #panelBlocks { display:flex !important; flex:1 1 auto !important; min-height:0 !important; height:100% !important; }
+          #panelPy, #panelPi { display:none !important; }
+          #blocklyDiv { display:block !important; flex:1 1 auto !important; width:100% !important; height:100% !important; min-height:0 !important; touch-action:none; }
+          .blocklySvg { touch-action:none; }
+        </style>
+    """.trimIndent()
+    return source.replace("</script>", "</script>\\n$academyCss")
+}
 @Composable
 private fun LessonSectionLabel(label: String, color: Color) {
     Text(label, color = color, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
