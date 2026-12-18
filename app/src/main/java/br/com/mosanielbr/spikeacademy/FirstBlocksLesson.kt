@@ -438,6 +438,21 @@ private fun SpikeEditorWorkspace(
         }
     }
 
+    // Pass the actual AndroidView measurement to Chromium in CSS pixels.
+    // This bypasses the zero-height viewport previously observed in this device's WebView.
+    fun syncNativeViewport(view: android.webkit.WebView) {
+        val density = view.resources.displayMetrics.density
+        val cssWidth = view.width / density
+        val cssHeight = view.height / density
+        if (cssWidth <= 0f || cssHeight <= 0f) return
+        val script = "window.setSpikeNativeViewport ? window.setSpikeNativeViewport($cssWidth,$cssHeight) : false"
+        view.evaluateJavascript(script, null)
+        android.util.Log.i(
+            "SpikeAcademyBlocks",
+            "Dimensão nativa enviada ao editor: ${view.width}x${view.height}px Android = ${cssWidth}x${cssHeight} CSS px"
+        )
+    }
+
     androidx.compose.runtime.LaunchedEffect(editor) {
         val activeWebView = editor
         if (activeWebView != null) {
@@ -515,7 +530,12 @@ private fun SpikeEditorWorkspace(
         androidx.compose.ui.viewinterop.AndroidView(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             factory = { ctx ->
-                android.webkit.WebView(ctx).apply {
+                object : android.webkit.WebView(ctx) {
+                    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+                        super.onSizeChanged(w, h, oldw, oldh)
+                        post { syncNativeViewport(this) }
+                    }
+                }.apply {
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
                     settings.allowFileAccess = true
@@ -585,8 +605,11 @@ private fun SpikeEditorWorkspace(
                         }
 
                         override fun onPageFinished(view: android.webkit.WebView, url: String) {
-                            webViewStatus = "HTML terminou; verificando workspace"
+                            webViewStatus = "HTML terminou; enviando dimensões nativas"
                             android.util.Log.i("SpikeAcademyBlocks", webViewStatus)
+                            syncNativeViewport(view)
+                            view.postDelayed({ syncNativeViewport(view) }, 250L)
+                            view.postDelayed({ syncNativeViewport(view) }, 750L)
                             inspectEditor(view, 40)
                         }
 
