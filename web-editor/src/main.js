@@ -278,6 +278,27 @@ setTimeout(resizeSpikeWorkspace, 100);
 setTimeout(resizeSpikeWorkspace, 500);
 setTimeout(resizeSpikeWorkspace, 1200);
 
+// Native Android supplies the measured WebView size. Do not rely on vh/%
+// because this embedded WebView has reported a zero CSS viewport height.
+window.setSpikeNativeViewport = (width, height) => {
+  const w = Number(width);
+  const h = Number(height);
+  if (!(w > 0 && h > 0)) return false;
+  workspaceElement.style.position = 'fixed';
+  workspaceElement.style.top = '0';
+  workspaceElement.style.left = '0';
+  workspaceElement.style.right = 'auto';
+  workspaceElement.style.bottom = 'auto';
+  workspaceElement.style.width = w + 'px';
+  workspaceElement.style.height = h + 'px';
+  if (typeof ScratchBlocks.svgResize === 'function') {
+    ScratchBlocks.svgResize(workspace);
+  }
+  workspace.cleanUp();
+  console.info('[SPIKE Academy] Viewport nativo aplicado:', w, 'x', h, 'CSS px');
+  return true;
+};
+
 window.spikeEditorDiagnostics = () => {
   const rect = workspaceElement.getBoundingClientRect();
   const svg = workspaceElement.querySelector('.blocklySvg');
@@ -312,6 +333,8 @@ window.spikeEditorDiagnostics = () => {
     topBlocks: workspace.getTopBlocks(false).length,
     renderedBlocks,
     blockCanvasStyles: styles(blockCanvas),
+    viewport: { innerWidth: window.innerWidth, innerHeight: window.innerHeight, visualWidth: window.visualViewport?.width || 0, visualHeight: window.visualViewport?.height || 0, dpr: window.devicePixelRatio },
+    workspaceLayout: { offsetWidth: workspaceElement.offsetWidth, offsetHeight: workspaceElement.offsetHeight, clientWidth: workspaceElement.clientWidth, clientHeight: workspaceElement.clientHeight, cssWidth: getComputedStyle(workspaceElement).width, cssHeight: getComputedStyle(workspaceElement).height, top: getComputedStyle(workspaceElement).top, bottom: getComputedStyle(workspaceElement).bottom },
     body: { width: document.body.clientWidth, height: document.body.clientHeight, scrollWidth: document.body.scrollWidth, scrollHeight: document.body.scrollHeight }
   };
 };
