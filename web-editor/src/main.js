@@ -419,37 +419,38 @@ workspace.registerToolboxCategoryCallback('VARIABLE', (targetWorkspace) => {
     return true;
   });
 });
+// O Blockly resolve callbackKey no workspace principal, não no workspace interno
+// do flyout. Registrar uma única vez aqui também evita perder o callback ao
+// reconstruir a categoria personalizada.
+workspace.registerButtonCallback('SPIKE_CREATE_PROCEDURE', () => {
+  ScratchBlocks.ScratchProcedures.createProcedureDefCallback(workspace);
+});
+
 workspace.registerToolboxCategoryCallback('PROCEDURE', (targetWorkspace) => {
   const button = document.createElement('button');
   button.setAttribute('text', 'Criar um bloco');
   button.setAttribute('callbackKey', 'SPIKE_CREATE_PROCEDURE');
 
-  // O callback dos botões do flyout deve ser registrado no workspace interno
-  // do flyout, e não somente no workspace principal.
-  const flyoutWorkspace = targetWorkspace.getFlyout?.()?.getWorkspace?.();
-  const buttonWorkspace = flyoutWorkspace || targetWorkspace;
-  buttonWorkspace.registerButtonCallback('SPIKE_CREATE_PROCEDURE', () => {
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        ScratchBlocks.ScratchProcedures.createProcedureDefCallback(targetWorkspace);
-      }, 0);
-    });
-  });
-
   const procedureItems = ScratchBlocks.ScratchProcedures.getProceduresCategory(targetWorkspace);
   return [button, ...procedureItems.filter(item => item.tagName?.toLowerCase() !== 'button')];
 });
 
-// A toolbox contínua pode não reconstruir as categorias após o registro inicial.
-// Força a primeira atualização para "Meus Blocos" aparecer sem criar variável.
-requestAnimationFrame(() => {
-  workspace.getToolbox()?.forceRerender?.();
-});
+// A categoria PROCEDURE é registrada depois do inject(). Reconstrói a toolbox
+// após o primeiro layout do WebView, sem depender de eventos de variáveis.
+function refreshProcedureCategory() {
+  const currentToolbox = workspace.getToolbox();
+  currentToolbox?.forceRerender?.();
+}
+requestAnimationFrame(() => requestAnimationFrame(refreshProcedureCategory));
+window.addEventListener('load', () => setTimeout(refreshProcedureCategory, 80), { once: true });
 
 window.setSpikeTheme = (mode) => {
   const dark = mode === 'dark' || mode === true;
   document.body.classList.toggle('spike-dark', dark);
   const colors = {...scratchBlockColors,
+    // No tema claro, texto escuro evita letras brancas sobre superfícies claras.
+    text: dark ? '#FFFFFF' : '#252B36',
+    numPadText: dark ? '#FFFFFF' : '#252B36',
     workspace: dark ? '#171D2A' : '#F7F8FA',
     toolbox: dark ? '#202A3A' : '#FFFFFF',
     toolboxSelected: dark ? '#35445B' : '#E9EEF2',
