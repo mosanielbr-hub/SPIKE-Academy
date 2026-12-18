@@ -394,7 +394,71 @@ private fun SpikeEditorWorkspace(
             .setDomain("appassets.androidplatform.net")
             .addPathHandler(
                 "/assets/",
-                androidx.webkit.WebViewAssetLoader.AssetsPathHandler(context)
+                object : androidx.webkit.WebViewAssetLoader.PathHandler {
+                    override fun handle(path: String): android.webkit.WebResourceResponse? {
+                        // Restrict this origin to this editor's packaged assets only.
+                        if (!path.startsWith("spike-editor/") || path.split('/').any { it == ".." }) {
+                            android.util.Log.e("SpikeAcademyBlocks", "Caminho de asset recusado: $path")
+                            return android.webkit.WebResourceResponse(
+                                "text/plain",
+                                "UTF-8",
+                                403,
+                                "Forbidden",
+                                emptyMap(),
+                                java.io.ByteArrayInputStream("Forbidden".toByteArray())
+                            )
+                        }
+
+                        return try {
+                            val extension = path.substringAfterLast('.', "").lowercase()
+                            val (mimeType, encoding) = when (extension) {
+                                "html" -> "text/html" to "UTF-8"
+                                "js", "mjs" -> "text/javascript" to "UTF-8"
+                                "css" -> "text/css" to "UTF-8"
+                                "json", "map" -> "application/json" to "UTF-8"
+                                "svg" -> "image/svg+xml" to null
+                                "png" -> "image/png" to null
+                                "gif" -> "image/gif" to null
+                                "webp" -> "image/webp" to null
+                                "jpg", "jpeg" -> "image/jpeg" to null
+                                "woff" -> "font/woff" to null
+                                "woff2" -> "font/woff2" to null
+                                "ttf" -> "font/ttf" to null
+                                "otf" -> "font/otf" to null
+                                "mp3" -> "audio/mpeg" to null
+                                "ogg" -> "audio/ogg" to null
+                                "wav" -> "audio/wav" to null
+                                else -> "application/octet-stream" to null
+                            }
+                            val stream = context.assets.open(path)
+                            android.util.Log.d(
+                                "SpikeAcademyBlocks",
+                                "Asset servido: $path ($mimeType)"
+                            )
+                            android.webkit.WebResourceResponse(
+                                mimeType,
+                                encoding,
+                                200,
+                                "OK",
+                                mapOf(
+                                    "Access-Control-Allow-Origin" to "https://appassets.androidplatform.net",
+                                    "Cache-Control" to "no-cache"
+                                ),
+                                stream
+                            )
+                        } catch (error: java.io.IOException) {
+                            android.util.Log.e("SpikeAcademyBlocks", "Asset ausente: $path", error)
+                            android.webkit.WebResourceResponse(
+                                "text/plain",
+                                "UTF-8",
+                                404,
+                                "Not Found",
+                                emptyMap(),
+                                java.io.ByteArrayInputStream("Asset ausente: $path".toByteArray())
+                            )
+                        }
+                    }
+                }
             )
             .build()
     }
