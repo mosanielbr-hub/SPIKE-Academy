@@ -453,6 +453,22 @@ private fun SpikeEditorWorkspace(
         )
     }
 
+    // Keep the embedded Scratch workspace synchronized with the Compose theme.
+    androidx.compose.runtime.LaunchedEffect(editor, isDark) {
+        val activeWebView = editor
+        if (activeWebView != null) {
+            val mode = if (isDark) "dark" else "light"
+            activeWebView.setBackgroundColor(
+                if (isDark) android.graphics.Color.rgb(23, 29, 42)
+                else android.graphics.Color.rgb(247, 248, 250)
+            )
+            activeWebView.evaluateJavascript(
+                "window.setSpikeTheme && window.setSpikeTheme('$mode')",
+                null
+            )
+        }
+    }
+
     androidx.compose.runtime.LaunchedEffect(editor) {
         val activeWebView = editor
         if (activeWebView != null) {
@@ -544,7 +560,10 @@ private fun SpikeEditorWorkspace(
                     settings.cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
                     isVerticalScrollBarEnabled = false
                     isHorizontalScrollBarEnabled = false
-                    setBackgroundColor(android.graphics.Color.rgb(247, 248, 250))
+                    setBackgroundColor(
+                        if (isDark) android.graphics.Color.rgb(23, 29, 42)
+                        else android.graphics.Color.rgb(247, 248, 250)
+                    )
 
                     webChromeClient = object : android.webkit.WebChromeClient() {
                         // Scratch Blocks uses window.prompt() for text fields, variables and
@@ -638,6 +657,15 @@ private fun SpikeEditorWorkspace(
                             webViewStatus = "HTML terminou; enviando dimensões nativas"
                             android.util.Log.i("SpikeAcademyBlocks", webViewStatus)
                             syncNativeViewport(view)
+                            val mode = if (isDark) "dark" else "light"
+                            view.setBackgroundColor(
+                                if (isDark) android.graphics.Color.rgb(23, 29, 42)
+                                else android.graphics.Color.rgb(247, 248, 250)
+                            )
+                            view.evaluateJavascript(
+                                "window.setSpikeTheme && window.setSpikeTheme('$mode')",
+                                null
+                            )
                             view.postDelayed({ syncNativeViewport(view) }, 250L)
                             view.postDelayed({ syncNativeViewport(view) }, 750L)
                             inspectEditor(view, 40)
