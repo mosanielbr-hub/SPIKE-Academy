@@ -158,7 +158,8 @@ fun FirstBlocksLesson(
     var practicePassed by remember { mutableStateOf(false) }
     var practiceMessage by remember { mutableStateOf("") }
     val firstTfAnswers = remember { androidx.compose.runtime.mutableStateMapOf<Int, Boolean>() }
-    val placedBlocks = remember { mutableStateListOf<String>() }
+    val placedBlocks = remember { mutableStateListOf("event", "start", "wait", "stop", "speed") }
+    var firstLessonSelectedPosition by remember { mutableStateOf<Int?>(null) }
     SideEffect {
         lessonProgress.edit()
             .putInt("first_blocks_stage", stage)
@@ -294,39 +295,54 @@ fun FirstBlocksLesson(
                 }
                 3 -> {
                     LessonSectionLabel("PARTE 4 · ATIVIDADE PRÁTICA", pink)
-                    Text("Monte o programa como no SPIKE Prime.", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Arraste os blocos das categorias para a área de programação. Eles se encaixam em sequência. Você pode mover um bloco para reorganizar o programa.", color = muted, fontSize = 13.sp, lineHeight = 19.sp)
-                    SpikeBlockWorkspace(
-                        blocks = blocks,
-                        expected = expected,
-                        placedBlocks = placedBlocks,
-                        checked = practiceChecked,
-                        passed = practicePassed,
-                        onCheck = {
-                            practiceChecked = true
-                            if (correctNow) {
-                                practicePassed = true
-                                practiceMessage = "Todos os blocos estão encaixados na ordem correta."
-                            } else {
-                                val wrongIndexes = placedBlocks.indices.filter { expected.getOrNull(it) != placedBlocks[it] || it >= expected.size }
-                                practiceMessage = if (wrongIndexes.isEmpty() && placedBlocks.size < expected.size) {
-                                    "Faltam ${expected.size - placedBlocks.size} bloco(s)."
-                                } else {
-                                    "Os blocos destacados em vermelho estão fora da sequência esperada. Arraste-os para a posição correta."
+                    Text("Organize os blocos na ordem correta", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Os cinco blocos já estão prontos, mas embaralhados. Toque em um bloco e depois em outro para trocar suas posições.", color = muted, fontSize = 13.sp, lineHeight = 19.sp)
+                    placedBlocks.forEachIndexed { position, blockId ->
+                        val block = blocks.first { it.id == blockId }
+                        val selected = firstLessonSelectedPosition == position
+                        Card(
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                val previous = firstLessonSelectedPosition
+                                if (previous == null) firstLessonSelectedPosition = position
+                                else if (previous == position) firstLessonSelectedPosition = null
+                                else {
+                                    val temporary = placedBlocks[previous]
+                                    placedBlocks[previous] = placedBlocks[position]
+                                    placedBlocks[position] = temporary
+                                    firstLessonSelectedPosition = null
+                                    practiceChecked = false
+                                    practicePassed = false
+                                    practiceMessage = ""
                                 }
+                            },
+                            colors = CardDefaults.cardColors(containerColor = if (selected) blue.copy(alpha = 0.22f) else panel),
+                            border = androidx.compose.foundation.BorderStroke(if (selected) 2.dp else 1.dp, if (selected) blue else panel)
+                        ) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(30.dp).background(if (selected) blue else pink.copy(alpha = 0.16f), RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
+                                    Text("${position + 1}", color = if (selected) Color.White else pink, fontWeight = FontWeight.ExtraBold)
+                                }
+                                Spacer(Modifier.width(12.dp))
+                                Text(block.label, color = text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                Text(if (selected) "SELECIONADO" else "↕", color = if (selected) blue else muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             }
-                        },
-                        onReset = {
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = {
                             placedBlocks.clear()
+                            placedBlocks.addAll(listOf("event", "start", "wait", "stop", "speed"))
+                            firstLessonSelectedPosition = null
                             practiceChecked = false
-                            practiceMessage = ""
                             practicePassed = false
-                        },
-                        panel = panel,
-                        text = text,
-                        muted = muted,
-                        accent = blue
-                    )
+                            practiceMessage = ""
+                        }) { Text("REINICIAR ORDEM", color = blue) }
+                        Text("${placedBlocks.size} blocos", color = muted, fontSize = 11.sp)
+                    }
+                    if (correctNow) {
+                        LessonNote("Sequência correta!", "Agora você pode continuar para a próxima atividade.", green, panel, text)
+                        Button(onClick = { practiceChecked = true; practicePassed = true; stage = 4; lessonProgress.edit().putInt("first_blocks_stage", 4).apply() }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = green)) { Text("CONTINUAR") }
+                    }
                     if (practiceChecked && !correctNow && !practicePassed) {
                         LessonNote("Confira os encaixes", practiceMessage, red, panel, text)
                     }
