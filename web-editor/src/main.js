@@ -230,17 +230,72 @@ window.validateSpikeLessonProgram = () => {
 workspace.addChangeListener(() => {
   window.parent?.postMessage({ type: 'spike-block-count', count: workspace.getAllBlocks(false).length }, '*');
 });
+
 const startBlock = workspace.newBlock('event_whenflagclicked');
 startBlock.initSvg();
 startBlock.render();
 workspace.cleanUp();
-if (typeof ScratchBlocks.svgResize === 'function') {
-  setTimeout(() => ScratchBlocks.svgResize(workspace), 100);
-  window.addEventListener('resize', () => ScratchBlocks.svgResize(workspace));
+
+// Android WebView can report DOM-ready before the AndroidView has its final
+// measured size. Blockly caches the SVG dimensions during inject(), so a
+// workspace created at 0x0 stays visually blank until svgResize is called.
+let resizeFrame = 0;
+function resizeSpikeWorkspace() {
+  if (resizeFrame) cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(() => {
+    resizeFrame = 0;
+    const rect = workspaceElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    workspaceElement.style.width = '100%';
+    workspaceElement.style.height = '100%';
+    if (typeof ScratchBlocks.svgResize === 'function') {
+      ScratchBlocks.svgResize(workspace);
+    }
+    workspace.resize();
+    workspace.render();
+    workspace.cleanUp();
+    const svg = workspaceElement.querySelector('.blocklySvg');
+    if (svg) {
+      svg.style.width = '100%';
+      svg.style.height = '100%';
+      svg.setAttribute('width', String(Math.round(rect.width)));
+      svg.setAttribute('height', String(Math.round(rect.height)));
+    }
+    console.info('[SPIKE Academy] Workspace dimensionado:', rect.width, 'x', rect.height);
+  });
 }
+
+if (typeof ResizeObserver !== 'undefined') {
+  const resizeObserver = new ResizeObserver(resizeSpikeWorkspace);
+  resizeObserver.observe(workspaceElement);
+}
+window.addEventListener('resize', resizeSpikeWorkspace);
+window.addEventListener('orientationchange', () => setTimeout(resizeSpikeWorkspace, 150));
+window.addEventListener('load', resizeSpikeWorkspace);
+setTimeout(resizeSpikeWorkspace, 0);
+setTimeout(resizeSpikeWorkspace, 100);
+setTimeout(resizeSpikeWorkspace, 500);
+setTimeout(resizeSpikeWorkspace, 1200);
+
+window.spikeEditorDiagnostics = () => {
+  const rect = workspaceElement.getBoundingClientRect();
+  const svg = workspaceElement.querySelector('.blocklySvg');
+  const svgRect = svg?.getBoundingClientRect();
+  const toolboxDiv = document.querySelector('.blocklyToolboxDiv');
+  const toolboxRect = toolboxDiv?.getBoundingClientRect();
+  return {
+    ready: window.spikeEditorReady,
+    workspace: { width: rect.width, height: rect.height },
+    svg: svg ? { width: svgRect.width, height: svgRect.height } : null,
+    toolbox: toolboxDiv ? { width: toolboxRect.width, height: toolboxRect.height, display: getComputedStyle(toolboxDiv).display } : null,
+    blocks: workspace.getAllBlocks(false).length,
+    topBlocks: workspace.getTopBlocks(false).length
+  };
+};
 
 window.spikeEditorReady = true;
 document.body.classList.add('spike-editor-ready');
+resizeSpikeWorkspace();
 console.info('[SPIKE Academy] Scratch Blocks iniciado. Blocos registrados:', Object.keys(ScratchBlocks.Blocks).length);
 
 } catch (error) {
