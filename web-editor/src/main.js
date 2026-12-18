@@ -353,8 +353,7 @@ function openSpikeProcedureEditor(mutation, postEditCallback) {
     <header><span>Fazer um bloco</span><button type="button" class="spike-procedure-close" aria-label="Fechar">×</button></header>
     <div class="spike-procedure-preview-wrap">
       <div class="spike-procedure-preview">
-        <span class="spike-procedure-chip">função</span>
-        <input class="spike-procedure-name" value="função" maxlength="48" aria-label="Nome do bloco">
+        <input class="spike-procedure-name" value="" placeholder="nome do bloco" maxlength="48" aria-label="Nome do bloco">
         <div class="spike-procedure-preview-args"></div>
       </div>
     </div>
@@ -391,8 +390,8 @@ function openSpikeProcedureEditor(mutation, postEditCallback) {
     flexDirection: 'column',
     flex: '0 1 920px',
     width: 'min(920px, calc(100vw - 24px))',
-    height: 'min(620px, calc(100vh - 24px))',
-    minHeight: '320px',
+    height: 'min(520px, calc(100vh - 24px))',
+    minHeight: '360px',
     maxHeight: 'calc(100vh - 24px)',
     overflow: 'hidden',
     boxSizing: 'border-box',
