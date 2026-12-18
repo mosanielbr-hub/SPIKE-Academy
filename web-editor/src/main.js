@@ -39,7 +39,7 @@ const define = (type, init) => { B[type] = { init }; };
 // não recebe toque/teclado corretamente.
 const numericValidator = (min = -999999, max = 999999, precision = 3) => (raw) => {
   const normalized = String(raw).replace(',', '.').trim();
-  if (!normalized || !/^-?(?:\\d+\\.?\\d*|\\.\\d+)$/.test(normalized)) return null;
+  if (!normalized || !/^-?(?:\d+\.?\d*|\.\d+)$/.test(normalized)) return null;
   const number = Number(normalized);
   if (!Number.isFinite(number)) return null;
   const clamped = Math.min(max, Math.max(min, number));
