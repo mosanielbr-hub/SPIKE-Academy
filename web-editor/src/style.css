@@ -351,3 +351,69 @@ body.spike-dark .spike-procedure-dialog footer { border-color: #E3E3E3; }
   .spike-procedure-options span { font-size: 12px; }
   .spike-procedure-dialog footer { margin: 0 12px; }
 }
+
+
+/* Contraste consistente dos controles do editor: texto claro no tema claro,
+   texto branco no tema escuro. Os rótulos dentro dos blocos coloridos são preservados. */
+body:not(.spike-dark) .blocklyTreeLabel,
+body:not(.spike-dark) .blocklyFlyoutButton .blocklyText,
+body:not(.spike-dark) .blocklyFlyoutLabelText,
+body:not(.spike-dark) .blocklyWidgetDiv,
+body:not(.spike-dark) .blocklyDropDownDiv,
+body:not(.spike-dark) .blocklyHtmlInput,
+body:not(.spike-dark) .blocklyDropdownText {
+  color: #000000 !important;
+  fill: #000000 !important;
+}
+body:not(.spike-dark) .blocklyHtmlInput,
+body:not(.spike-dark) .blocklyDropdownText,
+body:not(.spike-dark) .blocklyWidgetDiv .goog-menu,
+body:not(.spike-dark) .blocklyDropDownDiv .blocklyMenu {
+  background: #FFFFFF !important;
+}
+body:not(.spike-dark) .blocklyWidgetDiv .goog-menuitem,
+body:not(.spike-dark) .blocklyDropDownDiv .blocklyMenuItem {
+  color: #000000 !important;
+}
+body.spike-dark .blocklyTreeLabel,
+body.spike-dark .blocklyFlyoutButton .blocklyText,
+body.spike-dark .blocklyFlyoutLabelText,
+body.spike-dark .blocklyWidgetDiv,
+body.spike-dark .blocklyDropDownDiv,
+body.spike-dark .blocklyHtmlInput,
+body.spike-dark .blocklyDropdownText,
+body.spike-dark .blocklyWidgetDiv .goog-menuitem,
+body.spike-dark .blocklyDropDownDiv .blocklyMenuItem {
+  color: #FFFFFF !important;
+  fill: #FFFFFF !important;
+}
+body.spike-dark .blocklyHtmlInput,
+body.spike-dark .blocklyDropdownText,
+body.spike-dark .blocklyWidgetDiv .goog-menu,
+body.spike-dark .blocklyDropDownDiv .blocklyMenu {
+  background: #202A3A !important;
+  color: #FFFFFF !important;
+}
+
+/* Diálogo de criação de blocos também acompanha o tema selecionado. */
+body:not(.spike-dark) .spike-procedure-dialog,
+body:not(.spike-dark) .spike-procedure-dialog header,
+body:not(.spike-dark) .spike-procedure-options button,
+body:not(.spike-dark) .spike-procedure-dialog footer button {
+  color: #000000 !important;
+}
+body:not(.spike-dark) .spike-procedure-dialog input { color: #000000; }
+body.spike-dark .spike-procedure-dialog {
+  background: #202A3A !important;
+  color: #FFFFFF !important;
+}
+body.spike-dark .spike-procedure-dialog header,
+body.spike-dark .spike-procedure-options button,
+body.spike-dark .spike-procedure-dialog footer button {
+  color: #FFFFFF !important;
+}
+body.spike-dark .spike-procedure-dialog footer { background: #202A3A; border-color: #485873; }
+body.spike-dark .spike-procedure-name { background: #303B4E; color: #FFFFFF; }
+body.spike-dark .spike-procedure-argument-chip { background: #303B4E; }
+body.spike-dark .spike-procedure-argument-chip input { color: #FFFFFF; }
+body.spike-dark .spike-procedure-options button { color: #FFFFFF !important; }
