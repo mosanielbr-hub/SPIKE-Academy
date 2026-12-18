@@ -423,15 +423,29 @@ workspace.registerToolboxCategoryCallback('PROCEDURE', (targetWorkspace) => {
   const button = document.createElement('button');
   button.setAttribute('text', 'Criar um bloco');
   button.setAttribute('callbackKey', 'SPIKE_CREATE_PROCEDURE');
-  targetWorkspace.registerButtonCallback('SPIKE_CREATE_PROCEDURE', () => {
-    ScratchBlocks.ScratchProcedures.createProcedureDefCallback(targetWorkspace);
+
+  // O callback dos botões do flyout deve ser registrado no workspace interno
+  // do flyout, e não somente no workspace principal.
+  const flyoutWorkspace = targetWorkspace.getFlyout?.()?.getWorkspace?.();
+  const buttonWorkspace = flyoutWorkspace || targetWorkspace;
+  buttonWorkspace.registerButtonCallback('SPIKE_CREATE_PROCEDURE', () => {
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        ScratchBlocks.ScratchProcedures.createProcedureDefCallback(targetWorkspace);
+      }, 0);
+    });
   });
+
   const procedureItems = ScratchBlocks.ScratchProcedures.getProceduresCategory(targetWorkspace);
-  // getProceduresCategory already creates its own button; keep only its
-  // existing procedure-call entries because the localized button above is
-  // the one exposed by SPIKE Academy.
   return [button, ...procedureItems.filter(item => item.tagName?.toLowerCase() !== 'button')];
 });
+
+// A toolbox contínua pode não reconstruir as categorias após o registro inicial.
+// Força a primeira atualização para "Meus Blocos" aparecer sem criar variável.
+requestAnimationFrame(() => {
+  workspace.getToolbox()?.forceRerender?.();
+});
+
 window.setSpikeTheme = (mode) => {
   const dark = mode === 'dark' || mode === true;
   document.body.classList.toggle('spike-dark', dark);
