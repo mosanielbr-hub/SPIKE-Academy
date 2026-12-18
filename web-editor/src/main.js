@@ -251,8 +251,6 @@ function resizeSpikeWorkspace() {
     if (typeof ScratchBlocks.svgResize === 'function') {
       ScratchBlocks.svgResize(workspace);
     }
-    workspace.resize();
-    workspace.render();
     workspace.cleanUp();
     const svg = workspaceElement.querySelector('.blocklySvg');
     if (svg) {
