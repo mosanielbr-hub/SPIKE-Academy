@@ -300,6 +300,12 @@ window.setSpikeNativeViewport = (width, height) => {
 };
 
 window.spikeEditorDiagnostics = () => {
+  const styles = (element) => element ? {
+    display: getComputedStyle(element).display,
+    visibility: getComputedStyle(element).visibility,
+    opacity: getComputedStyle(element).opacity,
+    position: getComputedStyle(element).position
+  } : null;
   const rect = workspaceElement.getBoundingClientRect();
   const svg = workspaceElement.querySelector('.blocklySvg');
   const svgRect = svg?.getBoundingClientRect();
@@ -327,12 +333,6 @@ window.spikeEditorDiagnostics = () => {
   const blockCanvasTransform = blockCanvas?.getAttribute('transform') || null;
   const flyout = document.querySelector('.blocklyFlyout');
   const flyoutRect = flyout?.getBoundingClientRect();
-  const styles = (element) => element ? {
-    display: getComputedStyle(element).display,
-    visibility: getComputedStyle(element).visibility,
-    opacity: getComputedStyle(element).opacity,
-    position: getComputedStyle(element).position
-  } : null;
   return {
     ready: window.spikeEditorReady,
     workspace: { width: Math.round(rect.width), height: Math.round(rect.height), styles: styles(workspaceElement) },
