@@ -116,81 +116,95 @@ body.spike-dark .blocklyDropdownText {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 12px;
   box-sizing: border-box;
   background: rgba(12, 18, 29, .48);
   font-family: Arial, sans-serif;
 }
 .spike-procedure-dialog {
   width: min(920px, 100%);
-  height: min(620px, calc(100dvh - 32px));
-  max-height: calc(100vh - 32px);
+  height: min(520px, calc(100vh - 24px));
+  min-height: 360px;
+  max-height: calc(100vh - 24px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background: #FFFFFF;
   color: #30343B;
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow: 0 12px 40px rgba(0,0,0,.28);
 }
 .spike-procedure-dialog header {
-  min-height: 58px;
+  min-height: 48px;
+  height: 48px;
   padding: 0 22px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  box-sizing: border-box;
   font-size: 16px;
-  color: #3E4248;
-  flex: 0 0 auto;
+  color: #3E4248 !important;
+  flex: 0 0 48px;
 }
 .spike-procedure-close {
   border: 0;
   background: transparent;
-  color: #777;
+  color: #777 !important;
   font-size: 30px;
   line-height: 1;
   padding: 4px 8px;
 }
 .spike-procedure-preview-wrap {
-  min-height: 112px;
-  flex: 0 1 auto;
-  padding: 14px 24px 20px;
+  height: 96px;
+  min-height: 96px;
+  flex: 0 0 96px;
+  padding: 8px 24px 14px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 .spike-procedure-preview {
+  position: relative;
   min-height: 54px;
   max-width: 100%;
   display: inline-flex;
   align-items: center;
   gap: 0;
-  padding: 0 10px 0 0;
-  border-radius: 12px;
+  padding: 0 10px 0 24px;
+  border-radius: 10px;
   background: #FF6680;
   box-shadow: inset 0 -5px rgba(0,0,0,.08);
   white-space: nowrap;
 }
-.spike-procedure-chip {
-  padding: 13px 14px;
-  color: #FFFFFF;
-  font-weight: 700;
+.spike-procedure-preview::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 100%;
   background: #FF6680;
-  border-radius: 12px 0 0 12px;
+  border-radius: 10px 0 0 10px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 72%, 35% 72%, 35% 28%, 0 28%);
 }
 .spike-procedure-name {
+  position: relative;
   width: 150px;
   max-width: 28vw;
   padding: 8px 12px;
   border: 0;
-  border-radius: 18px;
-  background: #FFFFFF;
-  color: #575E75;
+  border-radius: 3px;
+  background: #F43F63;
+  color: #FFFFFF;
   font-size: 16px;
   outline: none;
   margin: 0 8px 0 0;
+  box-sizing: border-box;
 }
+.spike-procedure-name::placeholder { color: rgba(255,255,255,.9); opacity: 1; }
 .spike-procedure-preview-args {
   display: inline-flex;
   align-items: center;
@@ -242,20 +256,24 @@ body.spike-dark .blocklyDropdownText {
   font-size: 16px;
   line-height: 1;
 }
-.spike-procedure-argument-chip.is-label .spike-procedure-remove-argument {
-  color: #FFFFFF;
-}
+.spike-procedure-argument-chip.is-label .spike-procedure-remove-argument { color: #FFFFFF; }
 .spike-procedure-options {
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: 1 1 170px;
+  min-height: 150px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
   gap: 8px;
-  padding: 10px 28px 20px;
+  padding: 8px 28px 12px;
+  box-sizing: border-box;
+  overflow: visible;
 }
 .spike-procedure-options button {
   min-width: 0;
-  min-height: 142px;
+  min-height: 120px;
+  height: 100%;
+  padding: 8px 4px;
+  box-sizing: border-box;
   border: 0;
   background: transparent;
   display: flex;
@@ -263,16 +281,17 @@ body.spike-dark .blocklyDropdownText {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  color: #17191D;
+  color: #17191D !important;
   text-align: center;
 }
 .spike-procedure-options b {
   width: 58px;
   height: 54px;
+  flex: 0 0 54px;
   display: grid;
   place-items: center;
   background: #FF6680;
-  color: #FFFFFF;
+  color: #FFFFFF !important;
   border-radius: 8px;
   font-size: 24px;
   box-shadow: inset 0 -3px rgba(0,0,0,.12);
@@ -282,42 +301,43 @@ body.spike-dark .blocklyDropdownText {
 .spike-procedure-options strong { font-size: 16px; }
 .spike-procedure-options span { font-size: 14px; }
 .spike-procedure-dialog footer {
-  position: sticky;
-  bottom: 0;
+  position: relative;
   z-index: 1;
   background: #FFFFFF;
   margin: 0 24px;
-  flex: 0 0 62px;
-  min-height: 62px;
+  height: 56px;
+  min-height: 56px;
+  flex: 0 0 56px;
   border-top: 1px solid #E3E3E3;
   display: flex;
   align-items: center;
   justify-content: space-around;
-  flex: 0 0 auto;
+  box-sizing: border-box;
 }
 .spike-procedure-dialog footer button {
   flex: 1;
-  height: 56px;
+  height: 54px;
   border: 0;
   background: transparent;
-  color: #1682B8;
+  color: #1682B8 !important;
   font-size: 15px;
   font-weight: 600;
 }
 .spike-procedure-dialog footer button + button { border-left: 1px solid #E3E3E3; }
 body.spike-dark .spike-procedure-dialog {
-  background: #202A3A;
-  color: #F4F7FC;
+  background: #FFFFFF;
+  color: #30343B;
 }
 body.spike-dark .spike-procedure-dialog header,
-body.spike-dark .spike-procedure-options button { color: #F4F7FC; }
+body.spike-dark .spike-procedure-options button { color: #17191D !important; }
 body.spike-dark .spike-procedure-name,
 body.spike-dark .spike-procedure-argument-chip {
   background: #FFFFFF;
   color: #575E75;
 }
+body.spike-dark .spike-procedure-name { background: #F43F63; color: #FFFFFF; }
 body.spike-dark .spike-procedure-argument-chip input { color: #575E75; }
-body.spike-dark .spike-procedure-dialog footer { border-color: #45536A; }
+body.spike-dark .spike-procedure-dialog footer { border-color: #E3E3E3; }
 @media (max-width: 600px) {
   .spike-procedure-dialog {
     width: 100%;
