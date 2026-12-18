@@ -1228,14 +1228,13 @@ private val progressiveLessons = listOf(
             "3. Sensor de força" to "O sensor de força detecta quando seu botão é pressionado e pode fornecer informação sobre a força aplicada. Ele permite criar comandos iniciados por contato, como apertar um botão para começar uma missão ou confirmar uma etapa.",
             "4. Sensor de movimento do Hub" to "O Hub possui sensores internos de orientação e movimento, incluindo giroscópio. Eles permitem identificar inclinação e mudanças de orientação. Esses dados são úteis em projetos que precisam perceber se o robô tombou, inclinou ou girou.",
             "5. Eventos dos sensores" to "Um evento de sensor pode iniciar uma sequência quando uma leitura específica acontece. Por exemplo, 'quando a cor do sensor A for preto' dispara os comandos conectados abaixo dele. Esse recurso permite reagir sem montar um bloco SE nesta lição.",
-            "6. Leitura não é decisão" to "O sensor fornece um valor ou estado. O programa precisa interpretar esse dado. Por exemplo: ler 8 cm é apenas obter uma medida; decidir parar quando a distância ficar abaixo de 10 cm é uma regra criada na programação.",
-            "7. Limites e calibração" to "Uma condição como 'distância menor que 10 cm' usa um limite chamado limiar. Escolha esse valor considerando a velocidade do robô e o espaço necessário para parar. Para o sensor de cor, compare leituras reais do piso e da linha antes de definir o ponto de corte.",
+            "6. Leitura não é ação" to "O sensor fornece um valor ou estado, mas não movimenta nem para o robô sozinho. O programa precisa conectar essa informação a um evento ou a um comando que execute a resposta desejada.",
+            "7. Limites e calibração" to "O limiar é uma referência numérica para proximidade. Escolha o valor considerando a velocidade do robô e o espaço necessário para parar. Para o sensor de cor, compare leituras reais do piso e da linha antes de definir o reconhecimento.",
             "8. Atualização das leituras" to "Sensores podem ser consultados repetidamente enquanto o robô se movimenta. A lógica deve verificar a leitura com frequência adequada, mas sem criar ações contraditórias ou deixar motores funcionando depois que a condição de parada for identificada."
         ),
         exampleTitle = "Pare o robô quando o sensor detectar proximidade",
         exampleDescription = "O evento do sensor de distância inicia uma sequência quando um objeto entra no limite configurado. O programa então envia o comando para parar o movimento. O limite é ilustrativo: em um robô rápido, a distância de segurança precisa ser maior.",
         exampleSteps = listOf(
-            "Quando o programa iniciar" to "Inicia a sequência de controle.",
             "Quando o sensor de distância A detectar um objeto a menos de 10 cm" to "O evento é disparado quando a leitura alcança o limite configurado.",
             "Parar o movimento" to "Encerra o deslocamento quando o evento do sensor acontece."
         ),
