@@ -35,7 +35,9 @@ css = css_path.read_text(encoding="utf-8")
 if "</script" in js.lower():
     raise SystemExit("O bundle contém fechamento de script HTML e não pode ser embutido com segurança.")
 
-html = html[:script_match.start()] + "<script>\n" + js + "\n</script>" + html[script_match.end():]
+# Remove the external module tag. Insert the inlined classic script just before </body>
+# so #toolbox and #workspace already exist when main.js runs.
+html = html[:script_match.start()] + html[script_match.end():]
 style_match = re.search(
     r"""<link\b(?=[^>]*\bhref=["']([^"']+\.css(?:\?[^"']*)?)["'])[^>]*>""",
     html,
@@ -44,6 +46,12 @@ style_match = re.search(
 if not style_match:
     raise SystemExit("Tag stylesheet desapareceu durante a transformação.")
 html = html[:style_match.start()] + "<style>\n" + css + "\n</style>" + html[style_match.end():]
+
+body_end = html.lower().rfind("</body>")
+if body_end < 0:
+    raise SystemExit("Tag </body> ausente no HTML final.")
+inline_script = "<script>\n" + js + "\n</script>\n"
+html = html[:body_end] + inline_script + html[body_end:]
 
 if re.search(r"<script\b[^>]*\bsrc=", html, flags=re.IGNORECASE):
     raise SystemExit("Ainda há script externo no HTML final.")
