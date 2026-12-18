@@ -143,15 +143,7 @@ fun FirstBlocksLesson(
             else lessonProgress.getInt("first_blocks_stage", 0).coerceIn(0, 3)
         )
     }
-    val activity = lessonContext as? Activity
-    SideEffect {
-        activity?.requestedOrientation = if (stage == 3) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-    }
-    DisposableEffect(activity) {
-        onDispose {
-            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        }
-    }
+
 
 
     var questionIndex by remember {
@@ -396,6 +388,12 @@ private fun SpikeEditorWorkspace(
     onVerify: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
+    val editorActivity = context as? Activity
+    val previousOrientation = remember(editorActivity) { editorActivity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+    SideEffect { editorActivity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
+    DisposableEffect(editorActivity) {
+        onDispose { editorActivity?.requestedOrientation = previousOrientation }
+    }
     val accent = if (isDark) Color(0xFF42D7E8) else Color(0xFF159CC7)
     val text = if (isDark) Color.White else Color.Black
     val panel = if (isDark) Color(0xFF192438) else Color(0xFFF1F7FB)
