@@ -349,61 +349,116 @@ ScratchBlocks.ScratchVariables.setPromptHandler((message, defaultValue, callback
 function openSpikeProcedureEditor(mutation, postEditCallback) {
   const overlay = document.createElement('div');
   overlay.className = 'spike-procedure-overlay';
-  overlay.innerHTML = `<section class="spike-procedure-dialog" role="dialog" aria-modal="true">
-    <header><span>Fazer um bloco</span><button type="button" class="spike-procedure-close">×</button></header>
-    <div class="spike-procedure-preview"><span class="spike-procedure-chip">função</span><input class="spike-procedure-name" value="função" maxlength="48"></div>
+  overlay.innerHTML = `<section class="spike-procedure-dialog" role="dialog" aria-modal="true" aria-label="Fazer um bloco">
+    <header><span>Fazer um bloco</span><button type="button" class="spike-procedure-close" aria-label="Fechar">×</button></header>
+    <div class="spike-procedure-preview-wrap">
+      <div class="spike-procedure-preview">
+        <span class="spike-procedure-chip">função</span>
+        <input class="spike-procedure-name" value="função" maxlength="48" aria-label="Nome do bloco">
+        <div class="spike-procedure-preview-args"></div>
+      </div>
+    </div>
     <div class="spike-procedure-options">
-      <button type="button" data-kind="string"><b>●</b><strong>Adicionar uma entrada</strong><span>número ou texto</span></button>
-      <button type="button" data-kind="boolean"><b>⬡</b><strong>Adicionar uma entrada</strong><span>booleano</span></button>
-      <button type="button" data-kind="label"><b>text</b><strong>Adicionar um rótulo</strong><span>texto</span></button>
-    </div><div class="spike-procedure-args"></div>
+      <button type="button" data-kind="string"><b class="spike-procedure-icon-number">●</b><strong>Adicionar uma entrada</strong><span>número ou texto</span></button>
+      <button type="button" data-kind="boolean"><b class="spike-procedure-icon-boolean">◆</b><strong>Adicionar uma entrada</strong><span>booleano</span></button>
+      <button type="button" data-kind="label"><b class="spike-procedure-icon-label">text</b><strong>Adicionar um rótulo</strong><span>texto</span></button>
+    </div>
     <footer><button type="button" data-action="cancel">CANCELAR</button><button type="button" data-action="save">SALVAR</button></footer>
   </section>`;
   document.body.appendChild(overlay);
-  const args = [], host = overlay.querySelector('.spike-procedure-args');
+
+  const args = [];
+  const previewArgs = overlay.querySelector('.spike-procedure-preview-args');
+  const nameInput = overlay.querySelector('.spike-procedure-name');
   const close = () => overlay.remove();
   let seq = 0;
-  overlay.querySelectorAll('[data-kind]').forEach(button => button.addEventListener('click', () => {
-    const kind = button.dataset.kind, id = 'spike_arg_' + Date.now() + '_' + (++seq);
-    const row = document.createElement('div'); row.className = 'spike-procedure-arg';
-    row.innerHTML = '<span>' + (kind === 'label' ? 'Rótulo' : kind === 'boolean' ? 'Entrada booleana' : 'Entrada número ou texto') + '</span><input maxlength="24" value="' + (kind === 'label' ? 'texto' : 'entrada') + '"><button type="button">×</button>';
-    const input = row.querySelector('input');
-    row.querySelector('button').addEventListener('click', () => { const i=args.findIndex(a=>a.id===id); if(i>=0)args.splice(i,1); row.remove(); });
-    args.push({id,kind,input}); host.appendChild(row); input.focus();
-  }));
+
+  const addArgument = (kind) => {
+    const id = 'spike_arg_' + Date.now() + '_' + (++seq);
+    const chip = document.createElement('span');
+    chip.className = 'spike-procedure-argument-chip' + (kind === 'boolean' ? ' is-boolean' : kind === 'label' ? ' is-label' : '');
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = 24;
+    input.value = kind === 'label' ? 'texto' : 'entrada';
+    input.setAttribute('aria-label', kind === 'label' ? 'Texto do rótulo' : 'Nome da entrada');
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'spike-procedure-remove-argument';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', 'Remover item');
+    chip.append(input, remove);
+    previewArgs.appendChild(chip);
+
+    const item = { id, kind, input, chip };
+    args.push(item);
+    remove.addEventListener('click', () => {
+      const index = args.indexOf(item);
+      if (index >= 0) args.splice(index, 1);
+      chip.remove();
+    });
+    input.focus();
+    input.select();
+  };
+
+  overlay.querySelectorAll('[data-kind]').forEach(button => {
+    button.addEventListener('click', () => addArgument(button.dataset.kind));
+  });
   overlay.querySelector('.spike-procedure-close').addEventListener('click', close);
   overlay.querySelector('[data-action="cancel"]').addEventListener('click', close);
-  overlay.addEventListener('click', e => { if(e.target===overlay) close(); });
+  overlay.addEventListener('click', event => {
+    if (event.target === overlay) close();
+  });
   overlay.querySelector('[data-action="save"]').addEventListener('click', () => {
-    const name=overlay.querySelector('.spike-procedure-name').value.trim();
-    if(!name){overlay.querySelector('.spike-procedure-name').focus();return;}
-    const names=[],ids=[],defaults=[]; let code=name;
-    args.forEach(a=>{const value=a.input.value.trim();if(!value)return;
-      if(a.kind==='label') code+=' '+value;
-      else {code+=a.kind==='boolean'?' %b':' %s';names.push(value);ids.push(a.id);defaults.push(a.kind==='boolean'?'false':'');}
+    const name = nameInput.value.trim();
+    if (!name) {
+      nameInput.focus();
+      return;
+    }
+    const names = [], ids = [], defaults = [];
+    let code = name;
+    args.forEach(argument => {
+      const value = argument.input.value.trim();
+      if (!value) return;
+      if (argument.kind === 'label') {
+        code += ' ' + value;
+      } else {
+        code += argument.kind === 'boolean' ? ' %b' : ' %s';
+        names.push(value);
+        ids.push(argument.id);
+        defaults.push(argument.kind === 'boolean' ? 'false' : '');
+      }
     });
-    mutation.setAttribute('proccode',code);
-    mutation.setAttribute('argumentids',JSON.stringify(ids));
-    mutation.setAttribute('argumentnames',JSON.stringify(names));
-    mutation.setAttribute('argumentdefaults',JSON.stringify(defaults));
-    mutation.setAttribute('warp','false');
-    mutation.querySelectorAll('arg').forEach(node=>node.remove());
-    args.forEach(a=>{if(a.kind!=='label'&&a.input.value.trim()){const node=document.createElement('arg');node.setAttribute('name',a.input.value.trim());node.setAttribute('type',a.kind==='boolean'?'boolean':'string');node.setAttribute('id',a.id);mutation.appendChild(node);}});
+    mutation.setAttribute('proccode', code);
+    mutation.setAttribute('argumentids', JSON.stringify(ids));
+    mutation.setAttribute('argumentnames', JSON.stringify(names));
+    mutation.setAttribute('argumentdefaults', JSON.stringify(defaults));
+    mutation.setAttribute('warp', 'false');
+    mutation.querySelectorAll('arg').forEach(node => node.remove());
+    args.forEach(argument => {
+      if (argument.kind !== 'label' && argument.input.value.trim()) {
+        const node = document.createElement('arg');
+        node.setAttribute('name', argument.input.value.trim());
+        node.setAttribute('type', argument.kind === 'boolean' ? 'boolean' : 'string');
+        node.setAttribute('id', argument.id);
+        mutation.appendChild(node);
+      }
+    });
     close();
-    // Scratch cria a definição e seus blocos de chamada de forma assíncrona.
-    // Atualizar a categoria antes de concluir o render deixa "Meus Blocos" vazia.
+    // Mantém o fluxo oficial do Scratch para criar a definição e os blocos de chamada.
     postEditCallback(mutation);
     ScratchBlocks.renderManagement.finishQueuedRenders().then(() => {
-      const toolbox = workspace.getToolbox();
-      toolbox?.refreshSelection?.();
-      toolbox?.forceRerender?.();
+      const currentToolbox = workspace.getToolbox();
+      currentToolbox?.refreshSelection?.();
+      currentToolbox?.forceRerender?.();
     }).catch(error => {
       console.error('[SPIKE Academy] Não foi possível atualizar Meus Blocos:', error);
     });
   });
-  const nameInput=overlay.querySelector('.spike-procedure-name');nameInput.focus();nameInput.select();
-}
 
+  nameInput.focus();
+  nameInput.select();
+}
 ScratchBlocks.ScratchProcedures.externalProcedureDefCallback = (mutation, postEditCallback) => openSpikeProcedureEditor(mutation, postEditCallback);
 workspace.registerToolboxCategoryCallback('VARIABLE', (targetWorkspace) => {
   const items = ScratchBlocks.ScratchVariables.getVariablesCategory(targetWorkspace);
