@@ -320,7 +320,11 @@ workspace.registerToolboxCategoryCallback('PROCEDURE', (targetWorkspace) => {
   targetWorkspace.registerButtonCallback('SPIKE_CREATE_PROCEDURE', () => {
     ScratchBlocks.ScratchProcedures.createProcedureDefCallback(targetWorkspace);
   });
-  return [button, ...ScratchBlocks.ScratchProcedures.getProceduresCategory(targetWorkspace)];
+  const procedureItems = ScratchBlocks.ScratchProcedures.getProceduresCategory(targetWorkspace);
+  // getProceduresCategory already creates its own button; keep only its
+  // existing procedure-call entries because the localized button above is
+  // the one exposed by SPIKE Academy.
+  return [button, ...procedureItems.filter(item => item.tagName?.toLowerCase() !== 'button')];
 });
 window.getSpikeBlockCount = () => workspace.getAllBlocks(false).length;
 window.clearSpikeWorkspace = () => workspace.clear();
