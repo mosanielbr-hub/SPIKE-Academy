@@ -560,10 +560,10 @@ private fun SpikeEditorWorkspace(
                             val input = android.widget.EditText(ctx).apply {
                                 setSingleLine(true)
                                 setText(defaultValue.orEmpty())
-                                setSelection(text.length)
                                 imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
                                 setPadding(24, 18, 24, 18)
                             }
+                            input.setSelection(input.text.length)
                             val dialog = android.app.AlertDialog.Builder(ctx)
                                 .setTitle("SPIKE Academy")
                                 .setMessage(message)
