@@ -204,7 +204,7 @@ define('spike_timer_reset', function () {
 });
 
 const eventPort = () => dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]);
-const eventHat = function () { this.setNextStatement(true); this.setColour('#E6B800'); this.setHat('cap'); };
+const eventHat = function () { this.setNextStatement(true); this.setColour('#E6B800'); this.hat = 'cap'; };
 define('spike_event_color', function () {
   this.appendDummyInput().appendField(eventPort(),'PORT').appendField('quando a cor é')
     .appendField(dropdown([['vermelho','RED'],['amarelo','YELLOW'],['verde','GREEN'],['azul','BLUE'],['preto','BLACK'],['branco','WHITE']]),'COLOR');
@@ -341,7 +341,7 @@ function openSpikeProcedureEditor(mutation, postEditCallback) {
   overlay.className = 'spike-procedure-overlay';
   overlay.innerHTML = `<section class="spike-procedure-dialog" role="dialog" aria-modal="true">
     <header><span>Fazer um bloco</span><button type="button" class="spike-procedure-close">×</button></header>
-    <div class="spike-procedure-preview"><span class="spike-procedure-chip">função</span><input class="spike-procedure-name" value="meu bloco" maxlength="48"></div>
+    <div class="spike-procedure-preview"><span class="spike-procedure-chip">função</span><input class="spike-procedure-name" value="função" maxlength="48"></div>
     <div class="spike-procedure-options">
       <button type="button" data-kind="string"><b>●</b><strong>Adicionar uma entrada</strong><span>número ou texto</span></button>
       <button type="button" data-kind="boolean"><b>⬡</b><strong>Adicionar uma entrada</strong><span>booleano</span></button>
