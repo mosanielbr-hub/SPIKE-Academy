@@ -163,7 +163,7 @@ fun FirstBlocksLesson(
     var stage by remember {
         mutableStateOf(
             if (alreadyCompleted) 6
-            else lessonProgress.getInt("first_blocks_stage", 0).coerceIn(0, 6)
+            else lessonProgress.getInt("first_blocks_stage", 0).coerceIn(0, 7)
         )
     }
 
@@ -218,7 +218,14 @@ fun FirstBlocksLesson(
         ModuleRetryScreen(
             isDark = isDark,
             onRetry = {
-                lessonProgress.edit().clear().apply()
+                lessonProgress.edit()
+                    .remove("first_blocks_stage")
+                    .remove("first_blocks_question")
+                    .remove("first_blocks_selected_answer")
+                    .remove("first_blocks_answer_checked")
+                    .remove("first_blocks_quiz_passed")
+                    .remove("first_blocks_hint_used")
+                    .apply()
                 stage = 0
                 questionIndex = 0
                 selectedAnswer = null
@@ -1453,7 +1460,7 @@ fun ProgressiveSpikeLesson(
     val ctx = LocalContext.current
     val prefs = remember(lesson.id) { ctx.getSharedPreferences("spike_academy_lesson_progress", Context.MODE_PRIVATE) }
     var stage by remember(lesson.id) {
-        mutableStateOf(if (alreadyCompleted) 6 else prefs.getInt("${lesson.id}_stage", 0).coerceIn(0, 6))
+        mutableStateOf(if (alreadyCompleted) 6 else prefs.getInt("${lesson.id}_stage", 0).coerceIn(0, 7))
     }
     var questionIndex by remember(lesson.id) {
         mutableStateOf(prefs.getInt("${lesson.id}_question", 0).coerceIn(0, lesson.questions.lastIndex))
