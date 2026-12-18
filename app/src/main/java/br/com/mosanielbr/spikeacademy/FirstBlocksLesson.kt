@@ -174,7 +174,7 @@ fun FirstBlocksLesson(
     if (stage == 5) {
         SpikeEditorWorkspace(
             isDark = isDark,
-            objective = "Missão inédita: programe o motor B para funcionar a 40% durante 3 segundos e depois parar. Use início → velocidade → iniciar motor → esperar → parar motor.",
+            objective = "Missão inédita: ao iniciar, acenda a matriz de luz do Hub com o padrão de estrela por 2 segundos e depois desligue os pixels. Use início → ligar matriz → desligar pixels.",
             onExit = onBack,
             onVerify = { correct ->
                 if (correct) {
@@ -1156,17 +1156,16 @@ private val progressiveLessons = listOf(
         ),
         practiceTitle = "Missão: mova e pare",
         practiceDescription = "Monte o programa no editor de blocos. Confira a porta do motor antes de executar.",
-        practiceObjective = "Faça o motor A girar a 30% por 1 segundo e depois parar. Monte: início → velocidade 30% → executar motor → esperar 1 s → parar motor.",
+        practiceObjective = "Programe os motores A + B para mover o robô para frente por 2 rotações e depois parar o movimento.",
         validationProfile = "motors",
         practiceSteps = listOf(
-            "Evento: quando o programa iniciar",
-            "Confirmar que o motor está conectado à porta A",
-            "Definir a velocidade do motor A para 30%",
-            "Iniciar o motor A",
-            "Esperar 1 segundo",
-            "Parar o motor A"
+            "Iniciar o programa",
+            "Selecionar os motores A + B",
+            "Definir a direção do deslocamento",
+            "Mover o robô por 2 rotações",
+            "Parar o movimento"
         ),
-        practiceInitialOrder = listOf(0, 3, 2, 4, 1, 5)
+        practiceInitialOrder = listOf(0, 3, 2, 4, 1)
     ),
     ProgressiveLessonContent(
         id = "u1_l3", number = "03", title = "Sensores",
@@ -1200,17 +1199,16 @@ private val progressiveLessons = listOf(
         ),
         practiceTitle = "Missão: pare antes do obstáculo",
         practiceDescription = "Use o sensor de distância e uma condição para decidir quando parar.",
-        practiceObjective = "Quando o programa iniciar, verifique o sensor de distância A. Se estiver a menos de 10 cm, pare o movimento. Use: início → se (distância A < 10 cm) → parar movimento.",
+        practiceObjective = "Quando o programa iniciar, se o sensor de cor A detectar preto, acenda a matriz do Hub com o padrão de estrela por 2 segundos e depois desligue os pixels.",
         validationProfile = "sensors",
         practiceSteps = listOf(
             "Quando o programa iniciar",
-            "Definir a velocidade dos motores em 25%",
-            "Iniciar os motores para avançar",
-            "Ler continuamente o sensor de distância",
-            "Esperar até a leitura ficar abaixo de 10 cm",
-            "Parar os motores"
+            "Verificar se o sensor de cor A detecta preto",
+            "Se a condição for verdadeira, ligar a matriz com estrela",
+            "Manter a matriz ligada por 2 segundos",
+            "Desligar os pixels do Hub"
         ),
-        practiceInitialOrder = listOf(0, 2, 1, 3, 5, 4)
+        practiceInitialOrder = listOf(0, 2, 1, 3, 4)
     ),
     ProgressiveLessonContent(
         id = "u1_l4", number = "04", title = "Estruturas de controle",
@@ -1246,18 +1244,15 @@ private val progressiveLessons = listOf(
         ),
         practiceTitle = "Missão: monitore sem parar",
         practiceDescription = "Combine repetição e decisão para o robô reagir ao ambiente.",
-        practiceObjective = "Crie um programa que verifique a distância continuamente. Dentro de 'para sempre', use 'se' para testar se a distância A é menor que 10 cm e, se for, pare o movimento.",
+        practiceObjective = "Use repetir 4 vezes para comandar o motor A até 180 graus e, depois de cada movimento, garantir a parada do motor.",
         validationProfile = "control",
         practiceSteps = listOf(
             "Quando o programa iniciar",
-            "Entrar no laço 'para sempre'",
-            "Ler o sensor de distância",
-            "Se a distância for menor que 10 cm",
-            "Parar os motores",
-            "Senão, manter os motores avançando",
-            "Repetir a verificação continuamente"
+            "Repetir a tarefa 4 vezes",
+            "Comandar o motor A até 180 graus",
+            "Parar o motor A ao concluir cada movimento"
         ),
-        practiceInitialOrder = listOf(0, 2, 1, 5, 3, 6, 4)
+        practiceInitialOrder = listOf(0, 2, 1, 3)
     ),
     ProgressiveLessonContent(
         id = "u1_l5", number = "05", title = "Dados e organização",
@@ -1295,18 +1290,17 @@ private val progressiveLessons = listOf(
         ),
         practiceTitle = "Missão final: conte três ciclos",
         practiceDescription = "Use uma variável e uma repetição para contar três ciclos.",
-        practiceObjective = "Crie a variável voltas e defina como 0. Use 'repetir 3 vezes'; dentro do laço, execute o motor A por 1 rotação e aumente voltas em 1. Ao terminar, pare o motor A.",
+        practiceObjective = "Crie a variável alertas e inicie em 0. Para sempre, se o sensor de distância A detectar menos de 15 cm, aumente alertas em 1 e pare o movimento.",
         validationProfile = "data",
         practiceSteps = listOf(
-            "Criar o bloco próprio 'executar volta'",
-            "Criar o bloco próprio 'parar robo'",
-            "Definir a variável voltas = 0",
-            "Repetir até voltas = 3",
-            "Chamar 'executar volta'",
-            "Alterar voltas por 1 dentro da repetição",
-            "Depois da repetição, chamar 'parar robo'"
+            "Criar a variável alertas",
+            "Definir alertas = 0",
+            "Iniciar a repetição para sempre",
+            "Verificar se a distância A é menor que 15 cm",
+            "Aumentar alertas em 1 quando houver proximidade",
+            "Parar o movimento nessa condição"
         ),
-        practiceInitialOrder = listOf(0, 2, 1, 4, 3, 6, 5)
+        practiceInitialOrder = listOf(0, 2, 1, 4, 3, 5)
     )
 )
 
