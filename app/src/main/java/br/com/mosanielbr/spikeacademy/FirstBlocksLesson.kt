@@ -181,6 +181,7 @@ fun FirstBlocksLesson(
     if (stage == 3) {
         SpikeEditorWorkspace(
             isDark = isDark,
+            objective = "Objetivo: monte um programa que, ao iniciar, configure o motor A em 50%, inicie o motor, espere 2 segundos e então pare o motor. Use os blocos nesta ordem: evento de início → velocidade → iniciar motor → esperar → parar motor.",
             onExit = onBack,
             onVerify = { correct ->
                 if (correct) {
@@ -444,6 +445,7 @@ fun FirstBlocksLesson(
 @Composable
 private fun SpikeEditorWorkspace(
     isDark: Boolean,
+    objective: String,
     onExit: () -> Unit,
     onVerify: (Boolean) -> Unit
 ) {
@@ -539,7 +541,18 @@ private fun SpikeEditorWorkspace(
         val activeWebView = editor
         if (activeWebView != null) {
             kotlinx.coroutines.delay(10_000L)
-            if (!ready && editorError.isBlank()) {
+            Surface(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+            color = panel,
+            shape = RoundedCornerShape(10.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                Text("OBJETIVO DA PROGRAMAÇÃO", color = accent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                Text(objective, color = text, fontSize = 11.sp, lineHeight = 15.sp)
+            }
+        }
+
+        if (!ready && editorError.isBlank()) {
                 val webViewPackage = android.webkit.WebView.getCurrentWebViewPackage()
                 val packageLabel = webViewPackage?.let {
                     "${it.packageName} ${it.versionName}"
@@ -1309,8 +1322,8 @@ private val progressiveLessons = listOf(
             ProgressiveLessonQuestion("Por que criar um bloco próprio chamado 'parar robo'?", listOf("Para reutilizar uma sequência de comandos sem repeti-la manualmente", "Para aumentar a memória do Hub", "Para transformar variável em sensor", "Para impedir o uso de condições"), 0, "Meus Blocos agrupam comandos em uma rotina reutilizável e deixam o programa mais organizado."),
             ProgressiveLessonQuestion("O contador não chega a 3 porque o comando 'alterar voltas por 1' ficou fora da repetição. Qual é o problema?", listOf("A variável não é atualizada a cada volta", "O sensor de cor está desconectado", "A porta do motor foi trocada", "O operador E foi convertido em OU"), 0, "A atualização precisa acontecer dentro do laço para que o contador avance a cada volta executada.")
         ),
-        practiceTitle = "Organize um programa com contador e procedimentos",
-        practiceDescription = "Monte a sequência para criar duas rotinas reutilizáveis, inicializar um contador, executar três voltas e encerrar os motores. A atualização do contador precisa acontecer dentro da repetição; caso contrário, a condição de término pode nunca ser alcançada.",
+        practiceTitle = "Missão final: execute três voltas e pare o robô",
+        practiceDescription = "OBJETIVO: organize um programa que crie a rotina 'executar volta' e a rotina 'parar robo'. Depois, inicialize a variável voltas em 0, repita a execução até chegar a 3, some 1 ao contador dentro de cada repetição e, ao terminar, chame a rotina de parada. Resultado esperado: exatamente três voltas executadas e os motores parados no final. A atualização do contador deve ficar dentro do laço para que a condição de término seja alcançada.",
         practiceSteps = listOf(
             "Criar o bloco próprio 'executar volta'",
             "Criar o bloco próprio 'parar robo'",
