@@ -1199,6 +1199,7 @@ private data class ProgressiveLessonContent(
     val questions: List<ProgressiveLessonQuestion>,
     val practiceTitle: String,
     val practiceDescription: String,
+    val practiceHint: String,
     val practiceObjective: String,
     val validationProfile: String,
     val practiceSteps: List<String>,
@@ -1239,6 +1240,7 @@ private val progressiveLessons = listOf(
         ),
         practiceTitle = "Missão: mova e pare",
         practiceDescription = "Monte o programa no editor de blocos. Confira a porta do motor antes de executar.",
+        practiceHint = "Comece configurando as portas A + B como motores de movimento. Depois encaixe o bloco de deslocamento: direção 0 significa seguir reto; conecte o valor 2 na entrada de rotações. Finalize com parar movimento. Confira se os dois motores estão realmente nas portas A e B.",
         practiceObjective = "Use 'definir motores de movimento como' para selecionar A + B. Em seguida, use 'mover direção 0 por 2 rotações' e finalize com 'parar movimento'.",
         validationProfile = "motors",
         practiceSteps = listOf(
@@ -1279,6 +1281,7 @@ private val progressiveLessons = listOf(
         ),
         practiceTitle = "Missão: pare ao encontrar a linha preta",
         practiceDescription = "Use o evento do sensor de cor para iniciar a ação de parada, sem precisar de uma estrutura condicional.",
+        practiceHint = "Na categoria Eventos, procure o bloco que começa com “quando a cor é”. Selecione a porta A e a cor preta. Encaixe “parar movimento” diretamente abaixo do evento. O evento já funciona como gatilho: não coloque um bloco SE nesta missão.",
         practiceObjective = "Use o evento 'quando a cor do sensor A for preto' e conecte abaixo dele o bloco 'parar movimento'. Não use o bloco SE nesta missão.",
         validationProfile = "sensors",
         practiceSteps = listOf(
@@ -1321,6 +1324,7 @@ private val progressiveLessons = listOf(
         ),
         practiceTitle = "Missão: monitore sem parar",
         practiceDescription = "Combine repetição e decisão para o robô reagir ao ambiente.",
+        practiceHint = "Use o bloco de evento “quando programa iniciar” e encaixe dentro dele “repetir 4 vezes”. Dentro da área interna da repetição, coloque “motor A ir para 180°” e, logo depois, “parar motor A”. O número 4 deve ficar no campo da repetição; 180 deve ficar na entrada de ângulo do comando do motor. A parada precisa estar dentro do laço para acontecer em cada ciclo.",
         practiceObjective = "Use repetir 4 vezes para comandar o motor A até 180 graus e, depois de cada movimento, garantir a parada do motor.",
         validationProfile = "control",
         practiceSteps = listOf(
@@ -1367,6 +1371,7 @@ private val progressiveLessons = listOf(
         ),
         practiceTitle = "Missão final: conte três ciclos",
         practiceDescription = "Use uma variável e uma repetição para contar três ciclos.",
+        practiceHint = "Crie a variável “alertas” e defina seu valor inicial como 0. Depois use “para sempre”; dentro dele coloque um SE com a comparação: distância do sensor A menor que 15 cm. Dentro do SE, altere “alertas” por 1 e pare o movimento. Atenção: o bloco de comparação precisa encaixar na condição do SE, e os dois comandos de resposta devem ficar dentro do SE.",
         practiceObjective = "Crie a variável alertas e inicie em 0. Para sempre, se o sensor de distância A detectar menos de 15 cm, aumente alertas em 1 e pare o movimento.",
         validationProfile = "data",
         practiceSteps = listOf(
@@ -1511,7 +1516,7 @@ fun ProgressiveSpikeLesson(
         SpikeEditorWorkspace(
             isDark = isDark,
             objective = lesson.practiceObjective,
-            hintText = lessonHintText,
+            hintText = lesson.practiceHint,
             validationProfile = lesson.validationProfile,
             onExit = { showProgramming = false },
             onVerify = { correct ->
