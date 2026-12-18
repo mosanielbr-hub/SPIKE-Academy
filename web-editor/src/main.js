@@ -203,6 +203,41 @@ define('spike_timer_reset', function () {
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#32BBD0');
 });
 
+const eventPort = () => dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]);
+const eventHat = function () { this.setNextStatement(true); this.setColour('#E6B800'); this.setHat('cap'); };
+define('spike_event_color', function () {
+  this.appendDummyInput().appendField(eventPort(),'PORT').appendField('quando a cor é')
+    .appendField(dropdown([['vermelho','RED'],['amarelo','YELLOW'],['verde','GREEN'],['azul','BLUE'],['preto','BLACK'],['branco','WHITE']]),'COLOR');
+  eventHat.call(this);
+});
+define('spike_event_force', function () {
+  this.appendDummyInput().appendField(eventPort(),'PORT').appendField('quando pressionado'); eventHat.call(this);
+});
+define('spike_event_distance', function () {
+  this.appendDummyInput().appendField(eventPort(),'PORT').appendField('quando mais perto que');
+  this.appendValueInput('DISTANCE').setCheck(null); eventHat.call(this);
+});
+define('spike_event_tilted', function () {
+  this.appendDummyInput().appendField('quando').appendField(dropdown([['inclinado','TILTED'],['não inclinado','LEVEL']]),'STATE'); eventHat.call(this);
+});
+define('spike_event_side_up', function () {
+  this.appendDummyInput().appendField('quando').appendField(dropdown([['parte da frente','FRONT'],['parte de trás','BACK'],['lado esquerdo','LEFT'],['lado direito','RIGHT']]),'SIDE').appendField('está para cima'); eventHat.call(this);
+});
+define('spike_event_balanced', function () {
+  this.appendDummyInput().appendField('quando').appendField(dropdown([['balanceado','BALANCED'],['inclinado','TILTED']]),'STATE'); eventHat.call(this);
+});
+define('spike_event_button', function () {
+  this.appendDummyInput().appendField('quando').appendField(dropdown([['esquerda','LEFT'],['direita','RIGHT'],['centro','CENTER']]),'BUTTON').appendField('botão pressionado'); eventHat.call(this);
+});
+define('spike_event_timer', function () {
+  this.appendDummyInput().appendField('quando temporizador >');
+  this.appendValueInput('SECONDS').setCheck(null); eventHat.call(this);
+});
+define('spike_event_condition', function () {
+  this.appendDummyInput().appendField('quando');
+  this.appendValueInput('CONDITION').setCheck('Boolean'); eventHat.call(this);
+});
+
 define('spike_variable', function () {
   this.appendDummyInput().appendField(new ScratchBlocks.FieldTextInput('variável'), 'NAME');
   this.setOutput(true, 'Number'); this.setColour('#F39C35');
@@ -301,18 +336,70 @@ ScratchBlocks.ScratchVariables.setPromptHandler((message, defaultValue, callback
 });
 
 // Provide the host callback required by Scratch's custom procedure flyout.
-ScratchBlocks.ScratchProcedures.externalProcedureDefCallback = (mutation, postEditCallback) => {
-  const currentName = mutation.getAttribute('proccode') || 'meu bloco';
-  const value = window.prompt('Nome do bloco personalizado', currentName);
-  if (value == null || !value.trim()) return;
-  mutation.setAttribute('proccode', value.trim());
-  postEditCallback(mutation);
-  requestAnimationFrame(() => workspace.getToolbox()?.forceRerender?.());
-};
-workspace.registerToolboxCategoryCallback(
-  'VARIABLE',
-  ScratchBlocks.ScratchVariables.getVariablesCategory
-);
+function openSpikeProcedureEditor(mutation, postEditCallback) {
+  const overlay = document.createElement('div');
+  overlay.className = 'spike-procedure-overlay';
+  overlay.innerHTML = `<section class="spike-procedure-dialog" role="dialog" aria-modal="true">
+    <header><span>Fazer um bloco</span><button type="button" class="spike-procedure-close">×</button></header>
+    <div class="spike-procedure-preview"><span class="spike-procedure-chip">função</span><input class="spike-procedure-name" value="meu bloco" maxlength="48"></div>
+    <div class="spike-procedure-options">
+      <button type="button" data-kind="string"><b>●</b><strong>Adicionar uma entrada</strong><span>número ou texto</span></button>
+      <button type="button" data-kind="boolean"><b>⬡</b><strong>Adicionar uma entrada</strong><span>booleano</span></button>
+      <button type="button" data-kind="label"><b>text</b><strong>Adicionar um rótulo</strong><span>texto</span></button>
+    </div><div class="spike-procedure-args"></div>
+    <footer><button type="button" data-action="cancel">CANCELAR</button><button type="button" data-action="save">SALVAR</button></footer>
+  </section>`;
+  document.body.appendChild(overlay);
+  const args = [], host = overlay.querySelector('.spike-procedure-args');
+  const close = () => overlay.remove();
+  let seq = 0;
+  overlay.querySelectorAll('[data-kind]').forEach(button => button.addEventListener('click', () => {
+    const kind = button.dataset.kind, id = 'spike_arg_' + Date.now() + '_' + (++seq);
+    const row = document.createElement('div'); row.className = 'spike-procedure-arg';
+    row.innerHTML = '<span>' + (kind === 'label' ? 'Rótulo' : kind === 'boolean' ? 'Entrada booleana' : 'Entrada número ou texto') + '</span><input maxlength="24" value="' + (kind === 'label' ? 'texto' : 'entrada') + '"><button type="button">×</button>';
+    const input = row.querySelector('input');
+    row.querySelector('button').addEventListener('click', () => { const i=args.findIndex(a=>a.id===id); if(i>=0)args.splice(i,1); row.remove(); });
+    args.push({id,kind,input}); host.appendChild(row); input.focus();
+  }));
+  overlay.querySelector('.spike-procedure-close').addEventListener('click', close);
+  overlay.querySelector('[data-action="cancel"]').addEventListener('click', close);
+  overlay.addEventListener('click', e => { if(e.target===overlay) close(); });
+  overlay.querySelector('[data-action="save"]').addEventListener('click', () => {
+    const name=overlay.querySelector('.spike-procedure-name').value.trim();
+    if(!name){overlay.querySelector('.spike-procedure-name').focus();return;}
+    const names=[],ids=[],defaults=[]; let code=name;
+    args.forEach(a=>{const value=a.input.value.trim();if(!value)return;
+      if(a.kind==='label') code+=' '+value;
+      else {code+=a.kind==='boolean'?' %b':' %s';names.push(value);ids.push(a.id);defaults.push(a.kind==='boolean'?'false':'');}
+    });
+    mutation.setAttribute('proccode',code);
+    mutation.setAttribute('argumentids',JSON.stringify(ids));
+    mutation.setAttribute('argumentnames',JSON.stringify(names));
+    mutation.setAttribute('argumentdefaults',JSON.stringify(defaults));
+    mutation.setAttribute('warp','false');
+    mutation.querySelectorAll('arg').forEach(node=>node.remove());
+    args.forEach(a=>{if(a.kind!=='label'&&a.input.value.trim()){const node=document.createElement('arg');node.setAttribute('name',a.input.value.trim());node.setAttribute('type',a.kind==='boolean'?'boolean':'string');node.setAttribute('id',a.id);mutation.appendChild(node);}});
+    close(); postEditCallback(mutation);
+    requestAnimationFrame(()=>workspace.getToolbox()?.forceRerender?.());
+  });
+  const nameInput=overlay.querySelector('.spike-procedure-name');nameInput.focus();nameInput.select();
+}
+
+ScratchBlocks.ScratchProcedures.externalProcedureDefCallback = (mutation, postEditCallback) => openSpikeProcedureEditor(mutation, postEditCallback);
+workspace.registerToolboxCategoryCallback('VARIABLE', (targetWorkspace) => {
+  const items = ScratchBlocks.ScratchVariables.getVariablesCategory(targetWorkspace);
+  return items.filter(item => {
+    const type = item.getAttribute?.('type');
+    if (['data_showvariable', 'data_hidevariable'].includes(type)) return false;
+    if (type?.startsWith('data_') &&
+        !['data_variable', 'data_setvariableto', 'data_changevariableby'].includes(type)) return false;
+    if (item.tagName?.toLowerCase() === 'button') {
+      const label = (item.getAttribute('text') || '').toLocaleLowerCase('pt-BR');
+      if (label.includes('lista')) return false;
+    }
+    return true;
+  });
+});
 workspace.registerToolboxCategoryCallback('PROCEDURE', (targetWorkspace) => {
   const button = document.createElement('button');
   button.setAttribute('text', 'Criar um bloco');
@@ -326,6 +413,30 @@ workspace.registerToolboxCategoryCallback('PROCEDURE', (targetWorkspace) => {
   // the one exposed by SPIKE Academy.
   return [button, ...procedureItems.filter(item => item.tagName?.toLowerCase() !== 'button')];
 });
+window.setSpikeTheme = (mode) => {
+  const dark = mode === 'dark' || mode === true;
+  document.body.classList.toggle('spike-dark', dark);
+  const colors = {...scratchBlockColors,
+    workspace: dark ? '#171D2A' : '#F7F8FA',
+    toolbox: dark ? '#202A3A' : '#FFFFFF',
+    toolboxSelected: dark ? '#35445B' : '#E9EEF2',
+    toolboxText: dark ? '#E5EAF3' : '#575E75',
+    flyout: dark ? '#252F40' : '#F0F1F4',
+    scrollbar: dark ? '#59677D' : '#B8BEC8',
+    scrollbarHover: dark ? '#7888A0' : '#9AA4B2',
+    textField: dark ? '#303B4E' : '#FFFFFF',
+    textFieldText: dark ? '#F4F7FC' : '#575E75',
+    valueReportBackground: dark ? '#303B4E' : '#FFFFFF',
+    valueReportBorder: dark ? '#65748B' : '#AAAAAA',
+    menuHover: dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.2)',
+    fieldShadow: dark ? 'rgba(0,0,0,0.35)' : 'rgba(255,255,255,0.3)',
+    dropDownShadow: dark ? 'rgba(0,0,0,0.55)' : 'rgba(0,0,0,.3)'
+  };
+  workspace.setTheme(new ScratchBlocks.Theme(dark ? 'spike-dark' : 'spike-light', colors));
+  return dark;
+};
+window.setSpikeTheme(window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
 window.getSpikeBlockCount = () => workspace.getAllBlocks(false).length;
 window.clearSpikeWorkspace = () => workspace.clear();
 window.validateSpikeLessonProgram = () => {
