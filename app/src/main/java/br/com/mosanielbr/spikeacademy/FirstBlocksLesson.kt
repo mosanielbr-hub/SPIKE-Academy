@@ -1075,7 +1075,7 @@ private data class ProgressiveLessonContent(
     val questions: List<ProgressiveLessonQuestion>,
     val practiceTitle: String,
     val practiceDescription: String,
-    val practiceSteps: List<Pair<String, String>>,
+    val practiceSteps: List<String>,
     val practiceInitialOrder: List<Int>
 )
 
