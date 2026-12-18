@@ -476,7 +476,7 @@ private fun SpikeEditorWorkspace(
 
     Column(Modifier.fillMaxSize().background(if (isDark) Color(0xFF101827) else Color.White)) {
         Row(
-            Modifier.fillMaxWidth().height(48.dp).background(panel).padding(horizontal = 10.dp),
+            Modifier.fillMaxWidth().height(50.dp).background(panel).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -498,14 +498,16 @@ private fun SpikeEditorWorkspace(
             )
         }
 
-        Text(
-            "WEBVIEW: $webViewStatus · $loadProgress% · $webViewProvider",
-            modifier = Modifier.fillMaxWidth().background(panel).padding(horizontal = 10.dp, vertical = 4.dp),
-            color = if (ready) Color(0xFF16865A) else text,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 2
-        )
+        if (!ready && editorError.isBlank()) {
+            Text(
+                "Preparando editor · $loadProgress%",
+                modifier = Modifier.fillMaxWidth().background(panel).padding(horizontal = 12.dp, vertical = 3.dp),
+                color = text.copy(alpha = 0.72f),
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1
+            )
+        }
 
         if (editorError.isNotBlank()) {
             Text(
@@ -517,16 +519,7 @@ private fun SpikeEditorWorkspace(
             )
         }
 
-        if (renderDetails.isNotBlank()) {
-            Text(
-                "RENDER: $renderDetails",
-                modifier = Modifier.fillMaxWidth().background(Color(0xFFE8EEF5)).padding(horizontal = 8.dp, vertical = 4.dp),
-                color = Color(0xFF26384D),
-                fontSize = 8.sp,
-                maxLines = 5
-            )
-        }
-
+        // Render metrics stay in Logcat; never occupy the user's programming canvas.
         androidx.compose.ui.viewinterop.AndroidView(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             factory = { ctx ->
@@ -666,7 +659,7 @@ private fun SpikeEditorWorkspace(
         )
 
         Row(
-            Modifier.fillMaxWidth().height(58.dp).background(panel).padding(horizontal = 10.dp, vertical = 7.dp),
+            Modifier.fillMaxWidth().height(62.dp).background(panel).padding(horizontal = 12.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -686,7 +679,7 @@ private fun SpikeEditorWorkspace(
                         }
                     }
                 },
-                modifier = Modifier.weight(1f).height(44.dp),
+                modifier = Modifier.weight(1f).height(46.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = accent),
                 enabled = ready
             ) { Text("VERIFICAR", color = Color(0xFF07131C), fontWeight = FontWeight.Bold) }
