@@ -474,22 +474,9 @@ workspace.registerToolboxCategoryCallback('VARIABLE', (targetWorkspace) => {
     return true;
   });
 });
-// A categoria usa a lista oficial de procedimentos do Scratch Blocks.
-// O botão criado por getProceduresCategory usa a chave CREATE_PROCEDURE,
-// mas o clique é despachado pelo workspace interno do flyout (não pelo
-// workspace principal). Por isso o callback precisa ser registrado nos dois
-// contextos: a lista é montada para targetWorkspace e a ação no flyout.
-const procedureFlyoutWorkspace = workspace.getFlyout()?.getWorkspace();
-if (!procedureFlyoutWorkspace) {
-  throw new Error('Não foi possível acessar o workspace interno do menu Meus Blocos.');
-}
-procedureFlyoutWorkspace.registerButtonCallback('CREATE_PROCEDURE', () => {
-  requestAnimationFrame(() => {
-    setTimeout(() => {
-      ScratchBlocks.ScratchProcedures.createProcedureDefCallback(workspace);
-    }, 0);
-  });
-});
+// Mantém o fluxo nativo do Scratch Blocks para a categoria de procedimentos.
+// A criação é encaminhada pelo próprio ScratchProcedures para o callback externo
+// definido acima, que abre o editor personalizado.
 workspace.registerToolboxCategoryCallback('PROCEDURE', (targetWorkspace) => {
   return ScratchBlocks.ScratchProcedures.getProceduresCategory(targetWorkspace);
 });
