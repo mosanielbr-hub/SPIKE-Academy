@@ -547,6 +547,43 @@ private fun SpikeEditorWorkspace(
                     setBackgroundColor(android.graphics.Color.rgb(247, 248, 250))
 
                     webChromeClient = object : android.webkit.WebChromeClient() {
+                        // Scratch Blocks uses window.prompt() for text fields, variables and
+                        // custom procedure names. Render it as a branded Android dialog instead
+                        // of the generic WebView "JavaScript" prompt.
+                        override fun onJsPrompt(
+                            view: android.webkit.WebView,
+                            url: String,
+                            message: String,
+                            defaultValue: String?,
+                            result: android.webkit.JsPromptResult
+                        ): Boolean {
+                            val input = android.widget.EditText(ctx).apply {
+                                setSingleLine(true)
+                                setText(defaultValue.orEmpty())
+                                setSelection(text.length)
+                                imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+                                setPadding(24, 18, 24, 18)
+                            }
+                            val dialog = android.app.AlertDialog.Builder(ctx)
+                                .setTitle("SPIKE Academy")
+                                .setMessage(message)
+                                .setView(input)
+                                .setPositiveButton("OK") { _, _ ->
+                                    result.confirm(input.text?.toString().orEmpty())
+                                }
+                                .setNegativeButton("Cancelar") { _, _ -> result.cancel() }
+                                .create()
+                            dialog.setOnCancelListener { result.cancel() }
+                            dialog.setOnShowListener {
+                                dialog.window?.setSoftInputMode(
+                                    android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
+                                )
+                                input.requestFocus()
+                            }
+                            dialog.show()
+                            return true
+                        }
+
                         override fun onProgressChanged(view: android.webkit.WebView, newProgress: Int) {
                             loadProgress = newProgress
                             if (newProgress < 100 && !ready) {
