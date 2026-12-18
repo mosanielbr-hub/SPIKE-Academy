@@ -303,18 +303,24 @@ window.spikeEditorDiagnostics = () => {
   const rect = workspaceElement.getBoundingClientRect();
   const svg = workspaceElement.querySelector('.blocklySvg');
   const svgRect = svg?.getBoundingClientRect();
-  const toolboxDiv = document.querySelector('.blocklyToolboxDiv');
+  const toolboxDiv = document.querySelector('.blocklyToolbox');
   const toolboxRect = toolboxDiv?.getBoundingClientRect();
   const blockCanvas = workspaceElement.querySelector('.blocklyBlockCanvas');
   const renderedBlockNodes = blockCanvas ? [...blockCanvas.querySelectorAll('.blocklyDraggable')] : [];
   const renderedBlocks = renderedBlockNodes.length;
   const firstBlockNode = renderedBlockNodes[0] || null;
   const firstBlockRect = firstBlockNode?.getBoundingClientRect();
+  const firstBlockCenterHit = firstBlockRect && firstBlockRect.width > 0 && firstBlockRect.height > 0
+    ? document.elementFromPoint(firstBlockRect.x + firstBlockRect.width / 2, firstBlockRect.y + firstBlockRect.height / 2)
+    : null;
   const firstBlock = firstBlockNode ? {
     rect: { x: Math.round(firstBlockRect.x), y: Math.round(firstBlockRect.y), width: Math.round(firstBlockRect.width), height: Math.round(firstBlockRect.height), right: Math.round(firstBlockRect.right), bottom: Math.round(firstBlockRect.bottom) },
     transform: firstBlockNode.getAttribute('transform'),
     styles: styles(firstBlockNode),
-    svgMarkup: firstBlockNode.outerHTML.slice(0, 600)
+    centerHit: firstBlockCenterHit ? { tag: firstBlockCenterHit.tagName, className: String(firstBlockCenterHit.getAttribute('class') || ''), id: firstBlockCenterHit.id || '' } : null,
+    pathFill: firstBlockNode.querySelector('.blocklyPath')?.getAttribute('fill') || getComputedStyle(firstBlockNode.querySelector('.blocklyPath') || firstBlockNode).fill,
+    pathOpacity: firstBlockNode.querySelector('.blocklyPath')?.getAttribute('fill-opacity') || getComputedStyle(firstBlockNode.querySelector('.blocklyPath') || firstBlockNode).fillOpacity,
+    svgMarkup: firstBlockNode.outerHTML.slice(0, 900)
   } : null;
   const firstModelBlock = workspace.getTopBlocks(false)[0] || null;
   const firstModelXY = firstModelBlock?.getRelativeToSurfaceXY?.() || null;
