@@ -303,7 +303,7 @@ fun FirstBlocksLesson(
                 2 -> {
                     LessonSectionLabel("PARTE 3 · TESTE SEU ENTENDIMENTO", pink)
                     Text("Quiz rápido", color = text, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Responda às três perguntas. Você precisa acertar todas para liberar a atividade prática.", color = muted, fontSize = 13.sp)
+                    Text("Responda a todas as perguntas. Você precisa acertar cada uma para liberar a atividade prática.", color = muted, fontSize = 13.sp)
                     Card(colors = CardDefaults.cardColors(containerColor = panel)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp)) {
                             Text("PERGUNTA ${questionIndex + 1} DE ${questions.size}", color = pink, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
@@ -1148,147 +1148,179 @@ private data class ProgressiveLessonContent(
 private val progressiveLessons = listOf(
     ProgressiveLessonContent(
         id = "u1_l2", number = "02", title = "Motores e movimento",
-        subtitle = "Controle velocidade, direção e deslocamento",
-        introduction = "Os motores do SPIKE Prime transformam comandos do programa em movimento. Para controlar esse movimento com precisão, você precisa entender a porta usada, a velocidade, o sentido de rotação e como definir quando o motor deve parar.",
+        subtitle = "Controle velocidade, sentido e deslocamento",
+        introduction = "Nesta lição você vai sair da sequência básica e começar a controlar o movimento de um mecanismo com intenção. No SPIKE Prime, os motores conectados ao Hub transformam comandos em movimento. Para programá-los corretamente, é necessário relacionar a porta física, o tipo de motor, a velocidade solicitada, o sentido de rotação e a forma de encerrar a ação. Um programa correto também precisa considerar a carga mecânica: o comportamento de um motor livre pode ser diferente do comportamento do mesmo motor empurrando um robô.",
         concepts = listOf(
-            "Portas do Hub" to "Os motores são conectados às portas identificadas por letras (A–F). O programa precisa comandar a mesma porta em que o motor está conectado.",
-            "Velocidade" to "A velocidade é configurada em porcentagem. Valores maiores fazem o motor girar mais rápido; valores menores produzem um movimento mais lento. A carga mecânica também influencia o resultado real.",
-            "Direção e sentido" to "O sentido de rotação determina para que lado o eixo gira. Em um robô com dois motores, a combinação dos sentidos é importante para andar em linha reta ou fazer curvas.",
-            "Tempo, rotações e graus" to "Um motor pode funcionar continuamente ou executar uma quantidade definida de tempo, rotações ou graus. Use uma duração definida quando precisar de movimentos repetíveis.",
-            "Parada" to "Ao terminar uma ação, escolha o comportamento de parada adequado. Não confunda parar o motor com apenas definir uma velocidade baixa."
+            "1. Portas do Hub" to "O Hub SPIKE Prime possui seis portas identificadas pelas letras A, B, C, D, E e F. Antes de programar, confira onde cada motor foi conectado. Selecionar a porta errada faz o programa comandar outro componente ou não produzir o movimento esperado.",
+            "2. Motores angulares" to "Os motores angulares do SPIKE Prime possuem leitura de posição. O programa pode usar essa informação para solicitar movimentos por graus ou rotações, em vez de depender apenas de uma estimativa por tempo.",
+            "3. Velocidade solicitada" to "A velocidade costuma ser configurada em porcentagem. Aumentar de 30% para 70% solicita um movimento mais rápido, mas não significa que a velocidade física será exatamente proporcional: peso, atrito, bateria e esforço mecânico interferem no resultado.",
+            "4. Sentido de rotação" to "O sentido positivo ou negativo determina para qual lado o eixo gira. Em mecanismos com dois motores, a orientação de montagem pode fazer com que os motores precisem de sentidos diferentes para produzir o mesmo deslocamento do robô.",
+            "5. Tempo, graus e rotações" to "Uma ação por tempo depende de quanto tempo o motor permanece ativo. Uma ação por graus define o deslocamento angular solicitado. Uma rotação completa corresponde a 360°; meia rotação corresponde a 180°. Para movimentos repetíveis, graus ou rotações costumam ser mais previsíveis do que estimar apenas pelo tempo.",
+            "6. Motor individual e movimento do robô" to "Controlar um motor individual é útil para braços, garras e mecanismos. Para um robô com duas rodas motrizes, os blocos de movimento da base podem coordenar os motores, permitindo comandar deslocamento e curvas sem tratar cada roda isoladamente.",
+            "7. Parada e teste" to "Ao terminar uma ação contínua, envie um comando de parada. Durante os testes, observe se o mecanismo está livre, se a montagem está firme e se a velocidade é adequada. Um valor alto pode provocar impacto, escorregamento ou travamento."
         ),
-        exampleTitle = "Movimento controlado de um mecanismo",
-        exampleDescription = "Imagine uma garra simples que precisa girar meia volta, sem continuar se movendo depois da ação.",
+        exampleTitle = "Acione um braço mecânico por tempo definido",
+        exampleDescription = "Imagine um braço de demonstração conectado à porta A. Ele deve começar devagar, permanecer em movimento por um intervalo curto e parar. O exemplo usa um comando de motor contínuo para tornar clara a função do bloco de espera e do bloco de parada.",
         exampleSteps = listOf(
-            "Quando o programa iniciar" to "Dispara a sequência uma vez.",
-            "Definir velocidade do motor A para 30%" to "Usa uma velocidade moderada para o mecanismo.",
-            "Girar o motor A por 180°" to "Executa meia volta com quantidade definida.",
-            "Aguardar a conclusão do movimento" to "Evita iniciar a próxima ação antes do término.",
-            "Parar o motor A" to "Encerra o movimento explicitamente."
+            "Quando o programa iniciar" to "Dispara a sequência de comandos.",
+            "Selecionar o motor conectado à porta A" to "Relaciona o comando ao componente físico correto.",
+            "Definir velocidade do motor A para 30%" to "Configura uma velocidade moderada para o primeiro teste.",
+            "Iniciar o motor A" to "Começa o movimento contínuo usando a velocidade configurada.",
+            "Esperar 1 segundo" to "Mantém o fluxo do programa parado durante o intervalo, enquanto o motor continua em movimento.",
+            "Parar o motor A" to "Encerra explicitamente o movimento do mecanismo."
         ),
         questions = listOf(
-            ProgressiveLessonQuestion("Um motor está conectado à porta C. Qual porta deve ser selecionada no comando?", listOf("A", "B", "C", "F"), 2, "O comando deve apontar para a mesma porta física em que o motor está conectado."),
-            ProgressiveLessonQuestion("O que muda ao aumentar a velocidade de 30% para 70%?", listOf("O motor tende a girar mais rápido", "O motor troca de porta", "O programa passa a repetir sozinho", "O sensor deixa de funcionar"), 0, "A porcentagem configura a velocidade solicitada ao motor. O resultado pode variar conforme a carga."),
-            ProgressiveLessonQuestion("Quando você precisa de uma meia volta controlada, qual parâmetro é mais adequado?", listOf("180 graus", "10 segundos obrigatoriamente", "100% de velocidade", "Porta A–F aleatória"), 0, "180° representa meia rotação. A velocidade e a porta são configurações diferentes.")
+            ProgressiveLessonQuestion("Um motor está conectado fisicamente à porta C. Qual porta deve ser selecionada no comando?", listOf("A", "B", "C", "F"), 2, "A porta escolhida no programa precisa corresponder à conexão física do motor."),
+            ProgressiveLessonQuestion("O que é correto afirmar ao mudar a velocidade solicitada de 30% para 70%?", listOf("O motor tende a girar mais rápido, mas a carga também influencia", "O motor troca automaticamente de porta", "O robô passa a repetir o programa", "O sensor de cor é desativado"), 0, "A porcentagem altera a velocidade solicitada. A velocidade real depende também da carga, do atrito e da alimentação."),
+            ProgressiveLessonQuestion("Quantos graus correspondem a meia volta do eixo?", listOf("90°", "180°", "270°", "360°"), 1, "Uma volta completa tem 360°. Metade de uma volta corresponde a 180°."),
+            ProgressiveLessonQuestion("Qual é a principal diferença entre iniciar um motor continuamente e girá-lo por 180°?", listOf("O primeiro mantém o motor ativo até outro comando; o segundo define um deslocamento angular", "Os dois sempre param após um segundo", "O comando de 180° controla um sensor", "O comando contínuo só funciona na porta F"), 0, "O comando contínuo precisa ser encerrado por outra instrução. O comando por graus define uma quantidade de rotação."),
+            ProgressiveLessonQuestion("Por que um motor pode se comportar de forma diferente quando está conectado a uma roda pesada?", listOf("Porque a carga mecânica influencia o movimento", "Porque a porta muda de letra", "Porque os graus deixam de existir", "Porque o Hub ignora a velocidade"), 0, "Peso, atrito e esforço mecânico alteram a resposta real do motor.")
         ),
-        practiceTitle = "Programe uma rotação precisa",
-        practiceDescription = "Organize os comandos para o motor A executar meia volta em velocidade moderada e finalizar a ação.",
+        practiceTitle = "Programe um movimento controlado",
+        practiceDescription = "Organize os passos para acionar o motor A em velocidade moderada, mantê-lo ativo por um segundo e depois pará-lo. Antes de testar no robô, confira a conexão física e mantenha o mecanismo livre de obstáculos.",
         practiceSteps = listOf(
             "Evento: quando o programa iniciar",
-            "Configurar a velocidade do motor A para 30%",
-            "Girar o motor A por 180°",
-            "Aguardar o movimento terminar",
+            "Confirmar que o motor está conectado à porta A",
+            "Definir a velocidade do motor A para 30%",
+            "Iniciar o motor A",
+            "Esperar 1 segundo",
             "Parar o motor A"
         ),
-        practiceInitialOrder = listOf(0, 2, 1, 4, 3)
+        practiceInitialOrder = listOf(0, 3, 2, 4, 1, 5)
     ),
     ProgressiveLessonContent(
         id = "u1_l3", number = "03", title = "Sensores",
-        subtitle = "Faça o robô perceber e responder ao ambiente",
-        introduction = "Um robô autônomo precisa obter informações do ambiente. Os sensores do SPIKE Prime medem grandezas físicas e entregam valores que o programa pode consultar para tomar decisões. Sensor não é um comando de movimento: ele fornece informação para a lógica do programa.",
+        subtitle = "Perceba o ambiente e transforme leituras em informação",
+        introduction = "Um robô que apenas executa movimentos programados não reage necessariamente ao que acontece ao redor. Os sensores permitem que o programa obtenha dados do ambiente e use essas informações para decidir o que fazer. Nesta lição, você vai aprender a diferença entre medir, interpretar e agir. Uma leitura de sensor não movimenta o robô sozinha: o programa precisa consultar o valor e associá-lo a uma ação ou condição.",
         concepts = listOf(
-            "Sensor de cor" to "Pode detectar cores e medir a intensidade da luz refletida. A leitura depende da distância, da iluminação e da superfície. Use-o para seguir linhas ou reconhecer superfícies.",
-            "Sensor de distância" to "Mede a distância até um objeto à frente. É útil para detectar obstáculos, mas a leitura pode variar conforme o formato e o material do objeto.",
-            "Sensor de força" to "Detecta quando o botão é pressionado e pode medir a força aplicada. É útil para iniciar ações por interação física.",
-            "Sensor de movimento do Hub" to "O Hub possui sensores internos que permitem detectar inclinação, orientação e movimento. Esses dados ajudam em projetos que precisam reconhecer a posição do robô.",
-            "Leitura e decisão" to "O valor do sensor só altera o comportamento quando o programa consulta essa leitura, por exemplo em uma condição ou em um bloco de espera até que algo aconteça."
+            "1. Sensor de cor" to "O sensor de cor pode reconhecer cores e medir a intensidade da luz refletida. Isso permite diferenciar superfícies, detectar uma linha escura ou identificar uma área colorida. A leitura depende da distância até o piso, da iluminação e das características da superfície.",
+            "2. Sensor de distância" to "O sensor de distância mede a separação entre o sensor e um objeto à frente. É útil para detectar obstáculos e estimar proximidade. Formato, material, ângulo e tamanho do objeto podem influenciar a leitura; portanto, não trate toda medição como perfeitamente exata.",
+            "3. Sensor de força" to "O sensor de força detecta quando seu botão é pressionado e pode fornecer informação sobre a força aplicada. Ele permite criar comandos iniciados por contato, como apertar um botão para começar uma missão ou confirmar uma etapa.",
+            "4. Sensor de movimento do Hub" to "O Hub possui sensores internos de orientação e movimento, incluindo giroscópio. Eles permitem identificar inclinação e mudanças de orientação. Esses dados são úteis em projetos que precisam perceber se o robô tombou, inclinou ou girou.",
+            "5. Leitura não é decisão" to "O sensor fornece um valor ou estado. O programa precisa interpretar esse dado. Por exemplo: ler 8 cm é apenas obter uma medida; decidir parar quando a distância ficar abaixo de 10 cm é uma regra criada na programação.",
+            "6. Limites e calibração" to "Uma condição como 'distância menor que 10 cm' usa um limite chamado limiar. Escolha esse valor considerando a velocidade do robô e o espaço necessário para parar. Para o sensor de cor, compare leituras reais do piso e da linha antes de definir o ponto de corte.",
+            "7. Atualização das leituras" to "Sensores podem ser consultados repetidamente enquanto o robô se movimenta. A lógica deve verificar a leitura com frequência adequada, mas sem criar ações contraditórias ou deixar motores funcionando depois que a condição de parada for identificada."
         ),
-        exampleTitle = "Parar antes de bater em um obstáculo",
-        exampleDescription = "O robô avança enquanto o caminho está livre. Quando o sensor de distância identifica um objeto próximo, o programa interrompe os motores.",
+        exampleTitle = "Pare o robô ao detectar um obstáculo",
+        exampleDescription = "O robô avança em velocidade moderada e acompanha a leitura do sensor de distância. Quando o objeto fica a menos de 10 cm, a condição de espera é satisfeita e o programa para os motores. O limite é ilustrativo: em um robô rápido, a distância de segurança precisa ser maior.",
         exampleSteps = listOf(
-            "Quando o programa iniciar" to "Inicia o controle do robô.",
-            "Definir velocidade dos motores" to "Escolhe uma velocidade segura.",
-            "Iniciar os motores de movimento" to "O robô começa a avançar.",
-            "Esperar até a distância ser menor que 10 cm" to "O programa consulta o sensor até a condição ser verdadeira.",
-            "Parar os motores" to "O robô interrompe o avanço ao detectar proximidade."
+            "Quando o programa iniciar" to "Inicia a sequência de controle.",
+            "Configurar a velocidade dos motores em 25%" to "Começa com uma velocidade reduzida para facilitar o teste.",
+            "Iniciar os motores para avançar" to "O robô começa a se deslocar.",
+            "Consultar o sensor de distância" to "O programa obtém a medida atual do objeto à frente.",
+            "Esperar até a distância ficar abaixo de 10 cm" to "O fluxo aguarda até que a leitura alcance o limiar definido.",
+            "Parar os motores" to "Encerra o movimento quando o obstáculo está próximo."
         ),
         questions = listOf(
             ProgressiveLessonQuestion("Qual sensor é mais adequado para detectar um obstáculo à frente?", listOf("Sensor de cor", "Sensor de distância", "Sensor de força", "Alto-falante do Hub"), 1, "O sensor de distância mede a separação entre o robô e um objeto."),
-            ProgressiveLessonQuestion("O sensor de cor pode ser usado para seguir uma linha porque consegue:", listOf("Medir luz refletida e reconhecer cores", "Aumentar a potência do motor", "Armazenar o programa", "Medir a força no botão"), 0, "A leitura de cor ou luz refletida permite diferenciar a linha do piso."),
-            ProgressiveLessonQuestion("Por que usar 'esperar até distância menor que 10 cm' em vez de apenas esperar 2 segundos?", listOf("Porque a condição depende da leitura real do ambiente", "Porque o sensor controla diretamente o motor", "Porque 2 segundos apagam a leitura", "Porque o Hub não aceita tempo"), 0, "A espera condicional acompanha o ambiente. O tempo fixo não garante que o obstáculo esteja naquela distância.")
+            ProgressiveLessonQuestion("Por que o sensor de cor pode ajudar um robô a seguir uma linha?", listOf("Porque mede luz refletida e reconhece cores", "Porque aumenta a potência dos motores", "Porque armazena o programa", "Porque mede a força aplicada"), 0, "A leitura de cor ou luz refletida permite diferenciar a linha do restante do piso."),
+            ProgressiveLessonQuestion("O que significa definir o limiar de distância em 10 cm?", listOf("Criar uma referência para comparar a leitura", "Configurar a velocidade em 10%", "Limitar o motor a dez rotações", "Desligar o sensor após dez segundos"), 0, "O limiar é o valor usado na comparação. A condição pode ser verdadeira quando a leitura fica abaixo desse limite."),
+            ProgressiveLessonQuestion("O sensor de força é mais adequado para qual situação?", listOf("Detectar o toque ou a pressão em seu botão", "Medir a distância de um obstáculo", "Reconhecer uma linha no piso", "Controlar diretamente a rotação do motor"), 0, "O sensor de força permite reconhecer uma interação física por pressão ou toque."),
+            ProgressiveLessonQuestion("Por que um robô rápido pode precisar de um limite de parada maior que 10 cm?", listOf("Porque precisa de espaço para desacelerar e parar", "Porque o sensor deixa de medir centímetros", "Porque a porta do motor muda", "Porque a cor do piso altera a distância"), 0, "A distância necessária para parar depende da velocidade, da massa, da aderência e da resposta do mecanismo.")
         ),
         practiceTitle = "Crie uma proteção contra obstáculos",
-        practiceDescription = "Organize a sequência para o robô avançar e parar quando o objeto estiver a menos de 10 cm.",
+        practiceDescription = "Organize a lógica para o robô avançar devagar e parar quando o sensor indicar que o obstáculo está a menos de 10 cm. Pense também no motivo pelo qual esse limite deve ser ajustado em um robô real.",
         practiceSteps = listOf(
             "Quando o programa iniciar",
-            "Definir velocidade dos motores em 35%",
+            "Definir a velocidade dos motores em 25%",
             "Iniciar os motores para avançar",
-            "Esperar até o sensor de distância indicar menos de 10 cm",
+            "Ler continuamente o sensor de distância",
+            "Esperar até a leitura ficar abaixo de 10 cm",
             "Parar os motores"
         ),
-        practiceInitialOrder = listOf(0, 2, 1, 4, 3)
+        practiceInitialOrder = listOf(0, 2, 1, 3, 5, 4)
     ),
     ProgressiveLessonContent(
         id = "u1_l4", number = "04", title = "Estruturas de controle",
-        subtitle = "Use condições e repetições para criar comportamento",
-        introduction = "Até aqui, os programas executaram comandos em sequência. Estruturas de controle mudam esse fluxo: condições escolhem caminhos diferentes e repetições executam instruções várias vezes. Elas são essenciais para que o robô reaja ao que acontece durante a execução.",
+        subtitle = "Decida, repita e organize o fluxo do programa",
+        introduction = "Sequências simples executam os comandos em uma ordem fixa. Mas um robô autônomo precisa reagir a situações diferentes e repetir verificações enquanto estiver trabalhando. As estruturas de controle modificam o fluxo do programa: condições escolhem caminhos, repetições executam blocos várias vezes e esperas condicionais aguardam um evento do ambiente. Nesta etapa, você vai combinar sensores e motores em uma lógica que continua funcionando sem depender de um tempo fixo.",
         concepts = listOf(
-            "Se (if)" to "Executa os comandos internos somente quando uma condição é verdadeira. Exemplo: se o sensor detectar preto, corrigir a direção.",
-            "Se / senão (if / else)" to "Escolhe entre dois caminhos. Se a condição for verdadeira executa um bloco; caso contrário, executa o caminho alternativo.",
-            "Repetir N vezes" to "Executa o conteúdo interno uma quantidade definida de vezes. É indicado quando você sabe quantas repetições deseja.",
-            "Para sempre" to "Mantém os comandos internos em execução contínua enquanto o programa estiver ativo. É comum em robôs que precisam monitorar sensores constantemente.",
-            "Esperar até" to "Pausa o fluxo até uma condição se tornar verdadeira. Diferentemente de uma espera por segundos, depende de uma leitura ou evento."
+            "1. Condição 'se'" to "O bloco 'se' avalia uma expressão lógica. Se ela for verdadeira, os comandos internos são executados. Se for falsa, esse conjunto de comandos é ignorado e o programa segue adiante.",
+            "2. Condição 'se / senão'" to "Essa estrutura oferece dois caminhos. O programa executa o trecho 'se' quando a condição é verdadeira e o trecho 'senão' quando ela é falsa. Use-a quando as duas situações exigirem respostas diferentes.",
+            "3. Comparações" to "Operadores como igual, diferente, maior que e menor que comparam valores. Uma comparação produz um resultado lógico: verdadeiro ou falso. Exemplo: distância menor que 10 cm.",
+            "4. Repetir N vezes" to "Executa os comandos internos uma quantidade definida de vezes. É apropriado quando o número de repetições é conhecido, como piscar uma luz cinco vezes ou realizar três movimentos iguais.",
+            "5. Para sempre" to "Repete os comandos internos continuamente enquanto o programa estiver ativo. É útil para monitorar sensores durante o funcionamento do robô. Como não termina sozinho, deve haver uma condição ou ação que permita controlar o comportamento.",
+            "6. Repetir até" to "Executa um conjunto de comandos até que uma condição se torne verdadeira. É adequado quando o término depende de um acontecimento, como alcançar uma distância, completar uma contagem ou detectar uma cor.",
+            "7. Esperar até" to "Pausa o avanço da sequência até que uma condição seja satisfeita. Diferentemente de esperar um número fixo de segundos, acompanha o estado medido pelo sensor ou outra expressão.",
+            "8. Estruturas aninhadas" to "É possível colocar um 'se' dentro de uma repetição ou combinar condições dentro de outra estrutura. O encaixe define o escopo: os comandos internos pertencem à estrutura que os contém. Uma indentação ou encaixe incorreto pode alterar a lógica."
         ),
-        exampleTitle = "Reagir à cor do piso",
-        exampleDescription = "O robô verifica continuamente o sensor de cor. Ao encontrar a linha escura, executa uma correção; caso contrário, continua avançando.",
+        exampleTitle = "Monitore um obstáculo continuamente",
+        exampleDescription = "O robô precisa verificar a distância repetidamente. Se o obstáculo estiver próximo, deve parar. Caso contrário, continua avançando. A condição fica dentro de uma repetição para que o robô não faça a verificação apenas uma vez.",
         exampleSteps = listOf(
-            "Quando o programa iniciar" to "Inicia o algoritmo.",
-            "Para sempre" to "Mantém a verificação ativa.",
-            "Se o sensor de cor detectar preto" to "Avalia a leitura atual do sensor.",
-            "Corrigir a direção para acompanhar a linha" to "Executa a ação quando a condição é verdadeira.",
-            "Senão: continuar avançando" to "Executa o caminho alternativo quando a condição é falsa."
+            "Quando o programa iniciar" to "Inicia o algoritmo de monitoramento.",
+            "Entrar no laço 'para sempre'" to "Mantém a verificação ativa durante a execução.",
+            "Ler o sensor de distância" to "Obtém a medida atual do obstáculo.",
+            "Se a distância for menor que 10 cm" to "Avalia a condição de proximidade.",
+            "Executar o bloco 'parar motores'" to "Interrompe o movimento quando a condição é verdadeira.",
+            "Senão, manter os motores avançando devagar" to "Executa o caminho alternativo quando o obstáculo ainda está distante.",
+            "Voltar ao início da repetição" to "A leitura é atualizada e a decisão é avaliada novamente."
         ),
         questions = listOf(
-            ProgressiveLessonQuestion("Qual estrutura mantém a verificação do sensor acontecendo continuamente?", listOf("Repetir 3 vezes", "Para sempre", "Esperar 2 segundos", "Parar motor"), 1, "O laço para sempre repete os comandos internos continuamente até a execução ser interrompida."),
-            ProgressiveLessonQuestion("O que acontece no bloco 'se / senão' quando a condição é falsa?", listOf("O programa sempre reinicia", "O caminho do 'senão' é executado", "O Hub desliga", "O bloco é ignorado junto com o restante do programa"), 1, "O 'senão' define o caminho alternativo para quando a condição não é verdadeira."),
-            ProgressiveLessonQuestion("Quando você sabe que uma ação deve acontecer exatamente cinco vezes, qual estrutura é mais adequada?", listOf("Para sempre", "Se", "Repetir 5 vezes", "Esperar até"), 2, "Repetir N vezes executa o conteúdo interno a quantidade definida.")
+            ProgressiveLessonQuestion("Qual estrutura mantém a verificação do sensor acontecendo continuamente?", listOf("Repetir 3 vezes", "Para sempre", "Esperar 2 segundos", "Parar motor"), 1, "O laço 'para sempre' repete os comandos internos enquanto o programa estiver ativo."),
+            ProgressiveLessonQuestion("O que acontece no bloco 'se / senão' quando a condição é falsa?", listOf("O caminho do 'senão' é executado", "O Hub desliga", "O programa sempre reinicia", "Os dois caminhos são executados ao mesmo tempo"), 0, "O 'senão' define o caminho alternativo para quando a condição não é verdadeira."),
+            ProgressiveLessonQuestion("Quando você sabe que uma ação deve acontecer exatamente cinco vezes, qual estrutura é mais adequada?", listOf("Para sempre", "Se", "Repetir 5 vezes", "Esperar até"), 2, "Repetir N vezes executa o conteúdo interno a quantidade definida."),
+            ProgressiveLessonQuestion("Qual comparação representa corretamente 'a distância está abaixo de 10 cm'?", listOf("distância = 10", "distância > 10", "distância < 10", "distância diferente de 10"), 2, "O operador menor que (<) é usado para verificar valores abaixo do limite."),
+            ProgressiveLessonQuestion("Por que colocar a condição dentro de uma repetição ao monitorar um obstáculo?", listOf("Para atualizar a leitura e tomar novas decisões durante o movimento", "Para impedir que o sensor funcione", "Para executar a condição apenas uma vez", "Para aumentar automaticamente a velocidade"), 0, "Sem repetição, o programa pode avaliar o sensor apenas uma vez e não reagir a mudanças posteriores.")
         ),
         practiceTitle = "Monte uma decisão com repetição",
-        practiceDescription = "Organize a lógica para verificar continuamente a cor do piso e escolher uma ação conforme a leitura.",
+        practiceDescription = "Organize os comandos para monitorar continuamente a distância. Se o obstáculo estiver a menos de 10 cm, o robô para; caso contrário, continua avançando devagar. Observe que o bloco de decisão deve ficar dentro da repetição.",
         practiceSteps = listOf(
             "Quando o programa iniciar",
             "Entrar no laço 'para sempre'",
-            "Verificar se o sensor de cor detecta preto",
-            "Se verdadeiro: corrigir a direção",
-            "Senão: continuar avançando"
+            "Ler o sensor de distância",
+            "Se a distância for menor que 10 cm",
+            "Parar os motores",
+            "Senão, manter os motores avançando",
+            "Repetir a verificação continuamente"
         ),
-        practiceInitialOrder = listOf(0, 2, 1, 4, 3)
+        practiceInitialOrder = listOf(0, 2, 1, 5, 3, 6, 4)
     ),
     ProgressiveLessonContent(
         id = "u1_l5", number = "05", title = "Dados e organização",
-        subtitle = "Use variáveis, operadores e funções",
-        introduction = "Programas maiores ficam difíceis de manter quando toda informação e toda ação ficam repetidas em vários lugares. Variáveis guardam valores, operadores calculam ou comparam informações e funções (meus blocos) agrupam comandos que podem ser reutilizados.",
+        subtitle = "Armazene informações, calcule e reutilize comandos",
+        introduction = "Programas de robótica podem precisar contar voltas, guardar uma pontuação, registrar uma leitura ou reutilizar uma sequência de movimentos. Para isso, usamos dados e ferramentas de organização. Variáveis armazenam valores; operadores calculam e comparam informações; condições usam resultados lógicos; e os blocos personalizados, chamados de Meus Blocos, agrupam comandos que podem ser chamados em diferentes pontos do programa. Esta lição reúne os conceitos anteriores e exige que você acompanhe como os dados mudam durante a execução.",
         concepts = listOf(
-            "Variáveis" to "Uma variável guarda um dado que pode mudar durante o programa, como pontuação, número de voltas ou velocidade desejada. Dê nomes que indiquem o que o valor representa.",
-            "Definir e alterar" to "Definir uma variável substitui seu valor atual. Alterar uma variável soma ou subtrai uma quantidade do valor que ela já possui.",
-            "Operadores matemáticos" to "Adição, subtração, multiplicação e divisão permitem calcular novos valores. Por exemplo, somar 1 ao contador a cada volta concluída.",
-            "Operadores de comparação e lógica" to "Comparações como igual, maior que e menor que produzem verdadeiro ou falso. Operadores E e OU combinam condições para decisões mais específicas.",
-            "Meus Blocos (funções)" to "Permitem criar um conjunto nomeado de comandos e chamá-lo em diferentes partes do programa. Use funções para evitar repetir sequências e separar tarefas."
+            "1. O que é uma variável?" to "Uma variável é um espaço identificado por um nome que guarda um valor. Em um robô, ela pode armazenar número de voltas, pontuação, distância medida, quantidade de objetos ou velocidade desejada. Escolha nomes que expliquem o significado do dado, como 'voltas' ou 'distancia_cm'.",
+            "2. Inicializar e definir" to "Antes de usar um contador, defina seu valor inicial. Por exemplo, 'voltas = 0'. Definir uma variável substitui o valor armazenado pelo novo valor. Se a variável já valia 4 e você definir 1, o valor passa a ser 1.",
+            "3. Alterar o valor" to "O comando 'alterar por' soma ou subtrai uma quantidade do valor atual. Se 'voltas' vale 2 e você altera por 1, o resultado passa a ser 3. Essa diferença entre definir e alterar é essencial para contadores.",
+            "4. Operadores matemáticos" to "Adição, subtração, multiplicação e divisão permitem calcular valores. Um programa pode somar pontos, calcular uma média simples ou ajustar um valor. Confira unidades e limites: somar centímetros com segundos, por exemplo, não representa uma grandeza coerente.",
+            "5. Comparações e resultados lógicos" to "Igual, diferente, maior que e menor que comparam valores e produzem verdadeiro ou falso. O resultado pode controlar um bloco 'se', uma repetição ou uma espera condicional.",
+            "6. Operadores E e OU" to "O operador E exige que as duas condições sejam verdadeiras. O operador OU exige que pelo menos uma delas seja verdadeira. Exemplo: parar se a distância for pequena E o botão de força estiver pressionado; ou iniciar se o botão A OU o botão B for pressionado.",
+            "7. Meus Blocos (procedimentos)" to "Meus Blocos permitem criar uma sequência nomeada de comandos e reutilizá-la. Em vez de copiar várias vezes os mesmos comandos de parada, crie um bloco chamado 'parar robo' e chame-o sempre que precisar. Isso reduz repetição e facilita manutenção.",
+            "8. Planejamento e escopo" to "Uma variável deve ter um propósito claro e ser atualizada no momento correto. Um bloco personalizado deve representar uma tarefa específica. Separe a lógica em partes: inicialização, execução, atualização dos dados e encerramento.",
+            "9. Depuração de dados" to "Quando um contador apresenta resultado errado, confira seu valor inicial, quantas vezes ele é alterado e em que posição o comando está dentro da repetição. Se a atualização ficar fora do laço, por exemplo, o valor pode não mudar a cada volta."
         ),
-        exampleTitle = "Contar três voltas",
-        exampleDescription = "O programa mantém um contador. A cada volta, soma 1. Quando o contador chega a 3, a condição é verdadeira e o robô encerra a atividade.",
+        exampleTitle = "Conte três voltas usando uma variável e um bloco próprio",
+        exampleDescription = "O programa cria um contador chamado 'voltas', inicia com zero e repete a tarefa até completar três voltas. Uma rotina personalizada agrupa os comandos necessários para executar uma volta. Ao final, outra chamada encerra os motores. Acompanhe a evolução: 0 → 1 → 2 → 3.",
         exampleSteps = listOf(
-            "Definir variável voltas = 0" to "Inicializa o contador antes da repetição.",
-            "Repetir até voltas = 3" to "A condição determina quando a repetição deve terminar.",
-            "Executar uma volta do percurso" to "Realiza a tarefa que será contada.",
-            "Alterar voltas por 1" to "Atualiza o valor armazenado na variável.",
-            "Chamar o bloco 'parar robô'" to "Uma função agrupa os comandos de encerramento e pode ser reutilizada."
+            "Criar o bloco próprio 'executar volta'" to "Agrupa os comandos que fazem o robô percorrer uma volta completa.",
+            "Criar o bloco próprio 'parar robo'" to "Agrupa os comandos de parada para reutilização no programa.",
+            "Definir a variável voltas = 0" to "Inicializa o contador antes da repetição.",
+            "Repetir até voltas = 3" to "A condição determina quando o laço deve terminar.",
+            "Chamar 'executar volta' e alterar voltas por 1" to "Executa a tarefa e atualiza o contador uma vez por volta.",
+            "Verificar novamente a condição" to "O programa compara o contador com 3 e decide se continua.",
+            "Chamar 'parar robo'" to "Depois de completar as três voltas, executa a rotina de encerramento."
         ),
         questions = listOf(
             ProgressiveLessonQuestion("Qual é a finalidade de uma variável chamada 'voltas'?", listOf("Guardar a quantidade de voltas concluídas", "Ligar diretamente o motor", "Detectar a cor do piso", "Substituir o Hub"), 0, "A variável armazena um valor que pode ser consultado e atualizado durante o programa."),
-            ProgressiveLessonQuestion("Qual comando aumenta um contador que atualmente vale 2 em mais 1?", listOf("Definir contador para 1", "Alterar contador por 1", "Apagar contador", "Comparar contador com 1"), 1, "Alterar por 1 soma uma unidade ao valor atual. O contador passa de 2 para 3."),
-            ProgressiveLessonQuestion("Por que criar um bloco próprio chamado 'parar robô'?", listOf("Para reutilizar uma sequência de comandos sem repeti-la manualmente", "Para aumentar a memória do Hub", "Para transformar variável em sensor", "Para impedir o uso de condições"), 0, "Meus Blocos agrupam comandos em uma função reutilizável e deixam o programa mais organizado.")
+            ProgressiveLessonQuestion("Uma variável contador vale 2. O que acontece ao usar 'alterar contador por 1'?", listOf("Passa a valer 1", "Passa a valer 2", "Passa a valer 3", "É apagada"), 2, "Alterar por 1 soma uma unidade ao valor atual: 2 + 1 = 3."),
+            ProgressiveLessonQuestion("Qual é a diferença entre definir contador para 0 e alterar contador por 0?", listOf("Definir substitui o valor atual; alterar soma zero ao valor existente", "Os dois sempre apagam a variável", "Definir soma um e alterar subtrai um", "Não existe diferença em nenhum contexto"), 0, "Definir atribui um novo valor. Alterar modifica o valor atual pela quantidade informada."),
+            ProgressiveLessonQuestion("Qual operador lógico exige que duas condições sejam verdadeiras ao mesmo tempo?", listOf("OU", "E", "MAIOR QUE", "DIFERENTE"), 1, "O operador E só resulta verdadeiro quando todas as condições combinadas são verdadeiras."),
+            ProgressiveLessonQuestion("Por que criar um bloco próprio chamado 'parar robo'?", listOf("Para reutilizar uma sequência de comandos sem repeti-la manualmente", "Para aumentar a memória do Hub", "Para transformar variável em sensor", "Para impedir o uso de condições"), 0, "Meus Blocos agrupam comandos em uma rotina reutilizável e deixam o programa mais organizado."),
+            ProgressiveLessonQuestion("O contador não chega a 3 porque o comando 'alterar voltas por 1' ficou fora da repetição. Qual é o problema?", listOf("A variável não é atualizada a cada volta", "O sensor de cor está desconectado", "A porta do motor foi trocada", "O operador E foi convertido em OU"), 0, "A atualização precisa acontecer dentro do laço para que o contador avance a cada volta executada.")
         ),
-        practiceTitle = "Conte voltas e finalize a missão",
-        practiceDescription = "Organize os comandos para iniciar um contador, executar três voltas, atualizar o valor e encerrar usando uma função.",
+        practiceTitle = "Organize um programa com contador e procedimentos",
+        practiceDescription = "Monte a sequência para criar duas rotinas reutilizáveis, inicializar um contador, executar três voltas e encerrar os motores. A atualização do contador precisa acontecer dentro da repetição; caso contrário, a condição de término pode nunca ser alcançada.",
         practiceSteps = listOf(
-            "Definir variável voltas = 0",
+            "Criar o bloco próprio 'executar volta'",
+            "Criar o bloco próprio 'parar robo'",
+            "Definir a variável voltas = 0",
             "Repetir até voltas = 3",
-            "Executar uma volta do percurso",
-            "Alterar voltas por 1",
-            "Chamar o bloco próprio 'parar robô'"
+            "Chamar 'executar volta'",
+            "Alterar voltas por 1 dentro da repetição",
+            "Depois da repetição, chamar 'parar robo'"
         ),
-        practiceInitialOrder = listOf(0, 2, 1, 4, 3)
+        practiceInitialOrder = listOf(0, 2, 1, 4, 3, 6, 5)
     )
 )
 
@@ -1395,7 +1427,7 @@ fun ProgressiveSpikeLesson(
                     val q = lesson.questions[questionIndex]
                     LessonSectionLabel("PARTE 3 · VERIFIQUE O APRENDIZADO", pink)
                     Text("Quiz da lição", color = text, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Responda às três perguntas. É necessário acertar cada uma para avançar.", color = muted, fontSize = 13.sp)
+                    Text("Responda a todas as perguntas. É necessário acertar cada uma para avançar.", color = muted, fontSize = 13.sp)
                     Card(colors = CardDefaults.cardColors(containerColor = panel)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp)) {
                             Text("PERGUNTA ${questionIndex + 1} DE ${lesson.questions.size}", color = pink, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
