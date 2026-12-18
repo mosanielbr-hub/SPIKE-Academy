@@ -607,6 +607,22 @@ private fun SpikeEditorWorkspace(
 
                     editor = this
                     loadUrl("https://appassets.androidplatform.net/assets/spike-editor/index.html")
+
+                    // Do not depend on onPageFinished: a blocked module request can prevent it
+                    // from becoming useful as a startup watchdog on some WebView versions.
+                    postDelayed({
+                        if (!ready && editorError.isBlank()) {
+                            evaluateJavascript(
+                                "(function(){return [document.readyState,location.href,'workspace='+!!window.spikeWorkspace,'svg='+!!document.querySelector('.blocklySvg'),'jsError='+(window.spikeEditorError||'none'),'scripts='+Array.from(document.scripts).map(s=>s.src).join(',')].join(' | ')})()"
+                            ) { diagnostic ->
+                                if (!ready && editorError.isBlank()) {
+                                    editorError = "O WebView não concluiu a inicialização em 12 segundos. " +
+                                        (diagnostic?.trim('"') ?: "Sem resposta do JavaScript.")
+                                    android.util.Log.e("SpikeAcademyBlocks", editorError)
+                                }
+                            }
+                        }
+                    }, 12_000L)
                 }
             },
             update = { editor = it }
