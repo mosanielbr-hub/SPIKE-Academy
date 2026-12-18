@@ -569,21 +569,69 @@ window.setSpikeTheme(window.matchMedia?.('(prefers-color-scheme: dark)').matches
 window.getSpikeBlockCount = () => workspace.getAllBlocks(false).length;
 window.clearSpikeWorkspace = () => workspace.clear();
 window.validateSpikeLessonProgram = (profile = 'lesson1') => {
-  const types = new Set(workspace.getAllBlocks(false).map(block => block.type));
-  const has = (...required) => required.every(type => types.has(type));
+  const top = workspace.getTopBlocks(true);
+  const chain = (block, expected) => {
+    let current = block;
+    for (const type of expected) {
+      if (!current || current.type !== type) return false;
+      current = current.getNextBlock();
+    }
+    return current === null;
+  };
+  const connected = (block, input, type) => block?.getInputTargetBlock(input)?.type === type;
+  const event = top.find(block => block.type === 'event_whenflagclicked');
   const profiles = {
     lesson1: () => {
       const expected = ['event_whenflagclicked','spike_motor_speed','spike_motor_start','control_wait','spike_motor_stop'];
-      const start = workspace.getTopBlocks(true).find(block => block.type === expected[0]);
-      if (!start) return false;
-      let current = start;
-      for (const type of expected) { if (!current || current.type !== type) return false; current = current.getNextBlock(); }
-      return current === null;
+      const start = top.find(block => block.type === expected[0]);
+      return chain(start, expected);
     },
-    motors: () => has('event_whenflagclicked','spike_motor_speed','spike_motor_run','control_wait','spike_motor_stop'),
-    sensors: () => has('event_whenflagclicked','control_if','spike_distance_compare','spike_move_stop'),
-    control: () => has('event_whenflagclicked','control_forever','control_if','spike_distance_compare','spike_move_stop'),
-    data: () => has('event_whenflagclicked','control_repeat','data_setvariableto','data_changevariableby','spike_motor_run','spike_motor_stop')
+    first_mission: () => {
+      if (!chain(event, ['event_whenflagclicked','spike_light_on','spike_light_off'])) return false;
+      const light = event.getNextBlock();
+      return light.getFieldValue('PATTERN') === 'STAR' && Number(light.getFieldValue('SECONDS')) === 2;
+    },
+    motors: () => {
+      if (!chain(event, ['event_whenflagclicked','spike_move_pair','spike_move_steering','spike_move_stop'])) return false;
+      const pair = event.getNextBlock();
+      const move = pair.getNextBlock();
+      return pair.getFieldValue('PORTS') === 'AB' &&
+        !!move.getInputTargetBlock('STEERING') &&
+        !!move.getInputTargetBlock('AMOUNT');
+    },
+    sensors: () => {
+      if (!chain(event, ['event_whenflagclicked','control_if'])) return false;
+      const condition = event.getNextBlock();
+      if (!connected(condition, 'IF0', 'spike_color_sensor')) return false;
+      const sensor = condition.getInputTargetBlock('IF0');
+      return sensor.getFieldValue('PORT') === 'A' &&
+        sensor.getFieldValue('COLOR') === 'BLACK' &&
+        chain(condition.getInputTargetBlock('DO0'), ['spike_light_on','spike_light_off']);
+    },
+    control: () => {
+      if (!chain(event, ['event_whenflagclicked','control_repeat'])) return false;
+      const repeat = event.getNextBlock();
+      const count = repeat.getInputTargetBlock('TIMES');
+      const action = repeat.getInputTargetBlock('DO');
+      return !!count && Number(count.getFieldValue('NUMBER')) === 4 &&
+        chain(action, ['spike_motor_go_to','spike_motor_stop']) &&
+        action.getFieldValue('PORT') === 'A' &&
+        !!action.getInputTargetBlock('ANGLE');
+    },
+    data: () => {
+      if (!chain(event, ['event_whenflagclicked','data_setvariableto','control_forever'])) return false;
+      const setValue = event.getNextBlock();
+      const loop = setValue.getNextBlock();
+      const conditional = loop.getInputTargetBlock('DO');
+      if (conditional?.type !== 'control_if') return false;
+      const compare = conditional.getInputTargetBlock('IF0');
+      if (compare?.type !== 'spike_distance_compare') return false;
+      const update = conditional.getInputTargetBlock('DO0');
+      return compare.getFieldValue('PORT') === 'A' &&
+        Number(compare.getFieldValue('DISTANCE')) === 15 &&
+        update?.type === 'data_changevariableby' &&
+        update.getNextBlock()?.type === 'spike_move_stop';
+    }
   };
   return (profiles[profile] || profiles.lesson1)();
 };
