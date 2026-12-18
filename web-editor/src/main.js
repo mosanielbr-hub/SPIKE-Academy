@@ -271,7 +271,7 @@ const scratchBlockColors = {
   data: { colourPrimary: '#FF8C1A', colourSecondary: '#FF8000', colourTertiary: '#DB6E00', colourQuaternary: '#DB6E00' },
   data_lists: { colourPrimary: '#FF661A', colourSecondary: '#FF5500', colourTertiary: '#E64D00', colourQuaternary: '#E64D00' },
   more: { colourPrimary: '#FF6680', colourSecondary: '#FF4D6A', colourTertiary: '#FF3355', colourQuaternary: '#FF3355' },
-  text: '#FFFFFF',
+  text: '#252B36',
   workspace: '#F7F8FA',
   toolboxHover: '#4C97FF',
   toolboxSelected: '#E9EEF2',
@@ -419,11 +419,19 @@ workspace.registerToolboxCategoryCallback('VARIABLE', (targetWorkspace) => {
     return true;
   });
 });
-// O Blockly resolve callbackKey no workspace principal, não no workspace interno
-// do flyout. Registrar uma única vez aqui também evita perder o callback ao
-// reconstruir a categoria personalizada.
-workspace.registerButtonCallback('SPIKE_CREATE_PROCEDURE', () => {
-  ScratchBlocks.ScratchProcedures.createProcedureDefCallback(workspace);
+// Botões do flyout são resolvidos pelo workspace interno do próprio flyout.
+// O Scratch GUI também registra callbacks nesse workspace, não no workspace principal.
+const procedureFlyoutWorkspace = workspace.getFlyout()?.getWorkspace();
+if (!procedureFlyoutWorkspace) {
+  throw new Error('Não foi possível acessar o workspace interno do flyout para criar blocos.');
+}
+procedureFlyoutWorkspace.registerButtonCallback('SPIKE_CREATE_PROCEDURE', () => {
+  // Adia a abertura para sair do ciclo de clique do flyout, como no Scratch oficial.
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      ScratchBlocks.ScratchProcedures.createProcedureDefCallback(workspace);
+    }, 0);
+  });
 });
 
 workspace.registerToolboxCategoryCallback('PROCEDURE', (targetWorkspace) => {
