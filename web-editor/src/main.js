@@ -587,9 +587,10 @@ window.validateSpikeLessonProgram = (profile = 'lesson1') => {
       return chain(start, expected);
     },
     first_mission: () => {
-      if (!chain(event, ['event_whenflagclicked','spike_light_on','spike_light_off'])) return false;
-      const light = event.getNextBlock();
-      return light.getFieldValue('PATTERN') === 'STAR' && Number(light.getFieldValue('SECONDS')) === 2;
+      if (!chain(event, ['event_whenflagclicked','spike_motor_go_to','spike_motor_stop'])) return false;
+      const turn = event.getNextBlock();
+      const angle = turn.getInputTargetBlock('ANGLE');
+      return turn.getFieldValue('PORT') === 'A' && Number(angle?.getFieldValue('NUMBER')) === 180;
     },
     motors: () => {
       if (!chain(event, ['event_whenflagclicked','spike_move_pair','spike_move_steering','spike_move_stop'])) return false;
@@ -605,12 +606,10 @@ window.validateSpikeLessonProgram = (profile = 'lesson1') => {
     sensors: () => {
       if (!chain(event, ['event_whenflagclicked','control_if'])) return false;
       const condition = event.getNextBlock();
-      if (!directChild(condition, 'spike_color_sensor')) return false;
       const sensor = condition.inputList.map(input => input.connection?.targetBlock()).find(child => child?.type === 'spike_color_sensor');
-      const light = condition.inputList.map(input => input.connection?.targetBlock()).find(child => child?.type === 'spike_light_on');
-      return sensor.getFieldValue('PORT') === 'A' && sensor.getFieldValue('COLOR') === 'BLACK' &&
-        light?.getFieldValue('PATTERN') === 'STAR' && Number(light?.getFieldValue('SECONDS')) === 2 &&
-        chain(light, ['spike_light_on','spike_light_off']);
+      const stop = condition.getInputTargetBlock('SUBSTACK');
+      return !!sensor && sensor.getFieldValue('PORT') === 'A' && sensor.getFieldValue('COLOR') === 'BLACK' &&
+        !!stop && stop.type === 'spike_move_stop' && !stop.getNextBlock();
     },
     control: () => {
       if (!chain(event, ['event_whenflagclicked','control_repeat'])) return false;
