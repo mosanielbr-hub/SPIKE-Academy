@@ -442,6 +442,7 @@ fun FirstBlocksLesson(
 private fun SpikeEditorWorkspace(
     isDark: Boolean,
     objective: String,
+    hintText: String,
     validationProfile: String = "lesson1",
     onExit: () -> Unit,
     onVerify: (Boolean) -> Unit,
@@ -465,6 +466,7 @@ private fun SpikeEditorWorkspace(
     var webViewProvider by remember { mutableStateOf("consultando provedor") }
     var renderDetails by remember { mutableStateOf("") }
     var verificationAttempts by remember { mutableStateOf(0) }
+    var showProgrammingHint by remember { mutableStateOf(false) }
     val attemptsRemaining = 3 - verificationAttempts
 
     fun inspectEditor(view: android.webkit.WebView, attemptsRemaining: Int) {
@@ -564,6 +566,22 @@ private fun SpikeEditorWorkspace(
         }
     }
 
+    if (showProgrammingHint) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showProgrammingHint = false },
+            title = { Text("Dica da programação") },
+            text = { Text(hintText) },
+            confirmButton = {
+                TextButton(onClick = { showProgrammingHint = false }) {
+                    Text("ENTENDI", color = accent, fontWeight = FontWeight.Bold)
+                }
+            },
+            containerColor = panel,
+            titleContentColor = text,
+            textContentColor = text
+        )
+    }
+
     Column(Modifier.fillMaxSize().background(if (isDark) Color(0xFF101827) else Color.White)) {
         Row(
             Modifier.fillMaxWidth().height(50.dp).background(panel).padding(horizontal = 12.dp),
@@ -572,6 +590,9 @@ private fun SpikeEditorWorkspace(
         ) {
             TextButton(onClick = onExit) { Text("← SAIR DA LIÇÃO", color = accent, fontWeight = FontWeight.Bold) }
             Text("SPIKE PRIME · BLOCOS", color = text, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+            TextButton(onClick = { showProgrammingHint = true }) {
+                Text("💡 DICA", color = accent, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+            }
             Text(
                 when {
                     ready -> "EDITOR PRONTO"
@@ -1490,6 +1511,7 @@ fun ProgressiveSpikeLesson(
         SpikeEditorWorkspace(
             isDark = isDark,
             objective = lesson.practiceObjective,
+            hintText = lessonHintText,
             validationProfile = lesson.validationProfile,
             onExit = { showProgramming = false },
             onVerify = { correct ->
