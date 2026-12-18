@@ -578,7 +578,7 @@ window.validateSpikeLessonProgram = (profile = 'lesson1') => {
     }
     return current === null;
   };
-  const connected = (block, input, type) => block?.getInputTargetBlock(input)?.type === type;
+  const directChild = (block, type) => block?.inputList?.some(input => input.connection?.targetBlock()?.type === type) || false;
   const event = top.find(block => block.type === 'event_whenflagclicked');
   const profiles = {
     lesson1: () => {
@@ -602,17 +602,17 @@ window.validateSpikeLessonProgram = (profile = 'lesson1') => {
     sensors: () => {
       if (!chain(event, ['event_whenflagclicked','control_if'])) return false;
       const condition = event.getNextBlock();
-      if (!connected(condition, 'IF0', 'spike_color_sensor')) return false;
-      const sensor = condition.getInputTargetBlock('IF0');
+      if (!directChild(condition, 'spike_color_sensor')) return false;
+      const sensor = condition.inputList.map(input => input.connection?.targetBlock()).find(child => child?.type === 'spike_color_sensor');
       return sensor.getFieldValue('PORT') === 'A' &&
         sensor.getFieldValue('COLOR') === 'BLACK' &&
-        chain(condition.getInputTargetBlock('DO0'), ['spike_light_on','spike_light_off']);
+        chain(condition.inputList.map(input => input.connection?.targetBlock()).find(child => child?.type === 'spike_light_on'), ['spike_light_on','spike_light_off']);
     },
     control: () => {
       if (!chain(event, ['event_whenflagclicked','control_repeat'])) return false;
       const repeat = event.getNextBlock();
-      const count = repeat.getInputTargetBlock('TIMES');
-      const action = repeat.getInputTargetBlock('DO');
+      const count = repeat.inputList.map(input => input.connection?.targetBlock()).find(child => child?.type === 'spike_number');
+      const action = repeat.inputList.map(input => input.connection?.targetBlock()).find(child => child?.type === 'spike_motor_go_to');
       return !!count && Number(count.getFieldValue('NUMBER')) === 4 &&
         chain(action, ['spike_motor_go_to','spike_motor_stop']) &&
         action.getFieldValue('PORT') === 'A' &&
@@ -622,11 +622,11 @@ window.validateSpikeLessonProgram = (profile = 'lesson1') => {
       if (!chain(event, ['event_whenflagclicked','data_setvariableto','control_forever'])) return false;
       const setValue = event.getNextBlock();
       const loop = setValue.getNextBlock();
-      const conditional = loop.getInputTargetBlock('DO');
+      const conditional = loop.inputList.map(input => input.connection?.targetBlock()).find(child => child?.type === 'control_if');
       if (conditional?.type !== 'control_if') return false;
-      const compare = conditional.getInputTargetBlock('IF0');
+      const compare = conditional.inputList.map(input => input.connection?.targetBlock()).find(child => child?.type === 'spike_distance_compare');
       if (compare?.type !== 'spike_distance_compare') return false;
-      const update = conditional.getInputTargetBlock('DO0');
+      const update = conditional.inputList.map(input => input.connection?.targetBlock()).find(child => child?.type === 'data_changevariableby');
       return compare.getFieldValue('PORT') === 'A' &&
         Number(compare.getFieldValue('DISTANCE')) === 15 &&
         update?.type === 'data_changevariableby' &&
