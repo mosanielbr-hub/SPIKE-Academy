@@ -195,6 +195,7 @@ fun FirstBlocksLesson(
         SpikeEditorWorkspace(
             isDark = isDark,
             objective = "Missão inédita: ao iniciar, gire o motor A exatamente 180° e encerre o movimento. Use o comando de rotação por ângulo e finalize com a parada do motor.",
+            hintText = "Monte a sequência com o evento de início, o comando para girar o motor A até 180° e, logo abaixo, o comando para parar o motor A. Confira se o motor está conectado à porta A.",
             validationProfile = "first_mission",
             onExit = onBack,
             onVerify = { correct ->
