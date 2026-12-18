@@ -259,6 +259,18 @@ define('spike_number', function () {
   this.setColour('#159B58');
 });
 
+// O bloco padrão control_wait usa um encaixe de valor que pode aparecer vazio
+// no flyout. Aqui o tempo é um campo numérico direto, editável por toque.
+define('control_wait', function () {
+  this.appendDummyInput()
+    .appendField('esperar')
+    .appendField(field('DURATION', 1, 0, 999), 'DURATION')
+    .appendField('s');
+  this.setPreviousStatement(true);
+  this.setNextStatement(true);
+  this.setColour('#FFAB19');
+});
+
 const scratchBlockColors = {
   motion: { colourPrimary: '#4C97FF', colourSecondary: '#4280D7', colourTertiary: '#3373CC', colourQuaternary: '#3373CC' },
   looks: { colourPrimary: '#9966FF', colourSecondary: '#855CD6', colourTertiary: '#774DCB', colourQuaternary: '#774DCB' },
