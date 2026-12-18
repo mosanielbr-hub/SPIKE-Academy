@@ -199,7 +199,7 @@ fun FirstBlocksLesson(
                 Spacer(Modifier.weight(1f))
                 Text("LIÇÃO 01", color = muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
-            Text("Seu primeiro programa", color = text, fontSize = 25.sp, fontWeight = FontWeight.Black)
+            Text("Primeiros passos", color = text, fontSize = 25.sp, fontWeight = FontWeight.Black)
             Text("Blocos, eventos e sequência de comandos", color = muted, fontSize = 13.sp)
             Spacer(Modifier.height(12.dp))
             LinearProgressIndicator(
