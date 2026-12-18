@@ -113,6 +113,89 @@ define('spike_tilt', function () {
   this.setOutput(true,'Boolean'); this.setColour('#32BBD0');
 });
 
+
+define('spike_motor_go_to', function () {
+  this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT')
+    .appendField('ir pelo caminho mais curto para').appendField(field('ANGLE',0,-360,360),'ANGLE').appendField('°');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#0F9ED5');
+});
+define('spike_move_steering', function () {
+  this.appendDummyInput().appendField('mover').appendField('direita:').appendField(field('STEERING',30,-100,100),'STEERING')
+    .appendField('por').appendField(field('AMOUNT',10,0,10000),'AMOUNT')
+    .appendField(dropdown([['rotações','ROTATIONS'],['cm','CM'],['segundos','SECONDS']]),'UNIT');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
+});
+define('spike_move_steering_start', function () {
+  this.appendDummyInput().appendField('iniciar movimento').appendField('direita:').appendField(field('STEERING',30,-100,100),'STEERING');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
+});
+define('spike_move_pair', function () {
+  this.appendDummyInput().appendField('definir motores de movimento como')
+    .appendField(dropdown([['A + B','AB'],['A + C','AC'],['B + C','BC'],['D + E','DE'],['E + F','EF']]),'PORTS');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
+});
+define('spike_move_rotation_distance', function () {
+  this.appendDummyInput().appendField('definir 1 rotação do motor a')
+    .appendField(field('DISTANCE',17.5,0.1,1000),'DISTANCE').appendField('cm');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
+});
+define('spike_reflection_compare', function () {
+  this.appendDummyInput().appendField('sensor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT')
+    .appendField('reflexo').appendField(dropdown([['<','LT'],['=','EQ'],['>','GT']]),'OP')
+    .appendField(field('VALUE',50,0,100),'VALUE').appendField('% ?');
+  this.setOutput(true,'Boolean'); this.setColour('#32BBD0');
+});
+define('spike_reflected_light', function () {
+  this.appendDummyInput().appendField('sensor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT').appendField('luz refletida');
+  this.setOutput(true,'Number'); this.setColour('#32BBD0');
+});
+define('spike_force_pressed', function () {
+  this.appendDummyInput().appendField('sensor de força').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT').appendField('é pressionado?');
+  this.setOutput(true,'Boolean'); this.setColour('#32BBD0');
+});
+define('spike_force_pressure', function () {
+  this.appendDummyInput().appendField('sensor de força').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT').appendField('pressão em').appendField(dropdown([['%','PERCENT'],['N','NEWTONS']]),'UNIT');
+  this.setOutput(true,'Number'); this.setColour('#32BBD0');
+});
+define('spike_distance_compare', function () {
+  this.appendDummyInput().appendField('sensor de distância').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT')
+    .appendField('é').appendField(dropdown([['mais perto que','LT'],['mais longe que','GT']]),'OP')
+    .appendField(field('DISTANCE',15,0,200),'DISTANCE').appendField('cm?');
+  this.setOutput(true,'Boolean'); this.setColour('#32BBD0');
+});
+define('spike_distance_percent', function () {
+  this.appendDummyInput().appendField('sensor de distância').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT').appendField('distância em').appendField(dropdown([['%','PERCENT'],['cm','CM']]),'UNIT');
+  this.setOutput(true,'Number'); this.setColour('#32BBD0');
+});
+define('spike_orientation_up', function () {
+  this.appendDummyInput().appendField(dropdown([['parte da frente','FRONT'],['parte de trás','BACK'],['lado esquerdo','LEFT'],['lado direito','RIGHT']]),'SIDE').appendField('está para cima?');
+  this.setOutput(true,'Boolean'); this.setColour('#32BBD0');
+});
+define('spike_balanced', function () {
+  this.appendDummyInput().appendField('hub está').appendField(dropdown([['balanceado','BALANCED'],['inclinado','TILTED']]),'STATE').appendField('?');
+  this.setOutput(true,'Boolean'); this.setColour('#32BBD0');
+});
+define('spike_gyro_angle', function () {
+  this.appendDummyInput().appendField('sensor de movimento').appendField(dropdown([['arfagem','PITCH'],['rolagem','ROLL'],['guinada','YAW']]),'AXIS').appendField('ângulo');
+  this.setOutput(true,'Number'); this.setColour('#32BBD0');
+});
+define('spike_gyro_reset', function () {
+  this.appendDummyInput().appendField('definir o ângulo de guinada como').appendField(field('ANGLE',0,-360,360),'ANGLE');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#32BBD0');
+});
+define('spike_hub_button_pressed', function () {
+  this.appendDummyInput().appendField('botão').appendField(dropdown([['esquerda','LEFT'],['direita','RIGHT'],['centro','CENTER']]),'BUTTON').appendField('é pressionado?');
+  this.setOutput(true,'Boolean'); this.setColour('#32BBD0');
+});
+define('spike_timer', function () {
+  this.appendDummyInput().appendField('temporizador');
+  this.setOutput(true,'Number'); this.setColour('#32BBD0');
+});
+define('spike_timer_reset', function () {
+  this.appendDummyInput().appendField('redefinir temporizador');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#32BBD0');
+});
+
 define('spike_variable', function () {
   this.appendDummyInput().appendField(new ScratchBlocks.FieldTextInput('variável'), 'NAME');
   this.setOutput(true, 'Number'); this.setColour('#F39C35');
@@ -203,9 +286,28 @@ const workspace = ScratchBlocks.inject(workspaceElement, {
 });
 
 window.spikeWorkspace = workspace;
+
+// The Scratch variable category requires an application-provided prompt handler.
+ScratchBlocks.ScratchVariables.setPromptHandler((message, defaultValue, callback, title) => {
+  const value = window.prompt(title || message, defaultValue || '');
+  callback(value == null ? '' : value, [], {});
+});
+
+// Provide the host callback required by Scratch's custom procedure flyout.
+ScratchBlocks.ScratchProcedures.externalProcedureDefCallback = (mutation, postEditCallback) => {
+  const currentName = mutation.getAttribute('proccode') || 'meu bloco';
+  const value = window.prompt('Nome do bloco personalizado', currentName);
+  if (value == null || !value.trim()) return;
+  mutation.setAttribute('proccode', value.trim());
+  postEditCallback(mutation);
+};
 workspace.registerToolboxCategoryCallback(
   'VARIABLE',
   ScratchBlocks.ScratchVariables.getVariablesCategory
+);
+workspace.registerToolboxCategoryCallback(
+  'PROCEDURE',
+  ScratchBlocks.ScratchProcedures.getProceduresCategory
 );
 window.getSpikeBlockCount = () => workspace.getAllBlocks(false).length;
 window.clearSpikeWorkspace = () => workspace.clear();
