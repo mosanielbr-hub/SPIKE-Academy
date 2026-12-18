@@ -1253,7 +1253,7 @@ private val progressiveLessons = listOf(
             "Evento: quando o sensor de cor A detectar preto",
             "Parar o movimento do robô"
         ),
-        practiceInitialOrder = listOf(0, 2, 1)
+        practiceInitialOrder = listOf(1, 0)
     ),
     ProgressiveLessonContent(
         id = "u1_l4", number = "04", title = "Estruturas de controle",
@@ -1380,7 +1380,10 @@ fun ProgressiveSpikeLesson(
     var practiceChecked by remember(lesson.id) { mutableStateOf(false) }
     var practicePassed by remember(lesson.id) { mutableStateOf(false) }
     var practiceOrder by remember(lesson.id) {
-        mutableStateOf(lesson.practiceInitialOrder.toList())
+        val validIndexes = lesson.practiceInitialOrder
+            .filter { it in lesson.practiceSteps.indices }
+            .distinct()
+        mutableStateOf((validIndexes + lesson.practiceSteps.indices.filterNot { it in validIndexes }).toList())
     }
     var practiceMessage by remember(lesson.id) { mutableStateOf("") }
     var showProgramming by remember(lesson.id) { mutableStateOf(false) }
