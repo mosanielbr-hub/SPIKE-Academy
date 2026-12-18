@@ -391,6 +391,7 @@ private fun SpikeEditorWorkspace(
     var webViewStatus by remember { mutableStateOf("Aguardando criação do WebView") }
     var loadProgress by remember { mutableStateOf(0) }
     var webViewProvider by remember { mutableStateOf("consultando provedor") }
+    var renderDetails by remember { mutableStateOf("") }
 
     fun inspectEditor(view: android.webkit.WebView, attemptsRemaining: Int) {
         view.evaluateJavascript(
@@ -400,7 +401,12 @@ private fun SpikeEditorWorkspace(
                 "READY" -> {
                     ready = true
                     editorError = ""
-                    webViewStatus = "Scratch Blocks pronto; workspace criado"
+                    webViewStatus = "Scratch Blocks pronto; verificando renderização"
+                    view.evaluateJavascript("JSON.stringify(window.spikeEditorDiagnostics ? window.spikeEditorDiagnostics() : {error:'diagnostics unavailable'})") { report ->
+                        renderDetails = report ?: "Sem retorno das métricas de renderização"
+                        webViewStatus = "Workspace criado; métricas SVG/toolbox coletadas"
+                        android.util.Log.i("SpikeAcademyBlocks", "Métricas de renderização: $renderDetails")
+                    }
                     android.util.Log.i("SpikeAcademyBlocks", "Scratch Blocks inicializado.")
                 }
                 "ERROR" -> {
@@ -492,6 +498,16 @@ private fun SpikeEditorWorkspace(
                 modifier = Modifier.fillMaxWidth().background(Color(0xFFFFE7E7)).padding(horizontal = 10.dp, vertical = 6.dp),
                 color = Color(0xFF9B2525),
                 fontSize = 10.sp,
+                maxLines = 5
+            )
+        }
+
+        if (renderDetails.isNotBlank()) {
+            Text(
+                "RENDER: $renderDetails",
+                modifier = Modifier.fillMaxWidth().background(Color(0xFFE8EEF5)).padding(horizontal = 8.dp, vertical = 4.dp),
+                color = Color(0xFF26384D),
+                fontSize = 8.sp,
                 maxLines = 5
             )
         }
