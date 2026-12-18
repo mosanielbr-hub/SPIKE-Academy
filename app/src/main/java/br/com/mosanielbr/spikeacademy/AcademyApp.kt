@@ -80,7 +80,7 @@ fun AcademyApp(
 ) {
     val p = palette(isDark)
     var selectedTab by remember { mutableIntStateOf(0) }
-    var activeLesson by remember { mutableStateOf(false) }
+    var activeLessonId by remember { mutableStateOf<String?>(null) }
     val firstLessonCompleted = "u1_l1" in completedLessons
     var showNameDialog by remember { mutableStateOf(userName.isBlank()) }
     var nameDraft by remember { mutableStateOf(userName) }
@@ -120,14 +120,20 @@ fun AcademyApp(
         )
     }
 
-    if (activeLesson) {
-        FirstBlocksLesson(
-            isDark = isDark,
-            userName = userName,
-            alreadyCompleted = firstLessonCompleted,
-            onBack = { activeLesson = false },
-            onCompleted = { onLessonCompleted("u1_l1") }
-        )
+    if (activeLessonId != null) {
+        when (activeLessonId) {
+            "u1_l1" -> FirstBlocksLesson(
+                isDark = isDark,
+                userName = userName,
+                alreadyCompleted = firstLessonCompleted,
+                onBack = { activeLessonId = null },
+                onCompleted = { onLessonCompleted("u1_l1") }
+            )
+            "u1_l2" -> ProgressiveSpikeLesson(2, isDark, userName, "u1_l2" in completedLessons, { activeLessonId = null }) { onLessonCompleted("u1_l2") }
+            "u1_l3" -> ProgressiveSpikeLesson(3, isDark, userName, "u1_l3" in completedLessons, { activeLessonId = null }) { onLessonCompleted("u1_l3") }
+            "u1_l4" -> ProgressiveSpikeLesson(4, isDark, userName, "u1_l4" in completedLessons, { activeLessonId = null }) { onLessonCompleted("u1_l4") }
+            "u1_l5" -> ProgressiveSpikeLesson(5, isDark, userName, "u1_l5" in completedLessons, { activeLessonId = null }) { onLessonCompleted("u1_l5") }
+        }
     } else {
         Scaffold(
             containerColor = p.background,
@@ -145,7 +151,7 @@ fun AcademyApp(
             }
         ) { padding ->
             when (selectedTab) {
-                0 -> LearningScreen(Modifier.padding(padding), p, userName, firstLessonCompleted) { activeLesson = true }
+                0 -> LearningScreen(Modifier.padding(padding), p, userName, completedLessons) { lessonId -> activeLessonId = lessonId }
                 1 -> SimpleSectionScreen(Modifier.padding(padding), p, "MÃO NA MASSA", "Aprenda fazendo", "Desafios curtos para testar sua lógica e interpretar programas.", listOf("Monte uma sequência", "Encontre o erro", "Escolha o comando correto"))
                 2 -> SimpleSectionScreen(Modifier.padding(padding), p, "GUIA DE REFERÊNCIA", "Biblioteca SPIKE", "Consulte conceitos e componentes usados na programação do robô.", listOf("Motores e movimento", "Sensores", "Controle e lógica", "Variáveis e operadores"))
                 else -> SettingsScreen(
@@ -158,7 +164,13 @@ fun AcademyApp(
 }
 
 @Composable
-private fun LearningScreen(modifier: Modifier, p: AcademyPalette, userName: String, lessonCompleted: Boolean, onStartLesson: () -> Unit) {
+private fun LearningScreen(modifier: Modifier, p: AcademyPalette, userName: String, completedLessons: Set<String>, onStartLesson: (String) -> Unit) {
+    val lessonCompleted = "u1_l1" in completedLessons
+    val lesson2Completed = "u1_l2" in completedLessons
+    val lesson3Completed = "u1_l3" in completedLessons
+    val lesson4Completed = "u1_l4" in completedLessons
+    val lesson5Completed = "u1_l5" in completedLessons
+    val completedCount = listOf(lessonCompleted, lesson2Completed, lesson3Completed, lesson4Completed, lesson5Completed).count { it }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
         Spacer(Modifier.height(22.dp))
         BrandHeader(p)
@@ -170,11 +182,11 @@ private fun LearningScreen(modifier: Modifier, p: AcademyPalette, userName: Stri
         Text("Aprenda programação, experimente e descubra o que seu SPIKE Prime pode fazer.", color = p.muted, fontSize = 14.sp, lineHeight = 21.sp)
         Spacer(Modifier.height(22.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            QuickStat("AULAS", if (lessonCompleted) "1 / 6" else "0 / 6", p.primary, p, Modifier.weight(1f))
-            QuickStat("PROGRESSO", if (lessonCompleted) "17%" else "0%", p.secondary, p, Modifier.weight(1f))
+            QuickStat("AULAS", "$completedCount / 5", p.primary, p, Modifier.weight(1f))
+            QuickStat("PROGRESSO", "${completedCount * 20}%", p.secondary, p, Modifier.weight(1f))
         }
         Spacer(Modifier.height(24.dp))
-        Card(Modifier.fillMaxWidth().clickable { onStartLesson() }, colors = CardDefaults.cardColors(containerColor = p.primary), shape = RoundedCornerShape(24.dp)) {
+        Card(Modifier.fillMaxWidth().clickable { onStartLesson("u1_l1") }, colors = CardDefaults.cardColors(containerColor = p.primary), shape = RoundedCornerShape(24.dp)) {
             Column(Modifier.padding(20.dp)) {
                 Text("SUA PRIMEIRA MISSÃO", color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                 Spacer(Modifier.height(8.dp))
@@ -192,12 +204,12 @@ private fun LearningScreen(modifier: Modifier, p: AcademyPalette, userName: Stri
             Text("01 — 06", color = p.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(12.dp))
-        UnitCard("01", "Primeiros passos", "Lógica, blocos e sequência de comandos", if (lessonCompleted) "LIÇÃO 01 CONCLUÍDA" else "PRÓXIMA ETAPA", p.primary, false, p, onStartLesson)
-        UnitCard("02", "Motores e movimento", "Portas, potência, direção e duração", "EM BREVE", p.secondary, true, p)
-        UnitCard("03", "Sensores", "Leitura de dados e interação com o ambiente", "EM BREVE", p.secondary, true, p)
-        UnitCard("04", "Estruturas de controle", "Condições, comparações e repetições", "EM BREVE", p.primary, true, p)
-        UnitCard("05", "Dados e organização", "Variáveis, operadores e funções", "EM BREVE", p.yellow, true, p)
-        UnitCard("06", "Desafios de robótica", "Use a lógica para resolver missões", "EM BREVE", p.secondary, true, p)
+        UnitCard("01", "Primeiros passos", "Lógica, blocos e sequência de comandos", if (lessonCompleted) "LIÇÃO CONCLUÍDA" else "COMEÇAR LIÇÃO", p.primary, false, p) { onStartLesson("u1_l1") }
+        UnitCard("02", "Motores e movimento", "Portas, potência, direção e duração", if (lesson2Completed) "LIÇÃO CONCLUÍDA" else if (lessonCompleted) "PRÓXIMA LIÇÃO" else "CONCLUA A LIÇÃO 01", p.secondary, !lessonCompleted, p) { onStartLesson("u1_l2") }
+        UnitCard("03", "Sensores", "Leitura de dados e interação com o ambiente", if (lesson3Completed) "LIÇÃO CONCLUÍDA" else if (lesson2Completed) "PRÓXIMA LIÇÃO" else "CONCLUA A LIÇÃO 02", p.secondary, !lesson2Completed, p) { onStartLesson("u1_l3") }
+        UnitCard("04", "Estruturas de controle", "Condições, comparações e repetições", if (lesson4Completed) "LIÇÃO CONCLUÍDA" else if (lesson3Completed) "PRÓXIMA LIÇÃO" else "CONCLUA A LIÇÃO 03", p.primary, !lesson3Completed, p) { onStartLesson("u1_l4") }
+        UnitCard("05", "Dados e organização", "Variáveis, operadores e funções", if (lesson5Completed) "LIÇÃO CONCLUÍDA" else if (lesson4Completed) "PRÓXIMA LIÇÃO" else "CONCLUA A LIÇÃO 04", p.yellow, !lesson4Completed, p) { onStartLesson("u1_l5") }
+        UnitCard("06", "Desafios de robótica", "Use a lógica para resolver missões", "RESERVADO PARA DESAFIOS", p.secondary, true, p)
         Spacer(Modifier.height(24.dp))
     }
 }
