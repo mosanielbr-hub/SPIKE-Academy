@@ -73,6 +73,29 @@ private data class LessonQuestion(
     val explanation: String
 )
 
+
+@Composable
+private fun ModuleRetryScreen(
+    isDark: Boolean,
+    onRetry: () -> Unit,
+    onBack: () -> Unit
+) {
+    val background = if (isDark) Color(0xFF101827) else Color.White
+    val text = if (isDark) Color.White else Color(0xFF202020)
+    val muted = if (isDark) Color(0xFFE0E0E0) else Color(0xFF505050)
+    val accent = if (isDark) Color(0xFFA855F7) else Color(0xFF159CC7)
+    Column(Modifier.fillMaxSize().background(background).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Text("TENTATIVAS ESGOTADAS", color = Color(0xFFE34B4B), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+        Spacer(Modifier.height(14.dp))
+        Text("Vamos revisar este módulo?", color = text, fontSize = 23.sp, fontWeight = FontWeight.Black)
+        Spacer(Modifier.height(10.dp))
+        Text("Você errou as três tentativas da atividade prática. Para continuar, será necessário refazer o módulo desde o início.", color = muted, fontSize = 14.sp, lineHeight = 21.sp)
+        Spacer(Modifier.height(24.dp))
+        Button(onClick = onRetry, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text("REFAZER MÓDULO COMPLETO", color = Color.White, fontWeight = FontWeight.Bold) }
+        TextButton(onClick = onBack) { Text("VOLTAR À TRILHA", color = muted) }
+    }
+}
+
 @Composable
 fun FirstBlocksLesson(
     isDark: Boolean,
@@ -191,13 +214,35 @@ fun FirstBlocksLesson(
         )
     }
 
-    if (stage == 5) {
+    if (stage == 7) {
+        ModuleRetryScreen(
+            isDark = isDark,
+            onRetry = {
+                lessonProgress.edit().clear().apply()
+                stage = 0
+                questionIndex = 0
+                selectedAnswer = null
+                answerChecked = false
+                quizPassed = false
+                practiceChecked = false
+                practicePassed = false
+                practiceMessage = ""
+                firstHintUsed = false
+                firstTfAnswers.clear()
+                placedBlocks.clear()
+                placedBlocks.addAll(listOf("event", "start", "wait", "stop", "speed"))
+                firstLessonSelectedPosition = null
+            },
+            onBack = onBack
+        )
+    } else if (stage == 5) {
         SpikeEditorWorkspace(
             isDark = isDark,
             objective = "Missão inédita: ao iniciar, gire o motor A exatamente 180° e encerre o movimento. Use o comando de rotação por ângulo e finalize com a parada do motor.",
             hintText = "Monte a sequência com o evento de início, o comando para girar o motor A até 180° e, logo abaixo, o comando para parar o motor A. Confira se o motor está conectado à porta A.",
             validationProfile = "first_mission",
             onExit = onBack,
+            onAttemptsExhausted = { stage = 7 },
             onVerify = { correct ->
                 if (correct) {
                     stage = 6
@@ -1513,13 +1558,33 @@ fun ProgressiveSpikeLesson(
         )
     }
 
-    if (showProgramming) {
+    if (stage == 7) {
+        ModuleRetryScreen(
+            isDark = isDark,
+            onRetry = {
+                prefs.edit().remove("\u0024{lesson.id}_stage").remove("\u0024{lesson.id}_question").remove("\u0024{lesson.id}_hint_used").apply()
+                stage = 0
+                questionIndex = 0
+                selectedAnswer = null
+                answerChecked = false
+                practiceChecked = false
+                practicePassed = false
+                practiceOrder = lesson.practiceInitialOrder.toList()
+                practiceMessage = ""
+                tfAnswers.clear()
+                lessonHintUsed = false
+                showLessonHint = false
+            },
+            onBack = onBack
+        )
+    } else if (showProgramming) {
         SpikeEditorWorkspace(
             isDark = isDark,
             objective = lesson.practiceObjective,
             hintText = lesson.practiceHint,
             validationProfile = lesson.validationProfile,
             onExit = { showProgramming = false },
+            onAttemptsExhausted = { showProgramming = false; stage = 7 },
             onVerify = { correct ->
                 if (correct) { showProgramming = false; stage = 6; onCompleted() }
                 else Toast.makeText(ctx, "Ainda faltam blocos da missão. Confira o objetivo e tente novamente.", Toast.LENGTH_LONG).show()
