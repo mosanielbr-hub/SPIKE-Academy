@@ -486,8 +486,12 @@ private fun SpikeEditorWorkspace(
                         )
                     } else {
                         ready = false
-                        editorError = "O editor não inicializou após 10 segundos. Verifique o painel de diagnóstico."
-                        android.util.Log.e("SpikeAcademyBlocks", editorError)
+                        view.evaluateJavascript(
+                            "JSON.stringify({href:location.href,title:document.title,ready:window.spikeEditorReady===true,jsError:window.spikeEditorError||null,workspace:!!window.spikeWorkspace,scripts:Array.from(document.scripts).map(s=>({src:s.src,type:s.type})),body:document.body?document.body.innerText.slice(0,500):null})"
+                        ) { diagnostic ->
+                            editorError = "O editor não inicializou. Diagnóstico do WebView: ${diagnostic ?: "sem resposta JavaScript"}"
+                            android.util.Log.e("SpikeAcademyBlocks", editorError)
+                        }
                     }
                 }
             }
@@ -583,6 +587,16 @@ private fun SpikeEditorWorkspace(
                                 editorError = detail
                                 android.util.Log.e("SpikeAcademyBlocks", detail)
                             }
+                        }
+
+                        override fun onPageStarted(
+                            view: android.webkit.WebView,
+                            url: String,
+                            favicon: android.graphics.Bitmap?
+                        ) {
+                            ready = false
+                            editorError = ""
+                            android.util.Log.i("SpikeAcademyBlocks", "Iniciando navegação: $url")
                         }
 
                         override fun onPageFinished(view: android.webkit.WebView, url: String) {
