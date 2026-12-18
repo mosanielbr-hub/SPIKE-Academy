@@ -1469,18 +1469,44 @@ fun ProgressiveSpikeLesson(
                 }
                 3 -> {
                     LessonSectionLabel("PARTE 4 · CORRIJA O PROGRAMA", pink)
-                    Text("Coloque as etapas na ordem correta", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Reorganize este roteiro embaralhado para que a lógica do módulo funcione.", color = muted, fontSize = 13.sp)
+                    var selectedPosition by remember(lesson.id) { mutableStateOf<Int?>(null) }
+                    Text("Organize os blocos", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Os blocos já estão prontos, mas fora de ordem. Toque em um bloco e depois na posição com que deseja trocar.", color = muted, fontSize = 13.sp, lineHeight = 19.sp)
                     practiceOrder.forEachIndexed { position, stepIndex ->
-                        Row(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(12.dp)).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("%02d".format(position + 1), color = pink, fontWeight = FontWeight.ExtraBold)
-                            Spacer(Modifier.width(8.dp))
-                            Text(lesson.practiceSteps[stepIndex], color = text, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                            TextButton(onClick = { if (position > 0) { val v = practiceOrder.toMutableList(); val t = v[position-1]; v[position-1] = v[position]; v[position] = t; practiceOrder = v } }, enabled = position > 0) { Text("↑", color = accent) }
-                            TextButton(onClick = { if (position < practiceOrder.lastIndex) { val v = practiceOrder.toMutableList(); val t = v[position+1]; v[position+1] = v[position]; v[position] = t; practiceOrder = v } }, enabled = position < practiceOrder.lastIndex) { Text("↓", color = accent) }
+                        val selected = selectedPosition == position
+                        Card(
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                val previous = selectedPosition
+                                if (previous == null) selectedPosition = position
+                                else if (previous == position) selectedPosition = null
+                                else {
+                                    val reordered = practiceOrder.toMutableList()
+                                    val temporary = reordered[previous]
+                                    reordered[previous] = reordered[position]
+                                    reordered[position] = temporary
+                                    practiceOrder = reordered
+                                    selectedPosition = null
+                                }
+                            },
+                            colors = CardDefaults.cardColors(containerColor = if (selected) accent.copy(alpha = 0.22f) else panel),
+                            border = androidx.compose.foundation.BorderStroke(if (selected) 2.dp else 1.dp, if (selected) accent else panel)
+                        ) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(30.dp).background(if (selected) accent else pink.copy(alpha = 0.16f), RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
+                                    Text("${position + 1}", color = if (selected) Color.White else pink, fontWeight = FontWeight.ExtraBold)
+                                }
+                                Spacer(Modifier.width(12.dp))
+                                Text(lesson.practiceSteps[stepIndex], color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                Text(if (selected) "SELECIONADO" else "↕", color = if (selected) accent else muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
-                    if (correctOrder) LessonNote("Sequência correta", "Você organizou a lógica. Agora confira os conceitos.", green, panel, text)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { practiceOrder = lesson.practiceInitialOrder.toList(); selectedPosition = null }) { Text("REINICIAR ORDEM", color = accent) }
+                        Spacer(Modifier.weight(1f))
+                        Text("${practiceOrder.size} blocos", color = muted, fontSize = 11.sp)
+                    }
+                    if (correctOrder) LessonNote("Sequência correta", "Perfeito! Você organizou todos os blocos. Continue para a próxima atividade.", green, panel, text)
                 }
                 4 -> {
                     LessonSectionLabel("PARTE 5 · VERDADEIRO OU FALSO", pink)
