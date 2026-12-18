@@ -679,6 +679,17 @@ private fun SpikeEditorWorkspace(
                                 .create()
                             dialog.setOnCancelListener { result.cancel() }
                             dialog.setOnShowListener {
+                                // O tema nativo do dispositivo pode renderizar os botões
+                                // em branco sobre o fundo claro do AlertDialog.
+                                val buttonColor = if (isDark) {
+                                    android.graphics.Color.rgb(66, 215, 232)
+                                } else {
+                                    android.graphics.Color.rgb(21, 105, 145)
+                                }
+                                dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
+                                    ?.setTextColor(buttonColor)
+                                dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE)
+                                    ?.setTextColor(buttonColor)
                                 dialog.window?.setSoftInputMode(
                                     android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
                                 )
