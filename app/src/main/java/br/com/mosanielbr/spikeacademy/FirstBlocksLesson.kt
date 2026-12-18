@@ -349,8 +349,8 @@ fun FirstBlocksLesson(
                             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                                 Text(statement.first, color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Button(onClick = { firstTfAnswers[index] = true }, colors = ButtonDefaults.buttonColors(containerColor = if (firstTfAnswers[index] == true) blue else panel)) { Text("VERDADEIRO", color = if (firstTfAnswers[index] == true) Color.White else text) }
-                                    Button(onClick = { firstTfAnswers[index] = false }, colors = ButtonDefaults.buttonColors(containerColor = if (firstTfAnswers[index] == false) blue else panel)) { Text("FALSO", color = if (firstTfAnswers[index] == false) Color.White else text) }
+                                    Button(onClick = { firstTfAnswers[index] = true }, colors = ButtonDefaults.buttonColors(containerColor = if (firstTfAnswers[index] == true) blue else panel)) { Text("VERDADEIRO", color = text) }
+                                    Button(onClick = { firstTfAnswers[index] = false }, colors = ButtonDefaults.buttonColors(containerColor = if (firstTfAnswers[index] == false) blue else panel)) { Text("FALSO", color = text) }
                                 }
                                 if (firstTfAnswers.containsKey(index)) Text(if (firstTfAnswers[index] == statement.second) "Correto!" else "Resposta incorreta", color = if (firstTfAnswers[index] == statement.second) green else red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
@@ -790,7 +790,7 @@ private fun SpikeEditorWorkspace(
                 modifier = Modifier.weight(1f).height(46.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = accent),
                 enabled = ready
-            ) { Text("VERIFICAR", color = Color(0xFF07131C), fontWeight = FontWeight.Bold) }
+            ) { Text("VERIFICAR", color = if (isDark) Color.White else Color.Black, fontWeight = FontWeight.Bold) }
             TextButton(
                 onClick = {
                     editor?.evaluateJavascript("window.clearSpikeWorkspace && window.clearSpikeWorkspace()", null)
@@ -1490,8 +1490,8 @@ fun ProgressiveSpikeLesson(
                             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                                 Text(item.first, color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Button(onClick = { tfAnswers[index] = true }, colors = ButtonDefaults.buttonColors(containerColor = if (tfAnswers[index] == true) accent else panel)) { Text("VERDADEIRO", color = if (tfAnswers[index] == true) Color.White else text) }
-                                    Button(onClick = { tfAnswers[index] = false }, colors = ButtonDefaults.buttonColors(containerColor = if (tfAnswers[index] == false) accent else panel)) { Text("FALSO", color = if (tfAnswers[index] == false) Color.White else text) }
+                                    Button(onClick = { tfAnswers[index] = true }, colors = ButtonDefaults.buttonColors(containerColor = if (tfAnswers[index] == true) accent else panel)) { Text("VERDADEIRO", color = text) }
+                                    Button(onClick = { tfAnswers[index] = false }, colors = ButtonDefaults.buttonColors(containerColor = if (tfAnswers[index] == false) accent else panel)) { Text("FALSO", color = text) }
                                 }
                                 if (tfAnswers.containsKey(index)) Text(if (tfAnswers[index] == item.second) "Correto!" else "Resposta incorreta", color = if (tfAnswers[index] == item.second) green else red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             }
