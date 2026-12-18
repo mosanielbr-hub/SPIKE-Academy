@@ -28,23 +28,23 @@
       <block type="event_whenflagclicked"></block>
     </category>
     <category name="Motores" colour="#0F9ED5">
-      <block type="spike_motor_run"></block>
-      <block type="spike_motor_go_to"></block>
+      <block type="spike_motor_run"><value name="POWER"><shadow type="spike_number"><field name="NUMBER">50</field></shadow></value></block>
+      <block type="spike_motor_go_to"><value name="ANGLE"><shadow type="spike_number"><field name="NUMBER">0</field></shadow></value></block>
       <block type="spike_motor_start"></block>
       <block type="spike_motor_stop"></block>
-      <block type="spike_motor_speed"></block>
+      <block type="spike_motor_speed"><value name="SPEED"><shadow type="spike_number"><field name="NUMBER">75</field></shadow></value></block>
       <block type="spike_motor_position"></block>
       <block type="spike_motor_velocity"></block>
     </category>
     <category name="Movimento" colour="#D94AB8">
-      <block type="spike_move"></block>
+      <block type="spike_move"><value name="ROTATIONS"><shadow type="spike_number"><field name="NUMBER">10</field></shadow></value></block>
       <block type="spike_move_start"></block>
       <block type="spike_move_stop"></block>
-      <block type="spike_move_speed"></block>
-      <block type="spike_move_steering"></block>
-      <block type="spike_move_steering_start"></block>
+      <block type="spike_move_speed"><value name="SPEED"><shadow type="spike_number"><field name="NUMBER">50</field></shadow></value></block>
+      <block type="spike_move_steering"><value name="STEERING"><shadow type="spike_number"><field name="NUMBER">-30</field></shadow></value><value name="AMOUNT"><shadow type="spike_number"><field name="NUMBER">10</field></shadow></value></block>
+      <block type="spike_move_steering_start"><value name="STEERING"><shadow type="spike_number"><field name="NUMBER">-30</field></shadow></value></block>
       <block type="spike_move_pair"></block>
-      <block type="spike_move_rotation_distance"></block>
+      <block type="spike_move_rotation_distance"><value name="DISTANCE"><shadow type="spike_number"><field name="NUMBER">17.5</field></shadow></value></block>
     </category>
     <category name="Luz" colour="#9254DE">
       <block type="spike_light_on"></block>
