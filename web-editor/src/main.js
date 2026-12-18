@@ -204,7 +204,17 @@ define('spike_timer_reset', function () {
 });
 
 const eventPort = () => dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]);
-const eventHat = function () { this.setNextStatement(true); this.setColour('#E6B800'); this.hat = 'cap'; };
+const eventHat = function () {
+  this.setInputsInline(true);
+  this.setNextStatement(true, null);
+  this.setColour('#E6B800');
+  this.hat = 'cap';
+  const originalSetStyle = this.setStyle.bind(this);
+  this.setStyle = function (styleName) {
+    originalSetStyle(styleName);
+    this.hat = 'cap';
+  };
+};
 define('spike_event_color', function () {
   this.appendDummyInput().appendField(eventPort(),'PORT').appendField('quando a cor é')
     .appendField(dropdown([['vermelho','RED'],['amarelo','YELLOW'],['verde','GREEN'],['azul','BLUE'],['preto','BLACK'],['branco','WHITE']]),'COLOR');
