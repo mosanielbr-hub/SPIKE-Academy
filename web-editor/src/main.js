@@ -568,22 +568,24 @@ window.setSpikeTheme(window.matchMedia?.('(prefers-color-scheme: dark)').matches
 
 window.getSpikeBlockCount = () => workspace.getAllBlocks(false).length;
 window.clearSpikeWorkspace = () => workspace.clear();
-window.validateSpikeLessonProgram = () => {
-  const expected = [
-    'event_whenflagclicked',
-    'spike_motor_speed',
-    'spike_motor_start',
-    'control_wait',
-    'spike_motor_stop'
-  ];
-  const start = workspace.getTopBlocks(true).find(block => block.type === expected[0]);
-  if (!start) return false;
-  let current = start;
-  for (const type of expected) {
-    if (!current || current.type !== type) return false;
-    current = current.getNextBlock();
-  }
-  return current === null;
+window.validateSpikeLessonProgram = (profile = 'lesson1') => {
+  const types = new Set(workspace.getAllBlocks(false).map(block => block.type));
+  const has = (...required) => required.every(type => types.has(type));
+  const profiles = {
+    lesson1: () => {
+      const expected = ['event_whenflagclicked','spike_motor_speed','spike_motor_start','control_wait','spike_motor_stop'];
+      const start = workspace.getTopBlocks(true).find(block => block.type === expected[0]);
+      if (!start) return false;
+      let current = start;
+      for (const type of expected) { if (!current || current.type !== type) return false; current = current.getNextBlock(); }
+      return current === null;
+    },
+    motors: () => has('event_whenflagclicked','spike_motor_speed','spike_motor_run','control_wait','spike_motor_stop'),
+    sensors: () => has('event_whenflagclicked','control_if','spike_distance_compare','spike_move_stop'),
+    control: () => has('event_whenflagclicked','control_forever','control_if','spike_distance_compare','spike_move_stop'),
+    data: () => has('event_whenflagclicked','control_repeat','data_setvariableto','data_changevariableby','spike_motor_run','spike_motor_stop')
+  };
+  return (profiles[profile] || profiles.lesson1)();
 };
 
 workspace.addChangeListener((event) => {
