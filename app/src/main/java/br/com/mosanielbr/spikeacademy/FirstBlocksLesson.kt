@@ -395,7 +395,7 @@ private fun SpikeEditorWorkspace(
 
     fun inspectEditor(view: android.webkit.WebView, attemptsRemaining: Int) {
         view.evaluateJavascript(
-            "(function(){if(window.spikeEditorError)return 'ERROR';if(window.spikeEditorReady===true && window.spikeWorkspace && window.spikeEditorDiagnostics){var d=window.spikeEditorDiagnostics();return d.workspace.width>0 && d.workspace.height>0 && d.svg && d.svg.width>0 && d.svg.height>0 && d.toolbox && d.toolbox.height>0 ? 'READY' : 'WAIT';}return 'WAIT';})()"
+            "(function(){if(window.spikeEditorError)return 'ERROR';if(window.spikeEditorReady===true && window.spikeWorkspace && window.spikeEditorDiagnostics){var d=window.spikeEditorDiagnostics();return d.workspace.width>0 && d.workspace.height>0 && d.svg && d.svg.width>0 && d.svg.height>0 && d.renderedBlocks>0 ? 'READY' : 'WAIT';}return 'WAIT';})()"
         ) { raw ->
             when (raw?.trim('"')) {
                 "READY" -> {
