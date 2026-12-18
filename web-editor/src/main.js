@@ -367,6 +367,43 @@ function openSpikeProcedureEditor(mutation, postEditCallback) {
   </section>`;
   document.body.appendChild(overlay);
 
+  // Define o layout crítico diretamente no elemento. Em alguns WebViews Android,
+  // o CSS externo do painel pode não ser recalculado corretamente após o teclado
+  // redimensionar a viewport; o fundo escurecido aparecia, mas o painel não.
+  Object.assign(overlay.style, {
+    position: 'fixed',
+    inset: '0',
+    zIndex: '2147483000',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '12px',
+    boxSizing: 'border-box',
+    background: 'rgba(12, 18, 29, .58)',
+    visibility: 'visible',
+    opacity: '1'
+  });
+  const dialog = overlay.querySelector('.spike-procedure-dialog');
+  Object.assign(dialog.style, {
+    position: 'relative',
+    zIndex: '1',
+    display: 'flex',
+    flexDirection: 'column',
+    flex: '0 1 920px',
+    width: 'min(920px, calc(100vw - 24px))',
+    height: 'min(620px, calc(100vh - 24px))',
+    minHeight: '320px',
+    maxHeight: 'calc(100vh - 24px)',
+    overflow: 'hidden',
+    boxSizing: 'border-box',
+    background: '#FFFFFF',
+    color: '#30343B',
+    borderRadius: '12px',
+    boxShadow: '0 12px 40px rgba(0,0,0,.35)',
+    visibility: 'visible',
+    opacity: '1'
+  });
+
   const args = [];
   const previewArgs = overlay.querySelector('.spike-procedure-preview-args');
   const nameInput = overlay.querySelector('.spike-procedure-name');
@@ -456,8 +493,9 @@ function openSpikeProcedureEditor(mutation, postEditCallback) {
     });
   });
 
-  nameInput.focus();
-  nameInput.select();
+  // Não abrir o teclado automaticamente: em WebViews Android isso pode
+  // redimensionar a viewport antes do primeiro frame e ocultar o painel.
+  // O usuário toca no campo quando quiser digitar.
 }
 ScratchBlocks.ScratchProcedures.externalProcedureDefCallback = (mutation, postEditCallback) => openSpikeProcedureEditor(mutation, postEditCallback);
 workspace.registerToolboxCategoryCallback('VARIABLE', (targetWorkspace) => {
