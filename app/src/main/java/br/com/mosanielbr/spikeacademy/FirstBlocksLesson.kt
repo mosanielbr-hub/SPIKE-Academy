@@ -424,6 +424,26 @@ private fun SpikeEditorWorkspace(
         }
     }
 
+    androidx.compose.runtime.LaunchedEffect(editor) {
+        val activeWebView = editor
+        if (activeWebView != null) {
+            kotlinx.coroutines.delay(10_000L)
+            if (!ready && editorError.isBlank()) {
+                val webViewPackage = android.webkit.WebView.getCurrentWebViewPackage()
+                val packageLabel = webViewPackage?.let {
+                    "${it.packageName} ${it.versionName}"
+                } ?: "provedor WebView indisponível"
+                editorError = "Diagnóstico nativo: o WebView não sinalizou a inicialização após 10 s. Provedor: $packageLabel."
+                activeWebView.evaluateJavascript(
+                    "(function(){return JSON.stringify({url:location.href,state:document.readyState,ready:window.spikeEditorReady===true,jsError:window.spikeEditorError||null,workspace:!!window.spikeWorkspace,svg:!!document.querySelector('.blocklySvg'),body:document.body?.innerText?.slice(0,160)||''})})()"
+                ) { detail ->
+                    editorError = "Diagnóstico nativo: $packageLabel. Estado da página: ${detail ?: "sem retorno do JavaScript"}"
+                    android.util.Log.e("SpikeAcademyBlocks", editorError)
+                }
+            }
+        }
+    }
+
     Column(Modifier.fillMaxSize().background(if (isDark) Color(0xFF101827) else Color.White)) {
         Row(
             Modifier.fillMaxWidth().height(48.dp).background(panel).padding(horizontal = 10.dp),
