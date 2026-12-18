@@ -227,79 +227,24 @@ fun FirstBlocksLesson(
         ) {
             when (stage) {
                 0 -> {
-                    LessonSectionLabel("PARTE 1 · ENTENDA OS BLOCOS", pink)
-                    Text("Programar é organizar instruções para que o robô execute uma tarefa.", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(
-                        "O Hub é o centro de controle do SPIKE Prime. Ele recebe o programa e envia comandos aos motores, além de receber informações dos sensores. No ambiente de programação em blocos, cada peça representa uma instrução ou uma estrutura que organiza outras instruções.",
-                        color = muted, fontSize = 14.sp, lineHeight = 21.sp
-                    )
-                    blocks.take(5).forEach { block ->
-                        LessonInfoBlock(block, panel, text, muted)
-                    }
-                    LessonNote(
-                        "1. Evento de início",
-                        "O bloco 'Quando o programa iniciar' indica quando a sequência deve começar. Ele não movimenta o robô sozinho: apenas dispara os comandos conectados a ele.",
-                        blue, panel, text
-                    )
-                    LessonNote(
-                        "2. Sequência e fluxo",
-                        "Os comandos conectados são executados na ordem do encaixe, de cima para baixo. Trocar a posição de dois blocos pode mudar completamente o comportamento do robô.",
-                        pink, panel, text
-                    )
-                    LessonNote(
-                        "3. Portas do Hub",
-                        "As portas A, B, C, D, E e F identificam onde motores e sensores são conectados. O programa precisa selecionar a mesma porta usada na montagem física.",
-                        blue, panel, text
-                    )
-                    LessonNote(
-                        "4. Comando e parâmetro",
-                        "Um comando representa uma ação. Valores como 50% e 2 segundos são parâmetros que configuram essa ação. Alterar um parâmetro muda o resultado sem necessariamente trocar o tipo de comando.",
-                        pink, panel, text
-                    )
-                    LessonNote(
-                        "5. Teste e depuração",
-                        "Se o robô não fizer o esperado, confira o evento de início, a ordem dos blocos, a porta escolhida e os valores configurados. Mude uma coisa por vez para descobrir a causa do erro.",
-                        blue, panel, text
-                    )
-                    LessonNote(
-                        "Ideia principal",
-                        "Um programa é uma sequência organizada de instruções. O Hub executa essa sequência e transforma os comandos em ações nos componentes conectados.",
-                        pink, panel, text
-                    )
+                    LessonSectionLabel("IDEIA-CHAVE", pink)
+                    Text("Um programa é uma sequência de blocos.", color = text, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("O evento inicia. Os comandos conectados executam na ordem, de cima para baixo.", color = muted, fontSize = 14.sp, lineHeight = 20.sp)
+                    blocks.take(5).forEach { block -> LessonInfoBlock(block, panel, text, muted) }
+                    LessonNote("Lembre-se", "A porta escolhida no bloco deve ser a mesma do motor conectado ao Hub.", blue, panel, text)
+                    Text("Agora veja os blocos trabalhando juntos.", color = pink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
                 1 -> {
-                    LessonSectionLabel("PARTE 2 · EXEMPLOS E UTILIDADES", pink)
-                    Text("Do comando ao movimento: acompanhe a execução.", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(
-                        "Imagine um mecanismo de demonstração com um motor conectado à porta A. O objetivo é iniciar o motor em velocidade moderada, mantê-lo em movimento por dois segundos e pará-lo. Observe por que cada bloco está nessa posição.",
-                        color = muted, fontSize = 14.sp, lineHeight = 21.sp
-                    )
+                    LessonSectionLabel("VEJA O PROGRAMA", pink)
+                    Text("Faça o motor girar e depois parar.", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                     listOf(blocks[0], blocks[1], blocks[2], blocks[3], blocks[4]).forEachIndexed { index, block ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("%02d".format(index + 1), color = muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp))
                             LessonBlockTile(block, false, panel, text)
                         }
                     }
-                    LessonNote(
-                        "Por que esta ordem?",
-                        "A velocidade é configurada antes de iniciar o motor. Depois, o programa espera dois segundos e envia o comando de parada. Se a parada vier antes do início, o motor poderá voltar a girar no comando seguinte.",
-                        blue, panel, text
-                    )
-                    LessonNote(
-                        "O que aconteceria se...",
-                        "Se você retirar o bloco de parada, o motor iniciado continuamente poderá continuar girando. Se colocar a espera antes de iniciar, o programa ficará parado por dois segundos antes de movimentar o motor.",
-                        pink, panel, text
-                    )
-                    LessonNote(
-                        "Teste com segurança",
-                        "Na primeira execução, mantenha o robô apoiado de forma estável e deixe rodas ou mecanismos livres de obstáculos. Confira a porta do motor e use velocidade moderada. Prenda cabelos e mantenha os dedos longe das partes móveis.",
-                        Color(0xFFE8890C), panel, text
-                    )
-                    LessonNote(
-                        "Onde isso é útil?",
-                        "A mesma lógica serve para acionar uma garra, movimentar um braço, abrir uma barreira ou executar uma etapa temporizada de um mecanismo.",
-                        blue, panel, text
-                    )
+                    LessonNote("Por que nessa ordem?", "Configure a velocidade, inicie o motor, espere dois segundos e só então pare.", blue, panel, text)
+                    LessonNote("Segurança", "Teste com o robô estável, mecanismo livre e velocidade moderada.", Color(0xFFE8890C), panel, text)
                 }
                 2 -> {
                     LessonSectionLabel("PARTE 3 · TESTE SEU ENTENDIMENTO", pink)
