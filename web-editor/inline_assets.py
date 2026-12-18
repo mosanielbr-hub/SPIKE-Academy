@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inline Vite's single-file JS/CSS bundles so Android WebView needs no ES-module fetch."""
+"""Inline Vite's JS/CSS bundles so Android WebView doesn't fetch ES modules."""
 from pathlib import Path
 import re
 import sys
@@ -10,14 +10,13 @@ if not html_path.is_file():
     raise SystemExit(f"index.html ausente: {html_path}")
 
 html = html_path.read_text(encoding="utf-8")
-
 script_match = re.search(
-    r'<script\\b(?=[^>]*\\bsrc=["\\']([^"\\']+\\.js(?:\\?[^"\\']*)?)["\\'])[^>]*>\\s*</script>',
+    r"""<script\b(?=[^>]*\bsrc=["']([^"']+\.js(?:\?[^"']*)?)["'])[^>]*>\s*</script>""",
     html,
     flags=re.IGNORECASE,
 )
 style_match = re.search(
-    r'<link\\b(?=[^>]*\\bhref=["\\']([^"\\']+\\.css(?:\\?[^"\\']*)?)["\\'])[^>]*>',
+    r"""<link\b(?=[^>]*\bhref=["']([^"']+\.css(?:\?[^"']*)?)["'])[^>]*>""",
     html,
     flags=re.IGNORECASE,
 )
@@ -36,20 +35,19 @@ css = css_path.read_text(encoding="utf-8")
 if "</script" in js.lower():
     raise SystemExit("O bundle contém fechamento de script HTML e não pode ser embutido com segurança.")
 
-html = html[:script_match.start()] + "<script>\\n" + js + "\\n</script>" + html[script_match.end():]
-# Re-find the stylesheet after the script replacement, then inline it.
+html = html[:script_match.start()] + "<script>\n" + js + "\n</script>" + html[script_match.end():]
 style_match = re.search(
-    r'<link\\b(?=[^>]*\\bhref=["\\']([^"\\']+\\.css(?:\\?[^"\\']*)?)["\\'])[^>]*>',
+    r"""<link\b(?=[^>]*\bhref=["']([^"']+\.css(?:\?[^"']*)?)["'])[^>]*>""",
     html,
     flags=re.IGNORECASE,
 )
 if not style_match:
     raise SystemExit("Tag stylesheet desapareceu durante a transformação.")
-html = html[:style_match.start()] + "<style>\\n" + css + "\\n</style>" + html[style_match.end():]
+html = html[:style_match.start()] + "<style>\n" + css + "\n</style>" + html[style_match.end():]
 
-if re.search(r'<script\\b[^>]*\\bsrc=', html, flags=re.IGNORECASE):
+if re.search(r"<script\b[^>]*\bsrc=", html, flags=re.IGNORECASE):
     raise SystemExit("Ainda há script externo no HTML final.")
-if re.search(r'<link\\b[^>]*\\brel=["\\']stylesheet["\\'][^>]*>', html, flags=re.IGNORECASE):
+if re.search(r"""<link\b[^>]*\brel=["']stylesheet["'][^>]*>""", html, flags=re.IGNORECASE):
     raise SystemExit("Ainda há CSS externo no HTML final.")
 
 html_path.write_text(html, encoding="utf-8")
