@@ -394,7 +394,7 @@ private fun SpikeEditorWorkspace(
 
     fun inspectEditor(view: android.webkit.WebView, attemptsRemaining: Int) {
         view.evaluateJavascript(
-            "(function(){if(window.spikeEditorReady===true && window.spikeWorkspace)return 'READY';if(window.spikeEditorError)return 'ERROR';return 'WAIT';})()"
+            "(function(){if(window.spikeEditorError)return 'ERROR';if(window.spikeEditorReady===true && window.spikeWorkspace && window.spikeEditorDiagnostics){var d=window.spikeEditorDiagnostics();return d.workspace.width>0 && d.workspace.height>0 && d.svg && d.svg.width>0 && d.svg.height>0 && d.toolbox && d.toolbox.height>0 ? 'READY' : 'WAIT';}return 'WAIT';})()"
         ) { raw ->
             when (raw?.trim('"')) {
                 "READY" -> {
@@ -421,7 +421,7 @@ private fun SpikeEditorWorkspace(
                         ready = false
                         webViewStatus = "Página aberta, mas Scratch Blocks não respondeu"
                         view.evaluateJavascript(
-                            "JSON.stringify({href:location.href,title:document.title,ready:window.spikeEditorReady===true,jsError:window.spikeEditorError||null,workspace:!!window.spikeWorkspace,svg:!!document.querySelector('.blocklySvg'),scripts:Array.from(document.scripts).map(s=>({src:s.src,type:s.type})),body:document.body?document.body.innerText.slice(0,500):null})"
+                            "JSON.stringify({href:location.href,title:document.title,ready:window.spikeEditorReady===true,jsError:window.spikeEditorError||null,render:window.spikeEditorDiagnostics?window.spikeEditorDiagnostics():null,body:document.body?document.body.innerText.slice(0,500):null})"
                         ) { diagnostic ->
                             editorError = "Diagnóstico do WebView: ${diagnostic ?: "JavaScript sem resposta"}"
                             android.util.Log.e("SpikeAcademyBlocks", editorError)
