@@ -1471,7 +1471,7 @@ fun ProgressiveSpikeLesson(
                     LessonSectionLabel("PARTE 4 · CORRIJA O PROGRAMA", pink)
                     Text("Coloque as etapas na ordem correta", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                     Text("Reorganize este roteiro embaralhado para que a lógica do módulo funcione.", color = muted, fontSize = 13.sp)
-                    lesson.practiceSteps.forEachIndexed { position, stepIndex ->
+                    practiceOrder.forEachIndexed { position, stepIndex ->
                         Row(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(12.dp)).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("%02d".format(position + 1), color = pink, fontWeight = FontWeight.ExtraBold)
                             Spacer(Modifier.width(8.dp))
