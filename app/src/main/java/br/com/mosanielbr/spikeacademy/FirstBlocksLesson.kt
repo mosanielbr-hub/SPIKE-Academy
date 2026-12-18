@@ -389,15 +389,6 @@ private fun SpikeEditorWorkspace(
     var ready by remember { mutableStateOf(false) }
     var editorError by remember { mutableStateOf("") }
 
-    val assetLoader = remember {
-        androidx.webkit.WebViewAssetLoader.Builder()
-            .addPathHandler(
-                "/assets/",
-                androidx.webkit.WebViewAssetLoader.AssetsPathHandler(context)
-            )
-            .build()
-    }
-
     fun inspectEditor(view: android.webkit.WebView, attemptsRemaining: Int) {
         view.evaluateJavascript(
             "(function(){if(window.spikeEditorReady===true && window.spikeWorkspace)return 'READY';if(window.spikeEditorError)return 'ERROR';return 'WAIT';})()"
@@ -472,8 +463,10 @@ private fun SpikeEditorWorkspace(
                 android.webkit.WebView(ctx).apply {
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
-                    settings.allowFileAccess = false
+                    settings.allowFileAccess = true
                     settings.allowContentAccess = false
+                    settings.allowFileAccessFromFileURLs = true
+                    settings.allowUniversalAccessFromFileURLs = false
                     settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
                     settings.useWideViewPort = true
                     settings.loadWithOverviewMode = true
@@ -496,20 +489,31 @@ private fun SpikeEditorWorkspace(
                         }
                     }
 
-                    webViewClient = object : androidx.webkit.WebViewClientCompat() {
-                        override fun shouldInterceptRequest(
+                    webViewClient = object : android.webkit.WebViewClient() {
+                        override fun shouldOverrideUrlLoading(
                             view: android.webkit.WebView,
                             request: android.webkit.WebResourceRequest
-                        ): android.webkit.WebResourceResponse? {
-                            return assetLoader.shouldInterceptRequest(request.url)
+                        ): Boolean {
+                            // This editor is entirely local. Never navigate to arbitrary network URLs.
+                            val url = request.url.toString()
+                            return !url.startsWith("file:///android_asset/spike-editor/")
                         }
 
-                        @Suppress("DEPRECATION")
-                        override fun shouldInterceptRequest(
+                        override fun onReceivedError(
                             view: android.webkit.WebView,
-                            url: String
-                        ): android.webkit.WebResourceResponse? {
-                            return assetLoader.shouldInterceptRequest(android.net.Uri.parse(url))
+                            request: android.webkit.WebResourceRequest,
+                            error: android.webkit.WebResourceError
+                        ) {
+                            if (request.isForMainFrame) {
+                                ready = false
+                                editorError = "Falha ao abrir o editor: ${error.description} (código ${error.errorCode})"
+                                android.util.Log.e("SpikeAcademyBlocks", "${editorError}; URL=${request.url}")
+                            } else {
+                                android.util.Log.e(
+                                    "SpikeAcademyBlocks",
+                                    "Falha em recurso local: ${request.url} — ${error.description}"
+                                )
+                            }
                         }
 
                         override fun onReceivedHttpError(
@@ -518,7 +522,7 @@ private fun SpikeEditorWorkspace(
                             response: android.webkit.WebResourceResponse
                         ) {
                             if (response.statusCode >= 400) {
-                                val detail = "Recurso não encontrado (HTTP ${response.statusCode}): ${request.url}"
+                                val detail = "Recurso local não encontrado (HTTP ${response.statusCode}): ${request.url}"
                                 editorError = detail
                                 android.util.Log.e("SpikeAcademyBlocks", detail)
                             }
@@ -531,33 +535,43 @@ private fun SpikeEditorWorkspace(
                         ) {
                             ready = false
                             editorError = ""
-                            android.util.Log.i("SpikeAcademyBlocks", "Iniciando navegação: $url")
+                            android.util.Log.i("SpikeAcademyBlocks", "Iniciando navegação local: $url")
                         }
 
                         override fun onPageFinished(view: android.webkit.WebView, url: String) {
-                            android.util.Log.i("SpikeAcademyBlocks", "Página local carregada: $url")
+                            android.util.Log.i("SpikeAcademyBlocks", "HTML local carregado: $url")
                             inspectEditor(view, 40)
+                        }
+
+                        override fun onRenderProcessGone(
+                            view: android.webkit.WebView,
+                            detail: android.webkit.RenderProcessGoneDetail
+                        ): Boolean {
+                            ready = false
+                            editorError = "O processo gráfico do WebView foi encerrado. O editor excedeu os recursos disponíveis."
+                            android.util.Log.e("SpikeAcademyBlocks", editorError)
+                            return true
                         }
                     }
 
                     editor = this
-                    loadUrl("https://appassets.androidplatform.net/assets/spike-editor/index.html")
+                    loadUrl("file:///android_asset/spike-editor/index.html")
 
                     // Do not depend on onPageFinished: a blocked module request can prevent it
                     // from becoming useful as a startup watchdog on some WebView versions.
                     postDelayed({
                         if (!ready && editorError.isBlank()) {
                             evaluateJavascript(
-                                "(function(){return [document.readyState,location.href,'workspace='+!!window.spikeWorkspace,'svg='+!!document.querySelector('.blocklySvg'),'jsError='+(window.spikeEditorError||'none'),'scripts='+Array.from(document.scripts).map(s=>s.src).join(',')].join(' | ')})()"
+                                "(function(){return [document.readyState,location.href,'workspace='+!!window.spikeWorkspace,'svg='+!!document.querySelector('.blocklySvg'),'jsError='+(window.spikeEditorError||'none'),'body='+(document.body?.innerText||'').slice(0,180)].join(' | ')})()"
                             ) { diagnostic ->
                                 if (!ready && editorError.isBlank()) {
-                                    editorError = "O WebView não concluiu a inicialização em 12 segundos. " +
-                                        (diagnostic?.trim('"') ?: "Sem resposta do JavaScript.")
+                                    editorError = "O WebView abriu o HTML, mas o editor não iniciou: " +
+                                        (diagnostic?.trim('"') ?: "sem resposta JavaScript")
                                     android.util.Log.e("SpikeAcademyBlocks", editorError)
                                 }
                             }
                         }
-                    }, 12_000L)
+                    }, 10_000L)
                 }
             },
             update = { editor = it }
