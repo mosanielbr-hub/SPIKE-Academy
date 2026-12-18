@@ -1052,3 +1052,437 @@ private fun DraggableLessonBlock(
             .background(if (wrong) Color(0xFFE34B4B) else block.color, RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp)))
     }
 }
+
+
+
+private data class ProgressiveLessonQuestion(
+    val prompt: String,
+    val answers: List<String>,
+    val correct: Int,
+    val explanation: String
+)
+
+private data class ProgressiveLessonContent(
+    val id: String,
+    val number: String,
+    val title: String,
+    val subtitle: String,
+    val introduction: String,
+    val concepts: List<Pair<String, String>>,
+    val exampleTitle: String,
+    val exampleDescription: String,
+    val exampleSteps: List<Pair<String, String>>,
+    val questions: List<ProgressiveLessonQuestion>,
+    val practiceTitle: String,
+    val practiceDescription: String,
+    val practiceSteps: List<Pair<String, String>>,
+    val practiceInitialOrder: List<Int>
+)
+
+private val progressiveLessons = listOf(
+    ProgressiveLessonContent(
+        id = "u1_l2", number = "02", title = "Motores e movimento",
+        subtitle = "Controle velocidade, direção e deslocamento",
+        introduction = "Os motores do SPIKE Prime transformam comandos do programa em movimento. Para controlar esse movimento com precisão, você precisa entender a porta usada, a velocidade, o sentido de rotação e como definir quando o motor deve parar.",
+        concepts = listOf(
+            "Portas do Hub" to "Os motores são conectados às portas identificadas por letras (A–F). O programa precisa comandar a mesma porta em que o motor está conectado.",
+            "Velocidade" to "A velocidade é configurada em porcentagem. Valores maiores fazem o motor girar mais rápido; valores menores produzem um movimento mais lento. A carga mecânica também influencia o resultado real.",
+            "Direção e sentido" to "O sentido de rotação determina para que lado o eixo gira. Em um robô com dois motores, a combinação dos sentidos é importante para andar em linha reta ou fazer curvas.",
+            "Tempo, rotações e graus" to "Um motor pode funcionar continuamente ou executar uma quantidade definida de tempo, rotações ou graus. Use uma duração definida quando precisar de movimentos repetíveis.",
+            "Parada" to "Ao terminar uma ação, escolha o comportamento de parada adequado. Não confunda parar o motor com apenas definir uma velocidade baixa."
+        ),
+        exampleTitle = "Movimento controlado de um mecanismo",
+        exampleDescription = "Imagine uma garra simples que precisa girar meia volta, sem continuar se movendo depois da ação.",
+        exampleSteps = listOf(
+            "Quando o programa iniciar" to "Dispara a sequência uma vez.",
+            "Definir velocidade do motor A para 30%" to "Usa uma velocidade moderada para o mecanismo.",
+            "Girar o motor A por 180°" to "Executa meia volta com quantidade definida.",
+            "Aguardar a conclusão do movimento" to "Evita iniciar a próxima ação antes do término.",
+            "Parar o motor A" to "Encerra o movimento explicitamente."
+        ),
+        questions = listOf(
+            ProgressiveLessonQuestion("Um motor está conectado à porta C. Qual porta deve ser selecionada no comando?", listOf("A", "B", "C", "F"), 2, "O comando deve apontar para a mesma porta física em que o motor está conectado."),
+            ProgressiveLessonQuestion("O que muda ao aumentar a velocidade de 30% para 70%?", listOf("O motor tende a girar mais rápido", "O motor troca de porta", "O programa passa a repetir sozinho", "O sensor deixa de funcionar"), 0, "A porcentagem configura a velocidade solicitada ao motor. O resultado pode variar conforme a carga."),
+            ProgressiveLessonQuestion("Quando você precisa de uma meia volta controlada, qual parâmetro é mais adequado?", listOf("180 graus", "10 segundos obrigatoriamente", "100% de velocidade", "Porta A–F aleatória"), 0, "180° representa meia rotação. A velocidade e a porta são configurações diferentes.")
+        ),
+        practiceTitle = "Programe uma rotação precisa",
+        practiceDescription = "Organize os comandos para o motor A executar meia volta em velocidade moderada e finalizar a ação.",
+        practiceSteps = listOf(
+            "Evento: quando o programa iniciar",
+            "Configurar a velocidade do motor A para 30%",
+            "Girar o motor A por 180°",
+            "Aguardar o movimento terminar",
+            "Parar o motor A"
+        ),
+        practiceInitialOrder = listOf(0, 2, 1, 4, 3)
+    ),
+    ProgressiveLessonContent(
+        id = "u1_l3", number = "03", title = "Sensores",
+        subtitle = "Faça o robô perceber e responder ao ambiente",
+        introduction = "Um robô autônomo precisa obter informações do ambiente. Os sensores do SPIKE Prime medem grandezas físicas e entregam valores que o programa pode consultar para tomar decisões. Sensor não é um comando de movimento: ele fornece informação para a lógica do programa.",
+        concepts = listOf(
+            "Sensor de cor" to "Pode detectar cores e medir a intensidade da luz refletida. A leitura depende da distância, da iluminação e da superfície. Use-o para seguir linhas ou reconhecer superfícies.",
+            "Sensor de distância" to "Mede a distância até um objeto à frente. É útil para detectar obstáculos, mas a leitura pode variar conforme o formato e o material do objeto.",
+            "Sensor de força" to "Detecta quando o botão é pressionado e pode medir a força aplicada. É útil para iniciar ações por interação física.",
+            "Sensor de movimento do Hub" to "O Hub possui sensores internos que permitem detectar inclinação, orientação e movimento. Esses dados ajudam em projetos que precisam reconhecer a posição do robô.",
+            "Leitura e decisão" to "O valor do sensor só altera o comportamento quando o programa consulta essa leitura, por exemplo em uma condição ou em um bloco de espera até que algo aconteça."
+        ),
+        exampleTitle = "Parar antes de bater em um obstáculo",
+        exampleDescription = "O robô avança enquanto o caminho está livre. Quando o sensor de distância identifica um objeto próximo, o programa interrompe os motores.",
+        exampleSteps = listOf(
+            "Quando o programa iniciar" to "Inicia o controle do robô.",
+            "Definir velocidade dos motores" to "Escolhe uma velocidade segura.",
+            "Iniciar os motores de movimento" to "O robô começa a avançar.",
+            "Esperar até a distância ser menor que 10 cm" to "O programa consulta o sensor até a condição ser verdadeira.",
+            "Parar os motores" to "O robô interrompe o avanço ao detectar proximidade."
+        ),
+        questions = listOf(
+            ProgressiveLessonQuestion("Qual sensor é mais adequado para detectar um obstáculo à frente?", listOf("Sensor de cor", "Sensor de distância", "Sensor de força", "Alto-falante do Hub"), 1, "O sensor de distância mede a separação entre o robô e um objeto."),
+            ProgressiveLessonQuestion("O sensor de cor pode ser usado para seguir uma linha porque consegue:", listOf("Medir luz refletida e reconhecer cores", "Aumentar a potência do motor", "Armazenar o programa", "Medir a força no botão"), 0, "A leitura de cor ou luz refletida permite diferenciar a linha do piso."),
+            ProgressiveLessonQuestion("Por que usar 'esperar até distância menor que 10 cm' em vez de apenas esperar 2 segundos?", listOf("Porque a condição depende da leitura real do ambiente", "Porque o sensor controla diretamente o motor", "Porque 2 segundos apagam a leitura", "Porque o Hub não aceita tempo"), 0, "A espera condicional acompanha o ambiente. O tempo fixo não garante que o obstáculo esteja naquela distância.")
+        ),
+        practiceTitle = "Crie uma proteção contra obstáculos",
+        practiceDescription = "Organize a sequência para o robô avançar e parar quando o objeto estiver a menos de 10 cm.",
+        practiceSteps = listOf(
+            "Quando o programa iniciar",
+            "Definir velocidade dos motores em 35%",
+            "Iniciar os motores para avançar",
+            "Esperar até o sensor de distância indicar menos de 10 cm",
+            "Parar os motores"
+        ),
+        practiceInitialOrder = listOf(0, 2, 1, 4, 3)
+    ),
+    ProgressiveLessonContent(
+        id = "u1_l4", number = "04", title = "Estruturas de controle",
+        subtitle = "Use condições e repetições para criar comportamento",
+        introduction = "Até aqui, os programas executaram comandos em sequência. Estruturas de controle mudam esse fluxo: condições escolhem caminhos diferentes e repetições executam instruções várias vezes. Elas são essenciais para que o robô reaja ao que acontece durante a execução.",
+        concepts = listOf(
+            "Se (if)" to "Executa os comandos internos somente quando uma condição é verdadeira. Exemplo: se o sensor detectar preto, corrigir a direção.",
+            "Se / senão (if / else)" to "Escolhe entre dois caminhos. Se a condição for verdadeira executa um bloco; caso contrário, executa o caminho alternativo.",
+            "Repetir N vezes" to "Executa o conteúdo interno uma quantidade definida de vezes. É indicado quando você sabe quantas repetições deseja.",
+            "Para sempre" to "Mantém os comandos internos em execução contínua enquanto o programa estiver ativo. É comum em robôs que precisam monitorar sensores constantemente.",
+            "Esperar até" to "Pausa o fluxo até uma condição se tornar verdadeira. Diferentemente de uma espera por segundos, depende de uma leitura ou evento."
+        ),
+        exampleTitle = "Reagir à cor do piso",
+        exampleDescription = "O robô verifica continuamente o sensor de cor. Ao encontrar a linha escura, executa uma correção; caso contrário, continua avançando.",
+        exampleSteps = listOf(
+            "Quando o programa iniciar" to "Inicia o algoritmo.",
+            "Para sempre" to "Mantém a verificação ativa.",
+            "Se o sensor de cor detectar preto" to "Avalia a leitura atual do sensor.",
+            "Corrigir a direção para acompanhar a linha" to "Executa a ação quando a condição é verdadeira.",
+            "Senão: continuar avançando" to "Executa o caminho alternativo quando a condição é falsa."
+        ),
+        questions = listOf(
+            ProgressiveLessonQuestion("Qual estrutura mantém a verificação do sensor acontecendo continuamente?", listOf("Repetir 3 vezes", "Para sempre", "Esperar 2 segundos", "Parar motor"), 1, "O laço para sempre repete os comandos internos continuamente até a execução ser interrompida."),
+            ProgressiveLessonQuestion("O que acontece no bloco 'se / senão' quando a condição é falsa?", listOf("O programa sempre reinicia", "O caminho do 'senão' é executado", "O Hub desliga", "O bloco é ignorado junto com o restante do programa"), 1, "O 'senão' define o caminho alternativo para quando a condição não é verdadeira."),
+            ProgressiveLessonQuestion("Quando você sabe que uma ação deve acontecer exatamente cinco vezes, qual estrutura é mais adequada?", listOf("Para sempre", "Se", "Repetir 5 vezes", "Esperar até"), 2, "Repetir N vezes executa o conteúdo interno a quantidade definida.")
+        ),
+        practiceTitle = "Monte uma decisão com repetição",
+        practiceDescription = "Organize a lógica para verificar continuamente a cor do piso e escolher uma ação conforme a leitura.",
+        practiceSteps = listOf(
+            "Quando o programa iniciar",
+            "Entrar no laço 'para sempre'",
+            "Verificar se o sensor de cor detecta preto",
+            "Se verdadeiro: corrigir a direção",
+            "Senão: continuar avançando"
+        ),
+        practiceInitialOrder = listOf(0, 2, 1, 4, 3)
+    ),
+    ProgressiveLessonContent(
+        id = "u1_l5", number = "05", title = "Dados e organização",
+        subtitle = "Use variáveis, operadores e funções",
+        introduction = "Programas maiores ficam difíceis de manter quando toda informação e toda ação ficam repetidas em vários lugares. Variáveis guardam valores, operadores calculam ou comparam informações e funções (meus blocos) agrupam comandos que podem ser reutilizados.",
+        concepts = listOf(
+            "Variáveis" to "Uma variável guarda um dado que pode mudar durante o programa, como pontuação, número de voltas ou velocidade desejada. Dê nomes que indiquem o que o valor representa.",
+            "Definir e alterar" to "Definir uma variável substitui seu valor atual. Alterar uma variável soma ou subtrai uma quantidade do valor que ela já possui.",
+            "Operadores matemáticos" to "Adição, subtração, multiplicação e divisão permitem calcular novos valores. Por exemplo, somar 1 ao contador a cada volta concluída.",
+            "Operadores de comparação e lógica" to "Comparações como igual, maior que e menor que produzem verdadeiro ou falso. Operadores E e OU combinam condições para decisões mais específicas.",
+            "Meus Blocos (funções)" to "Permitem criar um conjunto nomeado de comandos e chamá-lo em diferentes partes do programa. Use funções para evitar repetir sequências e separar tarefas."
+        ),
+        exampleTitle = "Contar três voltas",
+        exampleDescription = "O programa mantém um contador. A cada volta, soma 1. Quando o contador chega a 3, a condição é verdadeira e o robô encerra a atividade.",
+        exampleSteps = listOf(
+            "Definir variável voltas = 0" to "Inicializa o contador antes da repetição.",
+            "Repetir até voltas = 3" to "A condição determina quando a repetição deve terminar.",
+            "Executar uma volta do percurso" to "Realiza a tarefa que será contada.",
+            "Alterar voltas por 1" to "Atualiza o valor armazenado na variável.",
+            "Chamar o bloco 'parar robô'" to "Uma função agrupa os comandos de encerramento e pode ser reutilizada."
+        ),
+        questions = listOf(
+            ProgressiveLessonQuestion("Qual é a finalidade de uma variável chamada 'voltas'?", listOf("Guardar a quantidade de voltas concluídas", "Ligar diretamente o motor", "Detectar a cor do piso", "Substituir o Hub"), 0, "A variável armazena um valor que pode ser consultado e atualizado durante o programa."),
+            ProgressiveLessonQuestion("Qual comando aumenta um contador que atualmente vale 2 em mais 1?", listOf("Definir contador para 1", "Alterar contador por 1", "Apagar contador", "Comparar contador com 1"), 1, "Alterar por 1 soma uma unidade ao valor atual. O contador passa de 2 para 3."),
+            ProgressiveLessonQuestion("Por que criar um bloco próprio chamado 'parar robô'?", listOf("Para reutilizar uma sequência de comandos sem repeti-la manualmente", "Para aumentar a memória do Hub", "Para transformar variável em sensor", "Para impedir o uso de condições"), 0, "Meus Blocos agrupam comandos em uma função reutilizável e deixam o programa mais organizado.")
+        ),
+        practiceTitle = "Conte voltas e finalize a missão",
+        practiceDescription = "Organize os comandos para iniciar um contador, executar três voltas, atualizar o valor e encerrar usando uma função.",
+        practiceSteps = listOf(
+            "Definir variável voltas = 0",
+            "Repetir até voltas = 3",
+            "Executar uma volta do percurso",
+            "Alterar voltas por 1",
+            "Chamar o bloco próprio 'parar robô'"
+        ),
+        practiceInitialOrder = listOf(0, 2, 1, 4, 3)
+    )
+)
+
+@Composable
+fun ProgressiveSpikeLesson(
+    lessonNumber: Int,
+    isDark: Boolean,
+    userName: String,
+    alreadyCompleted: Boolean,
+    onBack: () -> Unit,
+    onCompleted: () -> Unit
+) {
+    val lesson = progressiveLessons.firstOrNull { it.number.toInt() == lessonNumber } ?: return
+    val bg = if (isDark) Color(0xFF101827) else Color.White
+    val panel = if (isDark) Color(0xFF192438) else Color(0xFFF1F7FB)
+    val text = if (isDark) Color(0xFFF4F7FC) else Color(0xFF172B45)
+    val muted = if (isDark) Color(0xFFAAB8CC) else Color(0xFF65758B)
+    val accent = if (isDark) Color(0xFF42D7E8) else Color(0xFF159CC7)
+    val pink = if (isDark) Color(0xFFA855F7) else Color(0xFFE5008A)
+    val green = Color(0xFF20A66A)
+    val red = Color(0xFFE34B4B)
+    val ctx = LocalContext.current
+    val prefs = remember(lesson.id) { ctx.getSharedPreferences("spike_academy_lesson_progress", Context.MODE_PRIVATE) }
+    var stage by remember(lesson.id) {
+        mutableStateOf(if (alreadyCompleted) 4 else prefs.getInt("${lesson.id}_stage", 0).coerceIn(0, 4))
+    }
+    var questionIndex by remember(lesson.id) {
+        mutableStateOf(prefs.getInt("${lesson.id}_question", 0).coerceIn(0, lesson.questions.lastIndex))
+    }
+    var selectedAnswer by remember(lesson.id) { mutableStateOf<Int?>(null) }
+    var answerChecked by remember(lesson.id) { mutableStateOf(false) }
+    var practiceChecked by remember(lesson.id) { mutableStateOf(false) }
+    var practicePassed by remember(lesson.id) { mutableStateOf(false) }
+    var practiceOrder by remember(lesson.id) {
+        mutableStateOf(lesson.practiceInitialOrder.toList())
+    }
+    var practiceMessage by remember(lesson.id) { mutableStateOf("") }
+
+    SideEffect {
+        prefs.edit()
+            .putInt("${lesson.id}_stage", stage)
+            .putInt("${lesson.id}_question", questionIndex)
+            .apply()
+    }
+    val correctAnswer = selectedAnswer == lesson.questions[questionIndex].correct
+    val correctOrder = practiceOrder == lesson.practiceSteps.indices.toList()
+
+    Column(Modifier.fillMaxSize().background(bg)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onBack) { Text("← VOLTAR", color = accent, fontWeight = FontWeight.Bold) }
+                Spacer(Modifier.weight(1f))
+                Text("LIÇÃO ${lesson.number}", color = muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+            Text(lesson.title, color = text, fontSize = 25.sp, fontWeight = FontWeight.Black)
+            Text(lesson.subtitle, color = muted, fontSize = 13.sp)
+            Spacer(Modifier.height(12.dp))
+            LinearProgressIndicator(
+                progress = { (stage + 1) / 5f },
+                modifier = Modifier.fillMaxWidth().height(6.dp),
+                color = pink,
+                trackColor = panel
+            )
+            Spacer(Modifier.height(7.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                listOf("Entender", "Exemplo", "Quiz", "Praticar", "Concluída").forEachIndexed { index, label ->
+                    Text(label, color = if (stage == index) pink else muted, fontSize = 9.sp, fontWeight = if (stage == index) FontWeight.Bold else FontWeight.Normal)
+                }
+            }
+        }
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            when (stage) {
+                0 -> {
+                    LessonSectionLabel("PARTE 1 · CONCEITOS", pink)
+                    Text(lesson.introduction, color = muted, fontSize = 14.sp, lineHeight = 22.sp)
+                    lesson.concepts.forEachIndexed { index, item ->
+                        LessonNote("${index + 1}. ${item.first}", item.second, accent, panel, text)
+                    }
+                    LessonNote("Antes de avançar", "Leia os conceitos e pense em como eles aparecem em um robô real. Na próxima etapa você verá uma sequência completa aplicada a uma situação.", pink, panel, text)
+                }
+                1 -> {
+                    LessonSectionLabel("PARTE 2 · EXEMPLO APLICADO", pink)
+                    Text(lesson.exampleTitle, color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(lesson.exampleDescription, color = muted, fontSize = 14.sp, lineHeight = 21.sp)
+                    lesson.exampleSteps.forEachIndexed { index, step ->
+                        Card(colors = CardDefaults.cardColors(containerColor = panel)) {
+                            Column(Modifier.fillMaxWidth().padding(13.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text("%02d".format(index + 1), color = pink, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                                    Spacer(Modifier.width(9.dp))
+                                    Text(step.first, color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Spacer(Modifier.height(5.dp))
+                                Text(step.second, color = muted, fontSize = 12.sp, lineHeight = 18.sp)
+                            }
+                        }
+                    }
+                    LessonNote("Observe a lógica", "A ordem dos comandos importa. Identifique quais blocos iniciam a execução, quais consultam ou alteram algo e qual comando encerra a ação.", accent, panel, text)
+                }
+                2 -> {
+                    val q = lesson.questions[questionIndex]
+                    LessonSectionLabel("PARTE 3 · VERIFIQUE O APRENDIZADO", pink)
+                    Text("Quiz da lição", color = text, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Responda às três perguntas. É necessário acertar cada uma para avançar.", color = muted, fontSize = 13.sp)
+                    Card(colors = CardDefaults.cardColors(containerColor = panel)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                            Text("PERGUNTA ${questionIndex + 1} DE ${lesson.questions.size}", color = pink, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                            Spacer(Modifier.height(8.dp))
+                            Text(q.prompt, color = text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(8.dp))
+                            q.answers.forEachIndexed { index, answer ->
+                                Row(
+                                    Modifier.fillMaxWidth().clickable(enabled = !answerChecked) { selectedAnswer = index }.padding(vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    RadioButton(selected = selectedAnswer == index, onClick = { if (!answerChecked) selectedAnswer = index }, enabled = !answerChecked)
+                                    Text(answer, color = text, fontSize = 13.sp, lineHeight = 18.sp)
+                                }
+                            }
+                            if (answerChecked) {
+                                Text(if (correctAnswer) "Resposta correta!" else "Não é essa ainda. Revise e tente novamente.", color = if (correctAnswer) green else red, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(q.explanation, color = muted, fontSize = 12.sp, lineHeight = 18.sp)
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            if (!answerChecked) {
+                                Button(onClick = { if (selectedAnswer != null) answerChecked = true }, enabled = selectedAnswer != null, colors = ButtonDefaults.buttonColors(containerColor = accent)) {
+                                    Text("CONFERIR RESPOSTA")
+                                }
+                            } else if (correctAnswer) {
+                                Button(onClick = {
+                                    if (questionIndex == lesson.questions.lastIndex) {
+                                        stage = 3
+                                        selectedAnswer = null
+                                        answerChecked = false
+                                    } else {
+                                        questionIndex += 1
+                                        selectedAnswer = null
+                                        answerChecked = false
+                                    }
+                                }, colors = ButtonDefaults.buttonColors(containerColor = accent)) {
+                                    Text(if (questionIndex == lesson.questions.lastIndex) "IR PARA A PRÁTICA" else "PRÓXIMA PERGUNTA")
+                                }
+                            } else {
+                                TextButton(onClick = { selectedAnswer = null; answerChecked = false }) { Text("TENTAR NOVAMENTE", color = pink) }
+                            }
+                        }
+                    }
+                }
+                3 -> {
+                    LessonSectionLabel("PARTE 4 · ATIVIDADE PRÁTICA", pink)
+                    Text(lesson.practiceTitle, color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(lesson.practiceDescription, color = muted, fontSize = 13.sp, lineHeight = 20.sp)
+                    Text("Use as setas para reorganizar os blocos. Depois confira a sequência.", color = muted, fontSize = 12.sp)
+                    practiceOrder.forEachIndexed { position, stepIndex ->
+                        Card(colors = CardDefaults.cardColors(containerColor = if (practiceChecked && !correctOrder) panel else panel)) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("%02d".format(position + 1), color = pink, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                                Spacer(Modifier.width(10.dp))
+                                Text(lesson.practiceSteps[stepIndex], color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    TextButton(
+                                        onClick = {
+                                            if (position > 0) {
+                                                val mutable = practiceOrder.toMutableList()
+                                                val temp = mutable[position - 1]
+                                                mutable[position - 1] = mutable[position]
+                                                mutable[position] = temp
+                                                practiceOrder = mutable
+                                                practiceChecked = false
+                                                practiceMessage = ""
+                                            }
+                                        },
+                                        enabled = position > 0
+                                    ) { Text("↑", color = accent) }
+                                    TextButton(
+                                        onClick = {
+                                            if (position < practiceOrder.lastIndex) {
+                                                val mutable = practiceOrder.toMutableList()
+                                                val temp = mutable[position + 1]
+                                                mutable[position + 1] = mutable[position]
+                                                mutable[position] = temp
+                                                practiceOrder = mutable
+                                                practiceChecked = false
+                                                practiceMessage = ""
+                                            }
+                                        },
+                                        enabled = position < practiceOrder.lastIndex
+                                    ) { Text("↓", color = accent) }
+                                }
+                            }
+                        }
+                    }
+                    Button(onClick = {
+                        practiceChecked = true
+                        if (correctOrder) {
+                            practicePassed = true
+                            practiceMessage = "Sequência correta. Você organizou os comandos e aplicou os conceitos da lição."
+                        } else {
+                            practicePassed = false
+                            practiceMessage = "Ainda há comandos fora de ordem. Revise o exemplo e use as setas para ajustar a sequência."
+                        }
+                    }, colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text("CONFERIR SEQUÊNCIA") }
+                    if (practiceChecked) {
+                        LessonNote(if (correctOrder) "Muito bem!" else "Revise a sequência", practiceMessage, if (correctOrder) green else red, panel, text)
+                    }
+                    if (practicePassed && correctOrder) {
+                        Button(onClick = {
+                            stage = 4
+                            onCompleted()
+                        }, colors = ButtonDefaults.buttonColors(containerColor = green)) {
+                            Text("CONCLUIR LIÇÃO")
+                        }
+                    }
+                }
+                4 -> {
+                    Spacer(Modifier.height(20.dp))
+                    Box(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(22.dp)).padding(24.dp), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Box(Modifier.size(64.dp).background(green, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+                                Text("✓", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black)
+                            }
+                            Text("Lição concluída!", color = text, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                            Text(
+                                if (userName.isBlank()) "Você concluiu esta etapa. Continue praticando para consolidar o aprendizado."
+                                else "Excelente trabalho, ${userName}! Você concluiu esta etapa da trilha SPIKE Prime.",
+                                color = muted, fontSize = 14.sp, lineHeight = 21.sp
+                            )
+                            Text("Você está pronto para avançar para a próxima lição.", color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text("VOLTAR À TRILHA") }
+                            TextButton(onClick = {
+                                stage = 0
+                                questionIndex = 0
+                                selectedAnswer = null
+                                answerChecked = false
+                                practiceChecked = false
+                                practicePassed = false
+                                practiceOrder = lesson.practiceInitialOrder.toList()
+                                practiceMessage = ""
+                            }) { Text("REVER LIÇÃO", color = pink) }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+        }
+        if (stage < 4) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (stage > 0 && stage != 2) {
+                    TextButton(onClick = { stage -= 1 }) { Text("VOLTAR ETAPA", color = muted) }
+                }
+                Spacer(Modifier.weight(1f))
+                if (stage == 0 || stage == 1) {
+                    Button(onClick = { stage += 1 }, colors = ButtonDefaults.buttonColors(containerColor = accent)) {
+                        Text(if (stage == 0) "VER EXEMPLO" else "FAZER QUIZ")
+                    }
+                }
+            }
+        }
+    }
+}
