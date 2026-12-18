@@ -389,8 +389,17 @@ function openSpikeProcedureEditor(mutation, postEditCallback) {
     mutation.setAttribute('warp','false');
     mutation.querySelectorAll('arg').forEach(node=>node.remove());
     args.forEach(a=>{if(a.kind!=='label'&&a.input.value.trim()){const node=document.createElement('arg');node.setAttribute('name',a.input.value.trim());node.setAttribute('type',a.kind==='boolean'?'boolean':'string');node.setAttribute('id',a.id);mutation.appendChild(node);}});
-    close(); postEditCallback(mutation);
-    requestAnimationFrame(()=>workspace.getToolbox()?.forceRerender?.());
+    close();
+    // Scratch cria a definição e seus blocos de chamada de forma assíncrona.
+    // Atualizar a categoria antes de concluir o render deixa "Meus Blocos" vazia.
+    postEditCallback(mutation);
+    ScratchBlocks.renderManagement.finishQueuedRenders().then(() => {
+      const toolbox = workspace.getToolbox();
+      toolbox?.refreshSelection?.();
+      toolbox?.forceRerender?.();
+    }).catch(error => {
+      console.error('[SPIKE Academy] Não foi possível atualizar Meus Blocos:', error);
+    });
   });
   const nameInput=overlay.querySelector('.spike-procedure-name');nameInput.focus();nameInput.select();
 }
