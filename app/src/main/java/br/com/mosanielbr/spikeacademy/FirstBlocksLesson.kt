@@ -424,7 +424,8 @@ private fun SpikeEditorWorkspace(
     objective: String,
     validationProfile: String = "lesson1",
     onExit: () -> Unit,
-    onVerify: (Boolean) -> Unit
+    onVerify: (Boolean) -> Unit,
+    onAttemptsExhausted: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val editorActivity = context as? Activity
@@ -443,6 +444,8 @@ private fun SpikeEditorWorkspace(
     var loadProgress by remember { mutableStateOf(0) }
     var webViewProvider by remember { mutableStateOf("consultando provedor") }
     var renderDetails by remember { mutableStateOf("") }
+    var verificationAttempts by remember { mutableStateOf(0) }
+    val attemptsRemaining = 3 - verificationAttempts
 
     fun inspectEditor(view: android.webkit.WebView, attemptsRemaining: Int) {
         view.evaluateJavascript(
@@ -790,26 +793,33 @@ private fun SpikeEditorWorkspace(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Button(
-                onClick = {
-                    editor?.evaluateJavascript(
-                        "window.validateSpikeLessonProgram ? window.validateSpikeLessonProgram('${validationProfile}') : false"
-                    ) { result ->
-                        if (result == "true") {
-                            onVerify(true)
-                        } else {
-                            Toast.makeText(
-                                context,
-                                "A sequência ainda não está correta. Confira os blocos e a ordem.",
-                                Toast.LENGTH_LONG
-                            ).show()
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Button(
+                    onClick = {
+                        verificationAttempts += 1
+                        editor?.evaluateJavascript(
+                            "window.validateSpikeLessonProgram ? window.validateSpikeLessonProgram('${validationProfile}') : false"
+                        ) { result ->
+                            if (result == "true") {
+                                onVerify(true)
+                            } else if (verificationAttempts >= 3) {
+                                Toast.makeText(context, "Você utilizou as 3 tentativas. Será necessário refazer o módulo.", Toast.LENGTH_LONG).show()
+                                onAttemptsExhausted()
+                            } else {
+                                Toast.makeText(
+                                    context,
+                                    "Sequência incorreta. Tentativas restantes: ${3 - verificationAttempts}.",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
                         }
-                    }
-                },
-                modifier = Modifier.weight(1f).height(46.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = accent),
-                enabled = ready
-            ) { Text("VERIFICAR", color = if (isDark) Color.White else Color.Black, fontWeight = FontWeight.Bold) }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(46.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = accent),
+                    enabled = ready && verificationAttempts < 3
+                ) { Text("VERIFICAR", color = if (isDark) Color.White else Color.Black, fontWeight = FontWeight.Bold) }
+                Text("Tentativas: $attemptsRemaining/3", color = text, fontSize = 10.sp)
+            }
             TextButton(
                 onClick = {
                     editor?.evaluateJavascript("window.clearSpikeWorkspace && window.clearSpikeWorkspace()", null)
