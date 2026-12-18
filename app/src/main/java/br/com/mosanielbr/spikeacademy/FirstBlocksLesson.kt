@@ -83,8 +83,8 @@ fun FirstBlocksLesson(
 ) {
     val bg = if (isDark) Color(0xFF101827) else Color(0xFFFFFFFF)
     val panel = if (isDark) Color(0xFF192438) else Color(0xFFF1F7FB)
-    val text = if (isDark) Color(0xFFF4F7FC) else Color(0xFF172B45)
-    val muted = if (isDark) Color(0xFFAAB8CC) else Color(0xFF65758B)
+    val text = if (isDark) Color.White else Color.Black
+    val muted = if (isDark) Color(0xFFE0E0E0) else Color(0xFF303030)
     val blue = if (isDark) Color(0xFF42D7E8) else Color(0xFF159CC7)
     val pink = if (isDark) Color(0xFFA855F7) else Color(0xFFE5008A)
     val orange = Color(0xFFE8890C)
@@ -397,7 +397,7 @@ private fun SpikeEditorWorkspace(
 ) {
     val context = LocalContext.current
     val accent = if (isDark) Color(0xFF42D7E8) else Color(0xFF159CC7)
-    val text = if (isDark) Color(0xFFF4F7FC) else Color(0xFF172B45)
+    val text = if (isDark) Color.White else Color.Black
     val panel = if (isDark) Color(0xFF192438) else Color(0xFFF1F7FB)
     var editor by remember { mutableStateOf<android.webkit.WebView?>(null) }
     var ready by remember { mutableStateOf(false) }
@@ -1305,8 +1305,8 @@ fun ProgressiveSpikeLesson(
     val lesson = progressiveLessons.firstOrNull { it.number.toInt() == lessonNumber } ?: return
     val bg = if (isDark) Color(0xFF101827) else Color.White
     val panel = if (isDark) Color(0xFF192438) else Color(0xFFF1F7FB)
-    val text = if (isDark) Color(0xFFF4F7FC) else Color(0xFF172B45)
-    val muted = if (isDark) Color(0xFFAAB8CC) else Color(0xFF65758B)
+    val text = if (isDark) Color.White else Color.Black
+    val muted = if (isDark) Color(0xFFE0E0E0) else Color(0xFF303030)
     val accent = if (isDark) Color(0xFF42D7E8) else Color(0xFF159CC7)
     val pink = if (isDark) Color(0xFFA855F7) else Color(0xFFE5008A)
     val green = Color(0xFF20A66A)
@@ -1314,7 +1314,7 @@ fun ProgressiveSpikeLesson(
     val ctx = LocalContext.current
     val prefs = remember(lesson.id) { ctx.getSharedPreferences("spike_academy_lesson_progress", Context.MODE_PRIVATE) }
     var stage by remember(lesson.id) {
-        mutableStateOf(if (alreadyCompleted) 4 else prefs.getInt("${lesson.id}_stage", 0).coerceIn(0, 4))
+        mutableStateOf(if (alreadyCompleted) 6 else prefs.getInt("${lesson.id}_stage", 0).coerceIn(0, 6))
     }
     var questionIndex by remember(lesson.id) {
         mutableStateOf(prefs.getInt("${lesson.id}_question", 0).coerceIn(0, lesson.questions.lastIndex))
@@ -1328,6 +1328,13 @@ fun ProgressiveSpikeLesson(
     }
     var practiceMessage by remember(lesson.id) { mutableStateOf("") }
     var showProgramming by remember(lesson.id) { mutableStateOf(false) }
+    val trueFalseItems = when (lesson.id) {
+        "u1_l2" -> listOf("A porta selecionada deve corresponder à porta física do motor." to true, "A carga mecânica não influencia a velocidade real." to false, "Uma volta completa corresponde a 360 graus." to true)
+        "u1_l3" -> listOf("O sensor de distância detecta a proximidade de obstáculos." to true, "O sensor decide sozinho qual ação o robô executará." to false, "Um limiar permite comparar uma leitura com um valor definido." to true)
+        "u1_l4" -> listOf("Para sempre repete enquanto o programa estiver ativo." to true, "Repetir 5 vezes é ideal quando a repetição é ilimitada." to false, "Uma condição dentro de um laço pode ser reavaliada." to true)
+        else -> listOf("Uma variável pode armazenar ciclos concluídos." to true, "Alterar uma variável por 1 sempre define seu valor como 1." to false, "Atualizar um contador dentro do laço permite contar cada ciclo." to true)
+    }
+    val tfAnswers = remember(lesson.id) { androidx.compose.runtime.mutableStateMapOf<Int, Boolean>() }
 
     SideEffect {
         prefs.edit()
@@ -1345,7 +1352,7 @@ fun ProgressiveSpikeLesson(
             validationProfile = lesson.validationProfile,
             onExit = { showProgramming = false },
             onVerify = { correct ->
-                if (correct) { showProgramming = false; stage = 4; onCompleted() }
+                if (correct) { showProgramming = false; stage = 6; onCompleted() }
                 else Toast.makeText(ctx, "Ainda faltam blocos da missão. Confira o objetivo e tente novamente.", Toast.LENGTH_LONG).show()
             }
         )
@@ -1361,14 +1368,14 @@ fun ProgressiveSpikeLesson(
             Text(lesson.subtitle, color = muted, fontSize = 13.sp)
             Spacer(Modifier.height(12.dp))
             LinearProgressIndicator(
-                progress = { (stage + 1) / 5f },
+                progress = { (stage + 1) / 7f },
                 modifier = Modifier.fillMaxWidth().height(6.dp),
                 color = pink,
                 trackColor = panel
             )
             Spacer(Modifier.height(7.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                listOf("Entender", "Exemplo", "Quiz", "Praticar", "Concluída").forEachIndexed { index, label ->
+                listOf("Explicação", "Exemplo", "Quiz", "Ordenar", "V/F", "Programar", "Concluída").forEachIndexed { index, label ->
                     Text(label, color = if (stage == index) pink else muted, fontSize = 9.sp, fontWeight = if (stage == index) FontWeight.Bold else FontWeight.Normal)
                 }
             }
@@ -1449,60 +1456,76 @@ fun ProgressiveSpikeLesson(
                     }
                 }
                 3 -> {
-                    LessonSectionLabel("MISSÃO DE PROGRAMAÇÃO", pink)
+                    LessonSectionLabel("PARTE 4 · CORRIJA O PROGRAMA", pink)
+                    Text("Coloque as etapas na ordem correta", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Reorganize este roteiro embaralhado para que a lógica do módulo funcione.", color = muted, fontSize = 13.sp)
+                    lesson.practiceSteps.forEachIndexed { position, stepIndex ->
+                        Row(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(12.dp)).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("%02d".format(position + 1), color = pink, fontWeight = FontWeight.ExtraBold)
+                            Spacer(Modifier.width(8.dp))
+                            Text(lesson.practiceSteps[stepIndex], color = text, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            TextButton(onClick = { if (position > 0) { val v = practiceOrder.toMutableList(); val t = v[position-1]; v[position-1] = v[position]; v[position] = t; practiceOrder = v } }, enabled = position > 0) { Text("↑", color = accent) }
+                            TextButton(onClick = { if (position < practiceOrder.lastIndex) { val v = practiceOrder.toMutableList(); val t = v[position+1]; v[position+1] = v[position]; v[position] = t; practiceOrder = v } }, enabled = position < practiceOrder.lastIndex) { Text("↓", color = accent) }
+                        }
+                    }
+                    if (correctOrder) LessonNote("Sequência correta", "Você organizou a lógica. Agora confira os conceitos.", green, panel, text)
+                }
+                4 -> {
+                    LessonSectionLabel("PARTE 5 · VERDADEIRO OU FALSO", pink)
+                    Text("Confira seu raciocínio", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    trueFalseItems.forEachIndexed { index, item ->
+                        Card(colors = CardDefaults.cardColors(containerColor = panel)) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                                Text(item.first, color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(onClick = { tfAnswers[index] = true }, colors = ButtonDefaults.buttonColors(containerColor = if (tfAnswers[index] == true) accent else panel)) { Text("VERDADEIRO", color = if (tfAnswers[index] == true) Color.White else text) }
+                                    Button(onClick = { tfAnswers[index] = false }, colors = ButtonDefaults.buttonColors(containerColor = if (tfAnswers[index] == false) accent else panel)) { Text("FALSO", color = if (tfAnswers[index] == false) Color.White else text) }
+                                }
+                                if (tfAnswers.containsKey(index)) Text(if (tfAnswers[index] == item.second) "Correto!" else "Resposta incorreta", color = if (tfAnswers[index] == item.second) green else red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    if (tfAnswers.size == trueFalseItems.size && trueFalseItems.indices.all { tfAnswers[it] == trueFalseItems[it].second }) LessonNote("Tudo certo!", "Agora resolva a missão inédita no editor.", green, panel, text)
+                }
+                5 -> {
+                    LessonSectionLabel("PARTE 6 · MISSÃO DE PROGRAMAÇÃO", pink)
                     Text(lesson.practiceTitle, color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                     Text(lesson.practiceDescription, color = muted, fontSize = 13.sp, lineHeight = 19.sp)
                     Card(colors = CardDefaults.cardColors(containerColor = panel)) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("O QUE VOCÊ VAI CONSTRUIR", color = accent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("DESAFIO DO MÓDULO", color = accent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                             Text(lesson.practiceObjective, color = text, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
-                            Text("Arraste os blocos da caixa de ferramentas para o espaço de programação e conecte-os.", color = muted, fontSize = 12.sp)
+                            Text("Construa o programa no editor usando os blocos do SPIKE Prime.", color = muted, fontSize = 12.sp)
                         }
                     }
-                    Button(onClick = { showProgramming = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = accent)) {
-                        Text("ABRIR ÁREA DE PROGRAMAÇÃO  →")
-                    }
+                    Button(onClick = { showProgramming = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text("ABRIR ÁREA DE PROGRAMAÇÃO  →") }
                 }
-                4 -> {
+                6 -> {
                     Spacer(Modifier.height(20.dp))
                     Box(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(22.dp)).padding(24.dp), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Box(Modifier.size(64.dp).background(green, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
-                                Text("✓", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black)
-                            }
-                            Text("Lição concluída!", color = text, fontSize = 23.sp, fontWeight = FontWeight.Black)
-                            Text(
-                                if (userName.isBlank()) "Você concluiu esta etapa. Continue praticando para consolidar o aprendizado."
-                                else "Excelente trabalho, ${userName}! Você concluiu esta etapa da trilha SPIKE Prime.",
-                                color = muted, fontSize = 14.sp, lineHeight = 21.sp
-                            )
-                            Text("Você está pronto para avançar para a próxima lição.", color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                            Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text("VOLTAR À TRILHA") }
-                            TextButton(onClick = {
-                                stage = 0
-                                questionIndex = 0
-                                selectedAnswer = null
-                                answerChecked = false
-                                practiceChecked = false
-                                practicePassed = false
-                                practiceOrder = lesson.practiceInitialOrder.toList()
-                                practiceMessage = ""
-                            }) { Text("REVER LIÇÃO", color = pink) }
+                            Box(Modifier.size(64.dp).background(green, RoundedCornerShape(50)), contentAlignment = Alignment.Center) { Text("✓", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black) }
+                            Text("PARABÉNS!", color = green, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("Módulo " + lesson.number + " concluído!", color = text, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                            Text("Você concluiu " + lesson.title + ".", color = muted, fontSize = 14.sp, lineHeight = 21.sp)
+                            val nextLesson = progressiveLessons.firstOrNull { it.number.toInt() == lesson.number.toInt() + 1 }
+                            Text(if (nextLesson != null) "PRÓXIMA LIÇÃO: " + nextLesson.number + " · " + nextLesson.title else "Você concluiu os cinco módulos introdutórios!", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text(if (nextLesson != null) "CONTINUAR PARA A PRÓXIMA LIÇÃO" else "VOLTAR À TRILHA") }
                         }
                     }
                 }
             }
             Spacer(Modifier.height(20.dp))
         }
-        if (stage < 4) {
+        if (stage < 6) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (stage > 0 && stage != 2) {
                     TextButton(onClick = { stage -= 1 }) { Text("VOLTAR ETAPA", color = muted) }
                 }
                 Spacer(Modifier.weight(1f))
-                if (stage == 0 || stage == 1) {
+                if (stage == 0 || stage == 1 || (stage == 3 && correctOrder) || (stage == 4 && tfAnswers.size == trueFalseItems.size && trueFalseItems.indices.all { tfAnswers[it] == trueFalseItems[it].second })) {
                     Button(onClick = { stage += 1 }, colors = ButtonDefaults.buttonColors(containerColor = accent)) {
-                        Text(if (stage == 0) "VER EXEMPLO" else "FAZER QUIZ")
+                        Text(when (stage) { 0 -> "VER EXEMPLO"; 1 -> "FAZER QUIZ"; 3 -> "CONTINUAR"; else -> "ABRIR MISSÃO" })
                     }
                 }
             }
