@@ -40,8 +40,8 @@ const dropdown = (items) => new ScratchBlocks.FieldDropdown(items);
 
 define('spike_motor_run', function () {
   this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT')
-    .appendField('executar').appendField(dropdown([['↻','CW'],['↺','CCW']]),'DIR')
-    .appendField('por').appendField(field('POWER',50,0,100),'POWER').appendField('%');
+    .appendField('executar').appendField(dropdown([['↻','CW'],['↺','CCW']]),'DIR');
+  this.appendValueInput('POWER').setCheck(null).appendField('por').appendField('%');
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#0F9ED5');
 });
 define('spike_motor_start', function () {
@@ -53,7 +53,8 @@ define('spike_motor_stop', function () {
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#0F9ED5');
 });
 define('spike_motor_speed', function () {
-  this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT').appendField('definir velocidade para').appendField(field('SPEED',75,0,100),'SPEED').appendField('%');
+  this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT').appendField('definir velocidade para');
+  this.appendValueInput('SPEED').setCheck(null).appendField('%');
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#0F9ED5');
 });
 define('spike_motor_position', function () {
@@ -65,7 +66,8 @@ define('spike_motor_velocity', function () {
   this.setOutput(true,'Number'); this.setColour('#0F9ED5');
 });
 define('spike_move', function () {
-  this.appendDummyInput().appendField('mover').appendField(dropdown([['↑','FORWARD'],['↓','BACKWARD']]),'DIR').appendField('por').appendField(field('ROTATIONS',10,0,10000),'ROTATIONS').appendField(dropdown([['rotações','ROTATIONS'],['cm','CM'],['segundos','SECONDS']]),'UNIT');
+  this.appendDummyInput().appendField('mover').appendField(dropdown([['↑','FORWARD'],['↓','BACKWARD']]),'DIR').appendField('por');
+  this.appendValueInput('ROTATIONS').setCheck(null).appendField(dropdown([['rotações','ROTATIONS'],['cm','CM'],['segundos','SECONDS']]),'UNIT');
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
 });
 define('spike_move_start', function () {
@@ -77,7 +79,8 @@ define('spike_move_stop', function () {
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
 });
 define('spike_move_speed', function () {
-  this.appendDummyInput().appendField('definir velocidade de movimento para').appendField(field('SPEED',50,0,100),'SPEED').appendField('%');
+  this.appendDummyInput().appendField('definir velocidade de movimento para');
+  this.appendValueInput('SPEED').setCheck(null).appendField('%');
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
 });
 define('spike_light_on', function () {
@@ -116,17 +119,21 @@ define('spike_tilt', function () {
 
 define('spike_motor_go_to', function () {
   this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT')
-    .appendField('ir pelo caminho mais curto para').appendField(field('ANGLE',0,-360,360),'ANGLE').appendField('°');
+    .appendField('ir pelo caminho mais curto para');
+  this.appendValueInput('ANGLE').setCheck(null).appendField('°');
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#0F9ED5');
 });
 define('spike_move_steering', function () {
-  this.appendDummyInput().appendField('mover').appendField('direita:').appendField(field('STEERING',30,-100,100),'STEERING')
-    .appendField('por').appendField(field('AMOUNT',10,0,10000),'AMOUNT')
+  this.appendDummyInput().appendField('mover').appendField('direção:');
+  this.appendValueInput('STEERING').setCheck(null);
+  this.appendDummyInput().appendField('por');
+  this.appendValueInput('AMOUNT').setCheck(null)
     .appendField(dropdown([['rotações','ROTATIONS'],['cm','CM'],['segundos','SECONDS']]),'UNIT');
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
 });
 define('spike_move_steering_start', function () {
-  this.appendDummyInput().appendField('iniciar movimento').appendField('direita:').appendField(field('STEERING',30,-100,100),'STEERING');
+  this.appendDummyInput().appendField('iniciar movimento').appendField('direção:');
+  this.appendValueInput('STEERING').setCheck(null);
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
 });
 define('spike_move_pair', function () {
@@ -135,8 +142,8 @@ define('spike_move_pair', function () {
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
 });
 define('spike_move_rotation_distance', function () {
-  this.appendDummyInput().appendField('definir 1 rotação do motor a')
-    .appendField(field('DISTANCE',17.5,0.1,1000),'DISTANCE').appendField('cm');
+  this.appendDummyInput().appendField('definir 1 rotação do motor a');
+  this.appendValueInput('DISTANCE').setCheck(null).appendField('cm');
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
 });
 define('spike_reflection_compare', function () {
@@ -300,15 +307,21 @@ ScratchBlocks.ScratchProcedures.externalProcedureDefCallback = (mutation, postEd
   if (value == null || !value.trim()) return;
   mutation.setAttribute('proccode', value.trim());
   postEditCallback(mutation);
+  requestAnimationFrame(() => workspace.getToolbox()?.forceRerender?.());
 };
 workspace.registerToolboxCategoryCallback(
   'VARIABLE',
   ScratchBlocks.ScratchVariables.getVariablesCategory
 );
-workspace.registerToolboxCategoryCallback(
-  'PROCEDURE',
-  ScratchBlocks.ScratchProcedures.getProceduresCategory
-);
+workspace.registerToolboxCategoryCallback('PROCEDURE', (targetWorkspace) => {
+  const button = document.createElement('button');
+  button.setAttribute('text', 'Criar um bloco');
+  button.setAttribute('callbackKey', 'SPIKE_CREATE_PROCEDURE');
+  targetWorkspace.registerButtonCallback('SPIKE_CREATE_PROCEDURE', () => {
+    ScratchBlocks.ScratchProcedures.createProcedureDefCallback(targetWorkspace);
+  });
+  return [button, ...ScratchBlocks.ScratchProcedures.getProceduresCategory(targetWorkspace)];
+});
 window.getSpikeBlockCount = () => workspace.getAllBlocks(false).length;
 window.clearSpikeWorkspace = () => workspace.clear();
 window.validateSpikeLessonProgram = () => {
@@ -329,8 +342,16 @@ window.validateSpikeLessonProgram = () => {
   return current === null;
 };
 
-workspace.addChangeListener(() => {
+workspace.addChangeListener((event) => {
   window.parent?.postMessage({ type: 'spike-block-count', count: workspace.getAllBlocks(false).length }, '*');
+  const variableEvents = [
+    ScratchBlocks.Events.VAR_CREATE,
+    ScratchBlocks.Events.VAR_RENAME,
+    ScratchBlocks.Events.VAR_DELETE
+  ];
+  if (variableEvents.includes(event.type)) {
+    requestAnimationFrame(() => workspace.getToolbox()?.forceRerender?.());
+  }
 });
 
 const startBlock = workspace.newBlock('event_whenflagclicked');
