@@ -30,6 +30,16 @@ body {
 .blocklySvg { background:#F7F8FA !important; }
 .blocklyToolboxDiv { background:#FFFFFF !important; border-right:1px solid #D9DEE8; }
 .blocklyTreeLabel { font-family:Nunito,Arial,sans-serif; font-weight:800; font-size:14px; color:#575E75 !important; }
+/* Texto do botão e dos itens do flyout precisa acompanhar o tema claro. */
+body:not(.spike-dark) .blocklyFlyoutButton .blocklyText,
+body:not(.spike-dark) .blocklyFlyoutLabelText {
+  fill: #252B36 !important;
+  color: #252B36 !important;
+}
+body:not(.spike-dark) .blocklyWidgetDiv,
+body:not(.spike-dark) .blocklyDropDownDiv {
+  color: #252B36;
+}
 .blocklyFlyoutBackground { fill:#F0F1F4 !important; }
 .blocklyMainBackground { stroke:none !important; }
 .blocklyScrollbarHandle { fill:#9AA4B2 !important; }
