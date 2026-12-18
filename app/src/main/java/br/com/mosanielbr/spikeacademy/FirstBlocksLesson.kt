@@ -92,12 +92,12 @@ fun FirstBlocksLesson(
     val green = Color(0xFF20A66A)
 
     val blocks = listOf(
-        LessonBlock("event", "QUANDO O PROGRAMA INICIAR", "Marca o começo do programa. Os comandos encaixados abaixo dele são executados em sequência.", Color(0xFFE6A800)),
-        LessonBlock("speed", "DEFINIR VELOCIDADE DO MOTOR A PARA 50%", "Define a velocidade que será usada pelo motor. Neste exemplo, 50% representa metade da potência configurada.", Color(0xFF0A84D6)),
-        LessonBlock("start", "INICIAR MOTOR A", "Faz o motor começar a girar usando a velocidade definida anteriormente.", Color(0xFF0A84D6)),
-        LessonBlock("wait", "ESPERAR 2 SEGUNDOS", "Pausa a execução por um tempo determinado antes de continuar para o próximo bloco.", orange),
-        LessonBlock("stop", "PARAR MOTOR A", "Encerra o movimento do motor. O robô não deve continuar executando a ação depois deste comando.", Color(0xFF0A84D6)),
-        LessonBlock("turn", "GIRAR MOTOR A POR 360°", "Executa uma rotação com quantidade definida de graus. É um bloco de ação alternativo para esta atividade.", Color(0xFF0A84D6))
+        LessonBlock("event", "QUANDO O PROGRAMA INICIAR", "É um bloco de evento: define o ponto de entrada da execução. Sem um evento de início, a sequência não começa automaticamente.", Color(0xFFE6A800)),
+        LessonBlock("speed", "DEFINIR VELOCIDADE DO MOTOR A PARA 50%", "Configura a velocidade solicitada ao motor A. A porcentagem é um parâmetro do comando; a velocidade real também depende da carga e do mecanismo.", Color(0xFF0A84D6)),
+        LessonBlock("start", "INICIAR MOTOR A", "Envia o comando para o motor conectado à porta A começar a girar usando a configuração de velocidade definida.", Color(0xFF0A84D6)),
+        LessonBlock("wait", "ESPERAR 2 SEGUNDOS", "Cria uma pausa de tempo. Durante a espera, o programa não avança para o próximo bloco desta sequência.", orange),
+        LessonBlock("stop", "PARAR MOTOR A", "Encerra o movimento do motor A. É importante incluir uma ação de parada quando a tarefa exige que o mecanismo termine em repouso.", Color(0xFF0A84D6)),
+        LessonBlock("turn", "GIRAR MOTOR A POR 360°", "Comanda uma volta completa do eixo do motor. Diferentemente de iniciar o motor continuamente, este comando define uma quantidade de rotação.", Color(0xFF0A84D6))
     )
     val expected = listOf("event", "speed", "start", "wait", "stop")
     val questions = listOf(
@@ -105,19 +105,31 @@ fun FirstBlocksLesson(
             "Qual bloco marca o início da execução de um programa?",
             listOf("Esperar 2 segundos", "Quando o programa iniciar", "Parar motor A", "Definir velocidade do motor"),
             1,
-            "O bloco de evento inicia a sequência. Os demais comandos são executados depois dele."
+            "O bloco de evento funciona como ponto de entrada. Os comandos conectados abaixo dele são executados depois que o evento acontece."
         ),
         LessonQuestion(
             "Se o motor precisa girar usando 50% de velocidade, qual é a ordem correta entre estes dois comandos?",
             listOf("Iniciar o motor e depois definir a velocidade", "Parar o motor e depois iniciar", "Definir a velocidade e depois iniciar o motor", "Esperar e remover o motor"),
             2,
-            "Primeiro definimos a velocidade; depois iniciamos o motor para que ele use esse valor."
+            "Primeiro configuramos o parâmetro de velocidade; depois iniciamos o motor para que ele use essa configuração."
         ),
         LessonQuestion(
             "O que acontece quando o programa encontra o bloco 'esperar 2 segundos'?",
             listOf("O programa pausa por dois segundos", "O motor muda automaticamente de porta", "Todos os blocos são apagados", "O programa reinicia do começo"),
             0,
-            "O bloco de espera cria uma pausa temporizada. Depois dela, o próximo bloco é executado."
+            "O bloco de espera pausa o avanço da sequência durante o intervalo definido. Depois, o próximo comando é executado."
+        ),
+        LessonQuestion(
+            "Um motor está conectado fisicamente à porta B do Hub. Qual motor deve ser selecionado no comando?",
+            listOf("Motor A", "Motor B", "Qualquer motor, pois as portas são automáticas", "O sensor de distância"),
+            1,
+            "A porta selecionada no programa precisa corresponder à conexão física. Se o motor está na porta B, o comando deve controlar o motor B."
+        ),
+        LessonQuestion(
+            "Por que a sequência deve terminar com um comando de parada?",
+            listOf("Para garantir que o motor encerre a ação solicitada", "Para aumentar a velocidade do motor", "Para reiniciar o Hub", "Para trocar a porta do sensor"),
+            0,
+            "Iniciar um motor continuamente não significa que ele vai parar sozinho após dois segundos. O comando de parada encerra explicitamente o movimento."
         )
     )
 
@@ -215,24 +227,78 @@ fun FirstBlocksLesson(
             when (stage) {
                 0 -> {
                     LessonSectionLabel("PARTE 1 · ENTENDA OS BLOCOS", pink)
-                    Text("Um programa é uma sequência de instruções.", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("No SPIKE, cada bloco representa uma instrução. Os blocos se encaixam para formar um programa, e a posição deles define a ordem em que as ações acontecem.", color = muted, fontSize = 14.sp, lineHeight = 21.sp)
+                    Text("Programar é organizar instruções para que o robô execute uma tarefa.", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(
+                        "O Hub é o centro de controle do SPIKE Prime. Ele recebe o programa e envia comandos aos motores, além de receber informações dos sensores. No ambiente de programação em blocos, cada peça representa uma instrução ou uma estrutura que organiza outras instruções.",
+                        color = muted, fontSize = 14.sp, lineHeight = 21.sp
+                    )
                     blocks.take(5).forEach { block ->
                         LessonInfoBlock(block, panel, text, muted)
                     }
-                    LessonNote("Ideia principal", "O programa começa no evento. Depois, executa os comandos de cima para baixo, na ordem em que estão encaixados.", blue, panel, text)
+                    LessonNote(
+                        "1. Evento de início",
+                        "O bloco 'Quando o programa iniciar' indica quando a sequência deve começar. Ele não movimenta o robô sozinho: apenas dispara os comandos conectados a ele.",
+                        blue, panel, text
+                    )
+                    LessonNote(
+                        "2. Sequência e fluxo",
+                        "Os comandos conectados são executados na ordem do encaixe, de cima para baixo. Trocar a posição de dois blocos pode mudar completamente o comportamento do robô.",
+                        pink, panel, text
+                    )
+                    LessonNote(
+                        "3. Portas do Hub",
+                        "As portas A, B, C, D, E e F identificam onde motores e sensores são conectados. O programa precisa selecionar a mesma porta usada na montagem física.",
+                        blue, panel, text
+                    )
+                    LessonNote(
+                        "4. Comando e parâmetro",
+                        "Um comando representa uma ação. Valores como 50% e 2 segundos são parâmetros que configuram essa ação. Alterar um parâmetro muda o resultado sem necessariamente trocar o tipo de comando.",
+                        pink, panel, text
+                    )
+                    LessonNote(
+                        "5. Teste e depuração",
+                        "Se o robô não fizer o esperado, confira o evento de início, a ordem dos blocos, a porta escolhida e os valores configurados. Mude uma coisa por vez para descobrir a causa do erro.",
+                        blue, panel, text
+                    )
+                    LessonNote(
+                        "Ideia principal",
+                        "Um programa é uma sequência organizada de instruções. O Hub executa essa sequência e transforma os comandos em ações nos componentes conectados.",
+                        pink, panel, text
+                    )
                 }
                 1 -> {
                     LessonSectionLabel("PARTE 2 · EXEMPLOS E UTILIDADES", pink)
-                    Text("Uma sequência simples pode controlar um motor.", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Imagine um robô que precisa ligar um motor, aguardar um pouco e depois parar. A sequência abaixo representa esse comportamento.", color = muted, fontSize = 14.sp, lineHeight = 21.sp)
+                    Text("Do comando ao movimento: acompanhe a execução.", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(
+                        "Imagine um mecanismo de demonstração com um motor conectado à porta A. O objetivo é iniciar o motor em velocidade moderada, mantê-lo em movimento por dois segundos e pará-lo. Observe por que cada bloco está nessa posição.",
+                        color = muted, fontSize = 14.sp, lineHeight = 21.sp
+                    )
                     listOf(blocks[0], blocks[1], blocks[2], blocks[3], blocks[4]).forEachIndexed { index, block ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("%02d".format(index + 1), color = muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp))
                             LessonBlockTile(block, false, panel, text)
                         }
                     }
-                    LessonNote("Onde isso é útil?", "A mesma lógica pode acender uma luz, mover um mecanismo, esperar um sensor ou parar um robô depois de uma ação.", pink, panel, text)
+                    LessonNote(
+                        "Por que esta ordem?",
+                        "A velocidade é configurada antes de iniciar o motor. Depois, o programa espera dois segundos e envia o comando de parada. Se a parada vier antes do início, o motor poderá voltar a girar no comando seguinte.",
+                        blue, panel, text
+                    )
+                    LessonNote(
+                        "O que aconteceria se...",
+                        "Se você retirar o bloco de parada, o motor iniciado continuamente poderá continuar girando. Se colocar a espera antes de iniciar, o programa ficará parado por dois segundos antes de movimentar o motor.",
+                        pink, panel, text
+                    )
+                    LessonNote(
+                        "Teste com segurança",
+                        "Na primeira execução, mantenha o robô apoiado de forma estável e deixe rodas ou mecanismos livres de obstáculos. Confira a porta do motor e use velocidade moderada. Prenda cabelos e mantenha os dedos longe das partes móveis.",
+                        Color(0xFFE8890C), panel, text
+                    )
+                    LessonNote(
+                        "Onde isso é útil?",
+                        "A mesma lógica serve para acionar uma garra, movimentar um braço, abrir uma barreira ou executar uma etapa temporizada de um mecanismo.",
+                        blue, panel, text
+                    )
                 }
                 2 -> {
                     LessonSectionLabel("PARTE 3 · TESTE SEU ENTENDIMENTO", pink)
