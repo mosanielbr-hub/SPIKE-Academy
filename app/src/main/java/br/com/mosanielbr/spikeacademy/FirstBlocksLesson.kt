@@ -175,6 +175,7 @@ fun FirstBlocksLesson(
         SpikeEditorWorkspace(
             isDark = isDark,
             objective = "Missão inédita: ao iniciar, acenda a matriz de luz do Hub com o padrão de estrela por 2 segundos e depois desligue os pixels. Use início → ligar matriz → desligar pixels.",
+            validationProfile = "first_mission",
             onExit = onBack,
             onVerify = { correct ->
                 if (correct) {
@@ -335,7 +336,7 @@ fun FirstBlocksLesson(
                             stage = 4
                             lessonProgress.edit().putInt("first_blocks_stage", 4).apply()
                         }, colors = ButtonDefaults.buttonColors(containerColor = green)) {
-                            Text(if (alreadyCompleted) "IR PARA A PRÓXIMA LIÇÃO" else "CONCLUIR E IR PARA A PRÓXIMA LIÇÃO")
+                            Text("CONTINUAR")
                         }
                     }
                 }
