@@ -14,17 +14,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 
 private val SpikeLight = lightColorScheme(
-    primary = Color(0xFF159CC7),
-    onPrimary = Color.White,
-    secondary = Color(0xFFE5008A),
-    onSecondary = Color.White,
-    tertiary = Color(0xFF087EAA),
+    primary = Color.Black,
+    onPrimary = Color.Black,
+    secondary = Color.Black,
+    onSecondary = Color.Black,
+    tertiary = Color.Black,
     background = Color(0xFFFFFFFF),
     surface = Color(0xFFFFFFFF),
     surfaceVariant = Color(0xFFF1F7FB),
-    onBackground = Color(0xFF172B45),
-    onSurface = Color(0xFF172B45),
-    onSurfaceVariant = Color(0xFF65758B)
+    onBackground = Color.Black,
+    onSurface = Color.Black,
+    onSurfaceVariant = Color(0xFF303030)
 )
 
 private val InventorDark = darkColorScheme(
