@@ -281,13 +281,35 @@ window.spikeEditorDiagnostics = () => {
   const svgRect = svg?.getBoundingClientRect();
   const toolboxDiv = document.querySelector('.blocklyToolboxDiv');
   const toolboxRect = toolboxDiv?.getBoundingClientRect();
+  const blockCanvas = workspaceElement.querySelector('.blocklyBlockCanvas');
+  const renderedBlocks = blockCanvas ? blockCanvas.querySelectorAll('.blocklyDraggable').length : 0;
+  const flyout = document.querySelector('.blocklyFlyout');
+  const flyoutRect = flyout?.getBoundingClientRect();
+  const styles = (element) => element ? {
+    display: getComputedStyle(element).display,
+    visibility: getComputedStyle(element).visibility,
+    opacity: getComputedStyle(element).opacity,
+    position: getComputedStyle(element).position
+  } : null;
   return {
     ready: window.spikeEditorReady,
-    workspace: { width: rect.width, height: rect.height },
-    svg: svg ? { width: svgRect.width, height: svgRect.height } : null,
-    toolbox: toolboxDiv ? { width: toolboxRect.width, height: toolboxRect.height, display: getComputedStyle(toolboxDiv).display } : null,
+    workspace: { width: Math.round(rect.width), height: Math.round(rect.height), styles: styles(workspaceElement) },
+    svg: svg ? {
+      width: Math.round(svgRect.width), height: Math.round(svgRect.height),
+      attrWidth: svg.getAttribute('width'), attrHeight: svg.getAttribute('height'),
+      viewBox: svg.getAttribute('viewBox'), styles: styles(svg)
+    } : null,
+    toolbox: toolboxDiv ? {
+      width: Math.round(toolboxRect.width), height: Math.round(toolboxRect.height),
+      styles: styles(toolboxDiv), childCount: toolboxDiv.children.length,
+      text: toolboxDiv.innerText?.slice(0,120)
+    } : null,
+    flyout: flyout ? { width: Math.round(flyoutRect.width), height: Math.round(flyoutRect.height), styles: styles(flyout) } : null,
     blocks: workspace.getAllBlocks(false).length,
-    topBlocks: workspace.getTopBlocks(false).length
+    topBlocks: workspace.getTopBlocks(false).length,
+    renderedBlocks,
+    blockCanvasStyles: styles(blockCanvas),
+    body: { width: document.body.clientWidth, height: document.body.clientHeight, scrollWidth: document.body.scrollWidth, scrollHeight: document.body.scrollHeight }
   };
 };
 
