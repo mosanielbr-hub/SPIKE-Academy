@@ -234,35 +234,32 @@ workspace.addChangeListener(() => {
 const startBlock = workspace.newBlock('event_whenflagclicked');
 startBlock.initSvg();
 startBlock.render();
-workspace.cleanUp();
 
 // Android WebView can report DOM-ready before the AndroidView has its final
 // measured size. Blockly caches the SVG dimensions during inject(), so a
 // workspace created at 0x0 stays visually blank until svgResize is called.
 let resizeFrame = 0;
+let lastWorkspaceSize = '';
 function resizeSpikeWorkspace() {
   if (resizeFrame) cancelAnimationFrame(resizeFrame);
   resizeFrame = requestAnimationFrame(() => {
     resizeFrame = 0;
     const rect = workspaceElement.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
-    // Do not set height:100% inline here. #workspace is a flex item whose
-    // height is allocated by the parent body; a percentage height on this
-    // flex child resolves to 0 in Android WebView in this layout.
-    workspaceElement.style.width = '100%';
-    workspaceElement.style.removeProperty('height');
+    const sizeKey = Math.round(rect.width) + 'x' + Math.round(rect.height);
+    if (sizeKey === lastWorkspaceSize) return;
+    lastWorkspaceSize = sizeKey;
+
+    // Let Scratch Blocks update its own SVG and coordinate metrics. Do not
+    // rewrite SVG width/height attributes or call cleanUp() on every resize:
+    // cleanUp() rearranges top-level blocks and can move them unexpectedly.
     if (typeof ScratchBlocks.svgResize === 'function') {
       ScratchBlocks.svgResize(workspace);
     }
-    workspace.cleanUp();
-    const svg = workspaceElement.querySelector('.blocklySvg');
-    if (svg) {
-      svg.style.width = '100%';
-      svg.style.height = '100%';
-      svg.setAttribute('width', String(Math.round(rect.width)));
-      svg.setAttribute('height', String(Math.round(rect.height)));
+    if (typeof workspace.resize === 'function') {
+      workspace.resize();
     }
-    console.info('[SPIKE Academy] Workspace dimensionado:', rect.width, 'x', rect.height);
+    console.info('[SPIKE Academy] Workspace redimensionado pelo Blockly:', sizeKey);
   });
 }
 
@@ -284,17 +281,9 @@ window.setSpikeNativeViewport = (width, height) => {
   const w = Number(width);
   const h = Number(height);
   if (!(w > 0 && h > 0)) return false;
-  workspaceElement.style.position = 'fixed';
-  workspaceElement.style.top = '0';
-  workspaceElement.style.left = '0';
-  workspaceElement.style.right = 'auto';
-  workspaceElement.style.bottom = 'auto';
   workspaceElement.style.width = w + 'px';
   workspaceElement.style.height = h + 'px';
-  if (typeof ScratchBlocks.svgResize === 'function') {
-    ScratchBlocks.svgResize(workspace);
-  }
-  workspace.cleanUp();
+  resizeSpikeWorkspace();
   console.info('[SPIKE Academy] Viewport nativo aplicado:', w, 'x', h, 'CSS px');
   return true;
 };
