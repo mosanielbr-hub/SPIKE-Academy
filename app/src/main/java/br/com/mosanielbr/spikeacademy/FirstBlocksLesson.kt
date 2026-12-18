@@ -197,18 +197,6 @@ fun FirstBlocksLesson(
             }
         )
     } else {
-    if (showProgramming) {
-        SpikeEditorWorkspace(
-            isDark = isDark,
-            objective = lesson.practiceObjective,
-            validationProfile = lesson.validationProfile,
-            onExit = { showProgramming = false },
-            onVerify = { correct ->
-                if (correct) { showProgramming = false; stage = 4; onCompleted() }
-                else Toast.makeText(ctx, "Ainda faltam blocos da missão. Confira o objetivo e tente novamente.", Toast.LENGTH_LONG).show()
-            }
-        )
-    } else {
     Column(Modifier.fillMaxSize().background(bg)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1371,6 +1359,18 @@ fun ProgressiveSpikeLesson(
     val correctAnswer = selectedAnswer == lesson.questions[questionIndex].correct
     val correctOrder = practiceOrder == lesson.practiceSteps.indices.toList()
 
+    if (showProgramming) {
+        SpikeEditorWorkspace(
+            isDark = isDark,
+            objective = lesson.practiceObjective,
+            validationProfile = lesson.validationProfile,
+            onExit = { showProgramming = false },
+            onVerify = { correct ->
+                if (correct) { showProgramming = false; stage = 4; onCompleted() }
+                else Toast.makeText(ctx, "Ainda faltam blocos da missão. Confira o objetivo e tente novamente.", Toast.LENGTH_LONG).show()
+            }
+        )
+    } else {
     Column(Modifier.fillMaxSize().background(bg)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
