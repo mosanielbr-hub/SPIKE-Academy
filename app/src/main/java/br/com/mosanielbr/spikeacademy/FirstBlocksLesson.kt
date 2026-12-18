@@ -139,8 +139,8 @@ fun FirstBlocksLesson(
     }
     var stage by remember {
         mutableStateOf(
-            if (alreadyCompleted) 4
-            else lessonProgress.getInt("first_blocks_stage", 0).coerceIn(0, 3)
+            if (alreadyCompleted) 6
+            else lessonProgress.getInt("first_blocks_stage", 0).coerceIn(0, 6)
         )
     }
 
@@ -157,6 +157,7 @@ fun FirstBlocksLesson(
     var practiceChecked by remember { mutableStateOf(false) }
     var practicePassed by remember { mutableStateOf(false) }
     var practiceMessage by remember { mutableStateOf("") }
+    val firstTfAnswers = remember { androidx.compose.runtime.mutableStateMapOf<Int, Boolean>() }
     val placedBlocks = remember { mutableStateListOf<String>() }
     SideEffect {
         lessonProgress.edit()
@@ -170,15 +171,16 @@ fun FirstBlocksLesson(
     val currentQuestion = questions[questionIndex]
     val correctNow = placedBlocks.size == expected.size && placedBlocks.indices.all { placedBlocks[it] == expected[it] }
 
-    if (stage == 3) {
+    if (stage == 5) {
         SpikeEditorWorkspace(
             isDark = isDark,
-            objective = "Objetivo: monte um programa que, ao iniciar, configure o motor A em 50%, inicie o motor, espere 2 segundos e então pare o motor. Use os blocos nesta ordem: evento de início → velocidade → iniciar motor → esperar → parar motor.",
+            objective = "Missão inédita: programe o motor B para funcionar a 40% durante 3 segundos e depois parar. Use início → velocidade → iniciar motor → esperar → parar motor.",
             onExit = onBack,
             onVerify = { correct ->
                 if (correct) {
+                    stage = 6
+                    lessonProgress.edit().putInt("first_blocks_stage", 6).apply()
                     onCompleted()
-                    onBack()
                 } else {
                     Toast.makeText(
                         lessonContext,
@@ -200,14 +202,14 @@ fun FirstBlocksLesson(
             Text("Blocos, eventos e sequência de comandos", color = muted, fontSize = 13.sp)
             Spacer(Modifier.height(12.dp))
             LinearProgressIndicator(
-                progress = { (stage + 1) / 4f },
+                progress = { (stage + 1) / 7f },
                 modifier = Modifier.fillMaxWidth().height(6.dp),
                 color = pink,
                 trackColor = panel
             )
             Spacer(Modifier.height(7.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                listOf("1. Entender", "2. Exemplos", "3. Quiz", "4. Praticar").forEachIndexed { index, label ->
+                listOf("Explicação", "Exemplo", "Quiz", "Ordenar", "V/F", "Programar", "Concluída").forEachIndexed { index, label ->
                     Text(label, color = if (stage == index) pink else muted, fontSize = 9.sp, fontWeight = if (stage == index) FontWeight.Bold else FontWeight.Normal)
                 }
             }
@@ -330,7 +332,6 @@ fun FirstBlocksLesson(
                     if (practicePassed) {
                         LessonNote("Missão concluída!", if (userName.isBlank()) "Você montou o programa corretamente. Excelente trabalho!" else "Muito bem, ${userName}! Você montou seu primeiro programa corretamente.", green, panel, text)
                         Button(onClick = {
-                            onCompleted()
                             stage = 4
                             lessonProgress.edit().putInt("first_blocks_stage", 4).apply()
                         }, colors = ButtonDefaults.buttonColors(containerColor = green)) {
@@ -339,6 +340,23 @@ fun FirstBlocksLesson(
                     }
                 }
                 4 -> {
+                    LessonSectionLabel("PARTE 5 · VERDADEIRO OU FALSO", pink)
+                    Text("Confira o que você aprendeu", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    val statements = listOf("A porta selecionada no programa deve corresponder à porta física do motor." to true, "O bloco esperar encerra automaticamente o motor." to false, "O comando de parada encerra o movimento contínuo." to true)
+                    statements.forEachIndexed { index, statement ->
+                        Card(colors = CardDefaults.cardColors(containerColor = panel)) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                                Text(statement.first, color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(onClick = { firstTfAnswers[index] = true }, colors = ButtonDefaults.buttonColors(containerColor = if (firstTfAnswers[index] == true) blue else panel)) { Text("VERDADEIRO", color = if (firstTfAnswers[index] == true) Color.White else text) }
+                                    Button(onClick = { firstTfAnswers[index] = false }, colors = ButtonDefaults.buttonColors(containerColor = if (firstTfAnswers[index] == false) blue else panel)) { Text("FALSO", color = if (firstTfAnswers[index] == false) Color.White else text) }
+                                }
+                                if (firstTfAnswers.containsKey(index)) Text(if (firstTfAnswers[index] == statement.second) "Correto!" else "Resposta incorreta", color = if (firstTfAnswers[index] == statement.second) green else red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+                6 -> {
                     Spacer(Modifier.height(24.dp))
                     Box(
                         Modifier.fillMaxWidth().background(panel, RoundedCornerShape(22.dp)).padding(24.dp),
@@ -363,16 +381,17 @@ fun FirstBlocksLesson(
                 }
             }
         }
-        if (stage < 3) {
+        if (stage < 3 || stage == 4) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), horizontalArrangement = Arrangement.End) {
                 Button(
                     onClick = {
                         if (stage == 2 && quizPassed) stage = 3
+                        else if (stage == 4) stage = 5
                         else if (stage < 2) stage += 1
                     },
-                    enabled = stage != 2 || quizPassed,
+                    enabled = (stage != 2 || quizPassed) && (stage != 4 || (firstTfAnswers.size == 3 && firstTfAnswers[0] == true && firstTfAnswers[1] == false && firstTfAnswers[2] == true)),
                     colors = ButtonDefaults.buttonColors(containerColor = blue)
-                ) { Text("CONTINUAR  →") }
+                ) { Text(if (stage == 4) "ABRIR PROGRAMAÇÃO  →" else "CONTINUAR  →") }
             }
         }
     }
