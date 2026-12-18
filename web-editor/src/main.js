@@ -34,8 +34,19 @@ try {
 
 const B = ScratchBlocks.Blocks;
 const define = (type, init) => { B[type] = { init }; };
+// Campos numéricos usam entrada de texto nativa do WebView (teclado Android).
+// FieldNumber abre o numpad interno do Scratch Blocks, que em alguns dispositivos
+// não recebe toque/teclado corretamente.
+const numericValidator = (min = -999999, max = 999999, precision = 3) => (raw) => {
+  const normalized = String(raw).replace(',', '.').trim();
+  if (!normalized || !/^-?(?:\\d+\\.?\\d*|\\.\\d+)$/.test(normalized)) return null;
+  const number = Number(normalized);
+  if (!Number.isFinite(number)) return null;
+  const clamped = Math.min(max, Math.max(min, number));
+  return String(Number(clamped.toFixed(precision)));
+};
 const field = (name, value, min = -100, max = 100, precision = 1) =>
-  new ScratchBlocks.FieldNumber(value, min, max, precision);
+  new ScratchBlocks.FieldTextInput(String(value), numericValidator(min, max, precision));
 const dropdown = (items) => new ScratchBlocks.FieldDropdown(items);
 
 define('spike_motor_run', function () {
@@ -257,6 +268,23 @@ define('spike_number', function () {
   this.appendDummyInput().appendField(field('NUMBER', 10, -999999, 999999), 'NUMBER');
   this.setOutput(true, 'Number');
   this.setColour('#159B58');
+});
+
+// Blocos numéricos nativos usados pelos blocos padrão do Scratch também precisam
+// aceitar digitação pelo teclado Android, não apenas o numpad interno.
+define('math_number', function () {
+  this.appendDummyInput().appendField(
+    new ScratchBlocks.FieldTextInput('1', numericValidator(-999999, 999999, 3)), 'NUM'
+  );
+  this.setOutput(true, 'Number');
+  this.setColour('#59C059');
+});
+define('math_integer', function () {
+  this.appendDummyInput().appendField(
+    new ScratchBlocks.FieldTextInput('10', numericValidator(0, 999999, 0)), 'NUM'
+  );
+  this.setOutput(true, 'Number');
+  this.setColour('#59C059');
 });
 
 // O bloco padrão control_wait usa um encaixe de valor que pode aparecer vazio
