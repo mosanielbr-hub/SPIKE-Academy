@@ -306,7 +306,19 @@ window.spikeEditorDiagnostics = () => {
   const toolboxDiv = document.querySelector('.blocklyToolboxDiv');
   const toolboxRect = toolboxDiv?.getBoundingClientRect();
   const blockCanvas = workspaceElement.querySelector('.blocklyBlockCanvas');
-  const renderedBlocks = blockCanvas ? blockCanvas.querySelectorAll('.blocklyDraggable').length : 0;
+  const renderedBlockNodes = blockCanvas ? [...blockCanvas.querySelectorAll('.blocklyDraggable')] : [];
+  const renderedBlocks = renderedBlockNodes.length;
+  const firstBlockNode = renderedBlockNodes[0] || null;
+  const firstBlockRect = firstBlockNode?.getBoundingClientRect();
+  const firstBlock = firstBlockNode ? {
+    rect: { x: Math.round(firstBlockRect.x), y: Math.round(firstBlockRect.y), width: Math.round(firstBlockRect.width), height: Math.round(firstBlockRect.height), right: Math.round(firstBlockRect.right), bottom: Math.round(firstBlockRect.bottom) },
+    transform: firstBlockNode.getAttribute('transform'),
+    styles: styles(firstBlockNode),
+    svgMarkup: firstBlockNode.outerHTML.slice(0, 600)
+  } : null;
+  const firstModelBlock = workspace.getTopBlocks(false)[0] || null;
+  const firstModelXY = firstModelBlock?.getRelativeToSurfaceXY?.() || null;
+  const blockCanvasTransform = blockCanvas?.getAttribute('transform') || null;
   const flyout = document.querySelector('.blocklyFlyout');
   const flyoutRect = flyout?.getBoundingClientRect();
   const styles = (element) => element ? {
@@ -332,6 +344,13 @@ window.spikeEditorDiagnostics = () => {
     blocks: workspace.getAllBlocks(false).length,
     topBlocks: workspace.getTopBlocks(false).length,
     renderedBlocks,
+    firstBlock,
+    firstModelXY: firstModelXY ? { x: firstModelXY.x, y: firstModelXY.y } : null,
+    blockCanvasTransform,
+    blockCanvasRect: blockCanvas ? (() => { const r = blockCanvas.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }; })() : null,
+    workspaceMetrics: workspace.getMetrics ? workspace.getMetrics() : null,
+    svgResizeAvailable: typeof ScratchBlocks.svgResize === 'function',
+    toolboxApi: workspace.getToolbox ? (() => { const t = workspace.getToolbox(); return t ? { constructor: t.constructor?.name, htmlDiv: !!t.getHtmlDiv?.(), visible: t.isVisible?.() } : null; })() : 'getToolbox API unavailable',
     blockCanvasStyles: styles(blockCanvas),
     viewport: { innerWidth: window.innerWidth, innerHeight: window.innerHeight, visualWidth: window.visualViewport?.width || 0, visualHeight: window.visualViewport?.height || 0, dpr: window.devicePixelRatio },
     workspaceLayout: { offsetWidth: workspaceElement.offsetWidth, offsetHeight: workspaceElement.offsetHeight, clientWidth: workspaceElement.clientWidth, clientHeight: workspaceElement.clientHeight, cssWidth: getComputedStyle(workspaceElement).width, cssHeight: getComputedStyle(workspaceElement).height, top: getComputedStyle(workspaceElement).top, bottom: getComputedStyle(workspaceElement).bottom },
