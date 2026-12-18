@@ -604,12 +604,10 @@ window.validateSpikeLessonProgram = (profile = 'lesson1') => {
         move.getFieldValue('UNIT') === 'ROTATIONS';
     },
     sensors: () => {
-      if (!chain(event, ['event_whenflagclicked','control_if'])) return false;
-      const condition = event.getNextBlock();
-      const sensor = condition.inputList.map(input => input.connection?.targetBlock()).find(child => child?.type === 'spike_color_sensor');
-      const stop = condition.getInputTargetBlock('SUBSTACK');
-      return !!sensor && sensor.getFieldValue('PORT') === 'A' && sensor.getFieldValue('COLOR') === 'BLACK' &&
-        !!stop && stop.type === 'spike_move_stop' && !stop.getNextBlock();
+      // Lição 03 ainda não ensina estruturas condicionais: usa evento do sensor.
+      if (!chain(top.find(block => block.type === 'spike_event_color'), ['spike_event_color','spike_move_stop'])) return false;
+      const trigger = top.find(block => block.type === 'spike_event_color');
+      return trigger.getFieldValue('PORT') === 'A' && trigger.getFieldValue('COLOR') === 'BLACK';
     },
     control: () => {
       if (!chain(event, ['event_whenflagclicked','control_repeat'])) return false;
