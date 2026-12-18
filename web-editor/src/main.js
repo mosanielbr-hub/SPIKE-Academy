@@ -246,8 +246,11 @@ function resizeSpikeWorkspace() {
     resizeFrame = 0;
     const rect = workspaceElement.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
+    // Do not set height:100% inline here. #workspace is a flex item whose
+    // height is allocated by the parent body; a percentage height on this
+    // flex child resolves to 0 in Android WebView in this layout.
     workspaceElement.style.width = '100%';
-    workspaceElement.style.height = '100%';
+    workspaceElement.style.removeProperty('height');
     if (typeof ScratchBlocks.svgResize === 'function') {
       ScratchBlocks.svgResize(workspace);
     }
