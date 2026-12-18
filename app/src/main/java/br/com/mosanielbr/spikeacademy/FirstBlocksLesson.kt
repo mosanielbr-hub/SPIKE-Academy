@@ -158,6 +158,16 @@ fun FirstBlocksLesson(
     var practicePassed by remember { mutableStateOf(false) }
     var practiceMessage by remember { mutableStateOf("") }
     val firstTfAnswers = remember { androidx.compose.runtime.mutableStateMapOf<Int, Boolean>() }
+    var showFirstHint by remember { mutableStateOf(false) }
+    var firstHintUsed by remember { mutableStateOf(lessonProgress.getBoolean("first_blocks_hint_used", false)) }
+    val firstHintText = when (stage) {
+        0 -> "Observe a função de cada bloco: evento inicia o programa; os demais executam em sequência."
+        1 -> "A velocidade precisa ser configurada antes de iniciar o motor. A espera não substitui o comando de parada."
+        2 -> "Leia com atenção o que cada comando faz. Lembre-se de conferir a porta física do motor."
+        3 -> "O evento fica primeiro. Configure a velocidade antes de iniciar; espere somente depois que o motor começou e finalize parando."
+        4 -> "Confira o efeito de cada bloco: esperar apenas pausa a sequência; parar é o que encerra o movimento contínuo."
+        else -> "Na missão, use o bloco de rotação angular do motor A, informe 180° e conecte a parada logo depois."
+    }
     val placedBlocks = remember { mutableStateListOf("event", "start", "wait", "stop", "speed") }
     var firstLessonSelectedPosition by remember { mutableStateOf<Int?>(null) }
     SideEffect {
@@ -171,6 +181,15 @@ fun FirstBlocksLesson(
     }
     val currentQuestion = questions[questionIndex]
     val correctNow = placedBlocks.size == expected.size && placedBlocks.indices.all { placedBlocks[it] == expected[it] }
+
+    if (showFirstHint) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showFirstHint = false },
+            title = { Text("Dica da atividade") },
+            text = { Text(firstHintText) },
+            confirmButton = { TextButton(onClick = { showFirstHint = false }) { Text("ENTENDI") } }
+        )
+    }
 
     if (stage == 5) {
         SpikeEditorWorkspace(
@@ -198,6 +217,7 @@ fun FirstBlocksLesson(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = onBack) { Text("← VOLTAR", color = blue, fontWeight = FontWeight.Bold) }
                 Spacer(Modifier.weight(1f))
+                TextButton(onClick = { if (!firstHintUsed) { firstHintUsed = true; lessonProgress.edit().putBoolean("first_blocks_hint_used", true).apply(); showFirstHint = true } }, enabled = !firstHintUsed) { Text(if (firstHintUsed) "💡" else "💡 DICA", color = if (firstHintUsed) muted else pink, fontWeight = FontWeight.Bold) }
                 Text("LIÇÃO 01", color = muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
             Text("Primeiros passos", color = text, fontSize = 25.sp, fontWeight = FontWeight.Black)
@@ -1395,6 +1415,44 @@ fun ProgressiveSpikeLesson(
         )
     }
     val tfAnswers = remember(lesson.id) { androidx.compose.runtime.mutableStateMapOf<Int, Boolean>() }
+    var showLessonHint by remember(lesson.id) { mutableStateOf(false) }
+    var lessonHintUsed by remember(lesson.id) {
+        mutableStateOf(prefs.getBoolean("${lesson.id}_hint_used", false))
+    }
+    val lessonHintText = when (lesson.id) {
+        "u1_l2" -> when (stage) {
+            0 -> "Para mover a base, configure primeiro quais portas controlam os motores. A velocidade solicitada não garante a mesma velocidade real sob qualquer carga."
+            1 -> "O exemplo usa motor individual e tempo: velocidade, iniciar, esperar e parar. Repare que a missão usa os blocos de movimento coordenado da base."
+            2 -> "Diferencie porta física, porcentagem de velocidade, meia volta (180°) e volta completa (360°)."
+            3 -> "A ordem lógica começa pelo evento. Depois selecione A+B, configure o deslocamento e finalize com a parada."
+            4 -> "Lembre que esperar não interrompe o motor; um comando contínuo precisa de uma parada explícita."
+            else -> "Use 'definir motores de movimento como A+B', depois 'mover direção 0 por 2 rotações' e finalize com 'parar movimento'."
+        }
+        "u1_l3" -> when (stage) {
+            0 -> "O sensor fornece uma leitura ou detecta um evento; o programa precisa ter um bloco que inicie a ação."
+            1 -> "O exemplo usa o evento do sensor de distância. Observe que o evento pode iniciar uma sequência sem usar o bloco SE."
+            2 -> "Sensor de distância mede proximidade; sensor de cor identifica cores ou luz refletida; sensor de força detecta pressão."
+            3 -> "O evento deve vir antes da ação. Organize o gatilho do sensor e depois o comando que encerra o movimento."
+            4 -> "Uma leitura não movimenta nem para o robô sozinha. É necessário programar a ação correspondente."
+            else -> "Use 'quando a cor do sensor A for preto' e encaixe 'parar movimento' logo abaixo. Não use SE nesta missão."
+        }
+        "u1_l4" -> when (stage) {
+            0 -> "SE escolhe um caminho; repetir N vezes executa uma quantidade fixa; para sempre repete continuamente."
+            1 -> "A condição fica dentro do laço para ser reavaliada. Observe onde ficam os blocos internos do SE e do SENÃO."
+            2 -> "Associe cada situação à estrutura adequada: quantidade conhecida usa repetir N vezes; monitoramento contínuo usa para sempre."
+            3 -> "O bloco repetir 4 vezes envolve os comandos do motor. O movimento de 180° e a parada ficam dentro dele."
+            4 -> "O caminho SENÃO é executado quando a condição do SE é falsa."
+            else -> "Coloque o bloco repetir 4 vezes; dentro dele, motor A ir para 180° e depois parar motor A."
+        }
+        else -> when (stage) {
+            0 -> "Definir substitui o valor da variável; alterar por soma ou subtrai do valor atual."
+            1 -> "Acompanhe o contador: inicialize em zero, atualize uma vez por ciclo e verifique a condição de término."
+            2 -> "Pense no valor armazenado antes e depois de cada operação. O operador E exige que ambas as condições sejam verdadeiras."
+            3 -> "Na ordenação, inicializar vem antes do laço; atualizar o contador precisa ocorrer dentro da repetição."
+            4 -> "Uma variável guarda dados, mas não executa ações. O programa precisa consultar ou alterar seu valor."
+            else -> "Crie alertas, defina como 0, use para sempre, verifique distância A menor que 15 cm, altere alertas por 1 e pare o movimento."
+        }
+    }
 
     SideEffect {
         prefs.edit()
@@ -1404,6 +1462,15 @@ fun ProgressiveSpikeLesson(
     }
     val correctAnswer = selectedAnswer == lesson.questions[questionIndex].correct
     val correctOrder = practiceOrder == lesson.practiceSteps.indices.toList()
+
+    if (showLessonHint) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showLessonHint = false },
+            title = { Text("Dica da atividade") },
+            text = { Text(lessonHintText) },
+            confirmButton = { TextButton(onClick = { showLessonHint = false }) { Text("ENTENDI") } }
+        )
+    }
 
     if (showProgramming) {
         SpikeEditorWorkspace(
@@ -1422,6 +1489,7 @@ fun ProgressiveSpikeLesson(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = onBack) { Text("← VOLTAR", color = accent, fontWeight = FontWeight.Bold) }
                 Spacer(Modifier.weight(1f))
+                TextButton(onClick = { if (!lessonHintUsed) { lessonHintUsed = true; prefs.edit().putBoolean("${lesson.id}_hint_used", true).apply(); showLessonHint = true } }, enabled = !lessonHintUsed) { Text(if (lessonHintUsed) "💡" else "💡 DICA", color = if (lessonHintUsed) muted else pink, fontWeight = FontWeight.Bold) }
                 Text("LIÇÃO ${lesson.number}", color = muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
             Text(lesson.title, color = text, fontSize = 25.sp, fontWeight = FontWeight.Black)
