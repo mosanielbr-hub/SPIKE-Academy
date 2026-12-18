@@ -478,18 +478,20 @@ workspace.registerToolboxCategoryCallback('VARIABLE', (targetWorkspace) => {
 // A criação é encaminhada pelo próprio ScratchProcedures para o callback externo
 // definido acima, que abre o editor personalizado.
 workspace.registerToolboxCategoryCallback('PROCEDURE', (targetWorkspace) => {
-  // O Scratch registra CREATE_PROCEDURE no workspace principal ao montar a
-  // categoria, mas o clique do botão do flyout é despachado pelo workspace
-  // interno do próprio flyout. Registre nos dois contextos toda vez que a
-  // categoria for reconstruída, pois o flyout pode ser recriado pelo Blockly.
-  const category = ScratchBlocks.ScratchProcedures.getProceduresCategory(targetWorkspace);
-  const procedureFlyoutWorkspace = workspace.getFlyout()?.getWorkspace();
-  if (procedureFlyoutWorkspace) {
-    procedureFlyoutWorkspace.registerButtonCallback('CREATE_PROCEDURE', () => {
-      ScratchBlocks.ScratchProcedures.createProcedureDefCallback(targetWorkspace);
+  // Restaura o fluxo que encaminhava o botão diretamente ao editor personalizado.
+  // O callback fica registrado no mesmo workspace usado para construir a categoria.
+  const button = document.createElement('button');
+  button.setAttribute('text', 'Criar um bloco');
+  button.setAttribute('callbackKey', 'SPIKE_CREATE_PROCEDURE');
+  targetWorkspace.registerButtonCallback('SPIKE_CREATE_PROCEDURE', () => {
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        ScratchBlocks.ScratchProcedures.createProcedureDefCallback(targetWorkspace);
+      }, 0);
     });
-  }
-  return category;
+  });
+  const procedureItems = ScratchBlocks.ScratchProcedures.getProceduresCategory(targetWorkspace);
+  return [button, ...procedureItems.filter(item => item.tagName?.toLowerCase() !== 'button')];
 });
 
 // A categoria PROCEDURE é registrada depois do inject(). Reconstrói a toolbox
