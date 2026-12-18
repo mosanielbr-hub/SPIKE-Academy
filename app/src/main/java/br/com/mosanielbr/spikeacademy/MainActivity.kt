@@ -29,7 +29,7 @@ private val SpikeLight = lightColorScheme(
 
 private val InventorDark = darkColorScheme(
     primary = Color(0xFF42D7E8),
-    onPrimary = Color(0xFF08212B),
+    onPrimary = Color.White,
     secondary = Color(0xFFA855F7),
     onSecondary = Color.White,
     tertiary = Color(0xFFC084FC),
