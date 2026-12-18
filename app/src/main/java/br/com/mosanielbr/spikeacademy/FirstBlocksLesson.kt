@@ -175,7 +175,7 @@ fun FirstBlocksLesson(
     if (stage == 5) {
         SpikeEditorWorkspace(
             isDark = isDark,
-            objective = "Missão inédita: ao iniciar, acenda a matriz de luz do Hub com o padrão de estrela por 2 segundos e depois desligue os pixels. Use início → ligar matriz → desligar pixels.",
+            objective = "Missão inédita: ao iniciar, gire o motor A exatamente 180° e encerre o movimento. Use o comando de rotação por ângulo e finalize com a parada do motor.",
             validationProfile = "first_mission",
             onExit = onBack,
             onVerify = { correct ->
@@ -186,7 +186,7 @@ fun FirstBlocksLesson(
                 } else {
                     Toast.makeText(
                         lessonContext,
-                        "Monte a sequência correta: velocidade, iniciar motor, esperar e parar motor.",
+                        "A missão da Lição 01 é girar o motor A por 180° e pará-lo.",
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -209,12 +209,7 @@ fun FirstBlocksLesson(
                 color = pink,
                 trackColor = panel
             )
-            Spacer(Modifier.height(7.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                listOf("Explicação", "Exemplo", "Quiz", "Ordenar", "V/F", "Programar", "Concluída").forEachIndexed { index, label ->
-                    Text(label, color = if (stage == index) pink else muted, fontSize = 9.sp, fontWeight = if (stage == index) FontWeight.Bold else FontWeight.Normal)
-                }
-            }
+
         }
 
         Column(
@@ -359,19 +354,27 @@ fun FirstBlocksLesson(
                 4 -> {
                     LessonSectionLabel("PARTE 5 · VERDADEIRO OU FALSO", pink)
                     Text("Confira o que você aprendeu", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    val statements = listOf("A porta selecionada no programa deve corresponder à porta física do motor." to true, "O bloco esperar encerra automaticamente o motor." to false, "O comando de parada encerra o movimento contínuo." to true)
-                    statements.forEachIndexed { index, statement ->
-                        Card(colors = CardDefaults.cardColors(containerColor = panel)) {
-                            Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                                Text(statement.first, color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Button(onClick = { firstTfAnswers[index] = true }, colors = ButtonDefaults.buttonColors(containerColor = if (firstTfAnswers[index] == true) blue else panel)) { Text("VERDADEIRO", color = text) }
-                                    Button(onClick = { firstTfAnswers[index] = false }, colors = ButtonDefaults.buttonColors(containerColor = if (firstTfAnswers[index] == false) blue else panel)) { Text("FALSO", color = text) }
-                                }
-                                if (firstTfAnswers.containsKey(index)) Text(if (firstTfAnswers[index] == statement.second) "Correto!" else "Resposta incorreta", color = if (firstTfAnswers[index] == statement.second) green else red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    val statements = listOf(
+                        "A porta selecionada no programa deve corresponder à porta física do motor." to true,
+                        "O bloco esperar encerra automaticamente o motor." to false,
+                        "O comando de parada encerra o movimento contínuo." to true,
+                        "Uma volta completa do eixo corresponde a 360°." to true,
+                        "Definir a velocidade depois de iniciar o motor garante que o comando anterior use o novo valor." to false
+                    )
+                    val tfIndex = firstTfAnswers.size.coerceAtMost(statements.lastIndex)
+                    Card(colors = CardDefaults.cardColors(containerColor = panel)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                            Text("PERGUNTA ${tfIndex + 1} DE ${statements.size}", color = pink, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                            Spacer(Modifier.height(10.dp))
+                            Text(statements[tfIndex].first, color = text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(16.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Button(onClick = { firstTfAnswers[tfIndex] = true }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = blue)) { Text("VERDADEIRO", color = Color.White) }
+                                Button(onClick = { firstTfAnswers[tfIndex] = false }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = blue)) { Text("FALSO", color = Color.White) }
                             }
                         }
                     }
+                    if (firstTfAnswers.size == statements.size) LessonNote("Etapa concluída", "Você respondeu às cinco afirmações.", green, panel, text)
                 }
                 6 -> {
                     Spacer(Modifier.height(24.dp))
@@ -406,7 +409,7 @@ fun FirstBlocksLesson(
                         else if (stage == 4) stage = 5
                         else if (stage < 2) stage += 1
                     },
-                    enabled = (stage != 2 || quizPassed) && (stage != 4 || (firstTfAnswers.size == 3 && firstTfAnswers[0] == true && firstTfAnswers[1] == false && firstTfAnswers[2] == true)),
+                    enabled = (stage != 2 || quizPassed) && (stage != 4 || firstTfAnswers.size == 5),
                     colors = ButtonDefaults.buttonColors(containerColor = blue)
                 ) { Text(if (stage == 4) "ABRIR PROGRAMAÇÃO  →" else "CONTINUAR  →") }
             }
@@ -1216,16 +1219,14 @@ private val progressiveLessons = listOf(
         ),
         practiceTitle = "Missão: pare antes do obstáculo",
         practiceDescription = "Use o sensor de distância e uma condição para decidir quando parar.",
-        practiceObjective = "Quando o programa iniciar, se o sensor de cor A detectar preto, acenda a matriz do Hub com o padrão de estrela por 2 segundos e depois desligue os pixels.",
+        practiceObjective = "Quando o programa iniciar, verifique o sensor de cor A. Se ele detectar preto, pare o movimento do robô. Use uma condição com a leitura do sensor e o comando de parada.",
         validationProfile = "sensors",
         practiceSteps = listOf(
             "Quando o programa iniciar",
             "Verificar se o sensor de cor A detecta preto",
-            "Se a condição for verdadeira, ligar a matriz com estrela",
-            "Manter a matriz ligada por 2 segundos",
-            "Desligar os pixels do Hub"
+            "Se a condição for verdadeira, parar o movimento do robô"
         ),
-        practiceInitialOrder = listOf(0, 2, 1, 3, 4)
+        practiceInitialOrder = listOf(0, 2, 1)
     ),
     ProgressiveLessonContent(
         id = "u1_l4", number = "04", title = "Estruturas de controle",
@@ -1357,10 +1358,34 @@ fun ProgressiveSpikeLesson(
     var practiceMessage by remember(lesson.id) { mutableStateOf("") }
     var showProgramming by remember(lesson.id) { mutableStateOf(false) }
     val trueFalseItems = when (lesson.id) {
-        "u1_l2" -> listOf("A porta selecionada deve corresponder à porta física do motor." to true, "A carga mecânica não influencia a velocidade real." to false, "Uma volta completa corresponde a 360 graus." to true)
-        "u1_l3" -> listOf("O sensor de distância detecta a proximidade de obstáculos." to true, "O sensor decide sozinho qual ação o robô executará." to false, "Um limiar permite comparar uma leitura com um valor definido." to true)
-        "u1_l4" -> listOf("Para sempre repete enquanto o programa estiver ativo." to true, "Repetir 5 vezes é ideal quando a repetição é ilimitada." to false, "Uma condição dentro de um laço pode ser reavaliada." to true)
-        else -> listOf("Uma variável pode armazenar ciclos concluídos." to true, "Alterar uma variável por 1 sempre define seu valor como 1." to false, "Atualizar um contador dentro do laço permite contar cada ciclo." to true)
+        "u1_l2" -> listOf(
+            "A porta escolhida no programa deve corresponder à conexão física." to true,
+            "A carga mecânica pode alterar a resposta do motor." to true,
+            "Meia volta corresponde a 90°." to false,
+            "Um comando contínuo precisa de uma instrução para encerrar o movimento." to true,
+            "A velocidade real depende somente da porcentagem configurada." to false
+        )
+        "u1_l3" -> listOf(
+            "O sensor de distância fornece uma medida do objeto à frente." to true,
+            "Uma leitura de sensor executa uma ação automaticamente." to false,
+            "O sensor de força pode detectar um pressionamento." to true,
+            "O limiar é um valor usado para comparar uma leitura." to true,
+            "A iluminação e a superfície nunca influenciam o sensor de cor." to false
+        )
+        "u1_l4" -> listOf(
+            "O bloco se executa seus comandos quando a condição é verdadeira." to true,
+            "O bloco para sempre executa apenas uma vez." to false,
+            "Repetir N vezes é adequado quando a quantidade de ciclos é conhecida." to true,
+            "O caminho senão é usado quando a condição do se é falsa." to true,
+            "Uma condição dentro de um laço pode ser reavaliada a cada ciclo." to true
+        )
+        else -> listOf(
+            "Uma variável pode armazenar a quantidade de ciclos concluídos." to true,
+            "Definir contador para 0 é o mesmo que alterar contador por 0." to false,
+            "Alterar uma variável por 1 soma uma unidade ao valor atual." to true,
+            "O operador E exige que as duas condições sejam verdadeiras." to true,
+            "Meus Blocos ajudam a reutilizar sequências de comandos." to true
+        )
     }
     val tfAnswers = remember(lesson.id) { androidx.compose.runtime.mutableStateMapOf<Int, Boolean>() }
 
@@ -1401,12 +1426,7 @@ fun ProgressiveSpikeLesson(
                 color = pink,
                 trackColor = panel
             )
-            Spacer(Modifier.height(7.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                listOf("Explicação", "Exemplo", "Quiz", "Ordenar", "V/F", "Programar", "Concluída").forEachIndexed { index, label ->
-                    Text(label, color = if (stage == index) pink else muted, fontSize = 9.sp, fontWeight = if (stage == index) FontWeight.Bold else FontWeight.Normal)
-                }
-            }
+
         }
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp),
@@ -1527,19 +1547,20 @@ fun ProgressiveSpikeLesson(
                 4 -> {
                     LessonSectionLabel("PARTE 5 · VERDADEIRO OU FALSO", pink)
                     Text("Confira seu raciocínio", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    trueFalseItems.forEachIndexed { index, item ->
-                        Card(colors = CardDefaults.cardColors(containerColor = panel)) {
-                            Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                                Text(item.first, color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Button(onClick = { tfAnswers[index] = true }, colors = ButtonDefaults.buttonColors(containerColor = if (tfAnswers[index] == true) accent else panel)) { Text("VERDADEIRO", color = text) }
-                                    Button(onClick = { tfAnswers[index] = false }, colors = ButtonDefaults.buttonColors(containerColor = if (tfAnswers[index] == false) accent else panel)) { Text("FALSO", color = text) }
-                                }
-                                if (tfAnswers.containsKey(index)) Text(if (tfAnswers[index] == item.second) "Correto!" else "Resposta incorreta", color = if (tfAnswers[index] == item.second) green else red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    val tfIndex = tfAnswers.size.coerceAtMost(trueFalseItems.lastIndex)
+                    Card(colors = CardDefaults.cardColors(containerColor = panel)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                            Text("PERGUNTA ${tfIndex + 1} DE ${trueFalseItems.size}", color = pink, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                            Spacer(Modifier.height(10.dp))
+                            Text(trueFalseItems[tfIndex].first, color = text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(16.dp))
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Button(onClick = { tfAnswers[tfIndex] = true }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text("VERDADEIRO", color = Color.White) }
+                                Button(onClick = { tfAnswers[tfIndex] = false }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text("FALSO", color = Color.White) }
                             }
                         }
                     }
-                    if (tfAnswers.size == trueFalseItems.size && trueFalseItems.indices.all { tfAnswers[it] == trueFalseItems[it].second }) LessonNote("Tudo certo!", "Agora resolva a missão inédita no editor.", green, panel, text)
+                    if (tfAnswers.size == trueFalseItems.size) LessonNote("Etapa concluída", "Você respondeu às cinco afirmações.", green, panel, text)
                 }
                 5 -> {
                     LessonSectionLabel("PARTE 6 · MISSÃO DE PROGRAMAÇÃO", pink)
@@ -1577,7 +1598,7 @@ fun ProgressiveSpikeLesson(
                     TextButton(onClick = { stage -= 1 }) { Text("VOLTAR ETAPA", color = muted) }
                 }
                 Spacer(Modifier.weight(1f))
-                if (stage == 0 || stage == 1 || (stage == 3 && correctOrder) || (stage == 4 && tfAnswers.size == trueFalseItems.size && trueFalseItems.indices.all { tfAnswers[it] == trueFalseItems[it].second })) {
+                if (stage == 0 || stage == 1 || (stage == 3 && correctOrder) || (stage == 4 && tfAnswers.size == trueFalseItems.size)) {
                     Button(onClick = { stage += 1 }, colors = ButtonDefaults.buttonColors(containerColor = accent)) {
                         Text(when (stage) { 0 -> "VER EXEMPLO"; 1 -> "FAZER QUIZ"; 3 -> "CONTINUAR"; else -> "ABRIR MISSÃO" })
                     }
