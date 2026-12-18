@@ -298,18 +298,52 @@ fun FirstBlocksLesson(
                     if (quizPassed) LessonNote("Quiz concluído", "Você acertou as perguntas. Agora pode montar o programa na área prática.", green, panel, text)
                 }
                 3 -> {
-                    LessonSectionLabel("MISSÃO DE PROGRAMAÇÃO", pink)
-                    Text(lesson.practiceTitle, color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(lesson.practiceDescription, color = muted, fontSize = 13.sp, lineHeight = 19.sp)
-                    Card(colors = CardDefaults.cardColors(containerColor = panel)) {
-                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("O QUE VOCÊ VAI CONSTRUIR", color = accent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(lesson.practiceObjective, color = text, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
-                            Text("Arraste os blocos da caixa de ferramentas para o espaço de programação e conecte-os.", color = muted, fontSize = 12.sp)
-                        }
+                    LessonSectionLabel("PARTE 4 · ATIVIDADE PRÁTICA", pink)
+                    Text("Monte o programa como no SPIKE Prime.", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Arraste os blocos das categorias para a área de programação. Eles se encaixam em sequência. Você pode mover um bloco para reorganizar o programa.", color = muted, fontSize = 13.sp, lineHeight = 19.sp)
+                    SpikeBlockWorkspace(
+                        blocks = blocks,
+                        expected = expected,
+                        placedBlocks = placedBlocks,
+                        checked = practiceChecked,
+                        passed = practicePassed,
+                        onCheck = {
+                            practiceChecked = true
+                            if (correctNow) {
+                                practicePassed = true
+                                practiceMessage = "Todos os blocos estão encaixados na ordem correta."
+                            } else {
+                                val wrongIndexes = placedBlocks.indices.filter { expected.getOrNull(it) != placedBlocks[it] || it >= expected.size }
+                                practiceMessage = if (wrongIndexes.isEmpty() && placedBlocks.size < expected.size) {
+                                    "Faltam ${expected.size - placedBlocks.size} bloco(s)."
+                                } else {
+                                    "Os blocos destacados em vermelho estão fora da sequência esperada. Arraste-os para a posição correta."
+                                }
+                            }
+                        },
+                        onReset = {
+                            placedBlocks.clear()
+                            practiceChecked = false
+                            practiceMessage = ""
+                            practicePassed = false
+                        },
+                        panel = panel,
+                        text = text,
+                        muted = muted,
+                        accent = blue
+                    )
+                    if (practiceChecked && !correctNow && !practicePassed) {
+                        LessonNote("Confira os encaixes", practiceMessage, red, panel, text)
                     }
-                    Button(onClick = { showProgramming = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = accent)) {
-                        Text("ABRIR ÁREA DE PROGRAMAÇÃO  →")
+                    if (practicePassed) {
+                        LessonNote("Missão concluída!", if (userName.isBlank()) "Você montou o programa corretamente. Excelente trabalho!" else "Muito bem, ${userName}! Você montou seu primeiro programa corretamente.", green, panel, text)
+                        Button(onClick = {
+                            onCompleted()
+                            stage = 4
+                            lessonProgress.edit().putInt("first_blocks_stage", 4).apply()
+                        }, colors = ButtonDefaults.buttonColors(containerColor = green)) {
+                            Text(if (alreadyCompleted) "IR PARA A PRÓXIMA LIÇÃO" else "CONCLUIR E IR PARA A PRÓXIMA LIÇÃO")
+                        }
                     }
                 }
                 4 -> {
@@ -1415,69 +1449,18 @@ fun ProgressiveSpikeLesson(
                     }
                 }
                 3 -> {
-                    LessonSectionLabel("PARTE 4 · ATIVIDADE PRÁTICA", pink)
+                    LessonSectionLabel("MISSÃO DE PROGRAMAÇÃO", pink)
                     Text(lesson.practiceTitle, color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(lesson.practiceDescription, color = muted, fontSize = 13.sp, lineHeight = 20.sp)
-                    Text("Use as setas para reorganizar os blocos. Depois confira a sequência.", color = muted, fontSize = 12.sp)
-                    practiceOrder.forEachIndexed { position, stepIndex ->
-                        Card(colors = CardDefaults.cardColors(containerColor = if (practiceChecked && !correctOrder) panel else panel)) {
-                            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text("%02d".format(position + 1), color = pink, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
-                                Spacer(Modifier.width(10.dp))
-                                Text(lesson.practiceSteps[stepIndex], color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    TextButton(
-                                        onClick = {
-                                            if (position > 0) {
-                                                val mutable = practiceOrder.toMutableList()
-                                                val temp = mutable[position - 1]
-                                                mutable[position - 1] = mutable[position]
-                                                mutable[position] = temp
-                                                practiceOrder = mutable
-                                                practiceChecked = false
-                                                practiceMessage = ""
-                                            }
-                                        },
-                                        enabled = position > 0
-                                    ) { Text("↑", color = accent) }
-                                    TextButton(
-                                        onClick = {
-                                            if (position < practiceOrder.lastIndex) {
-                                                val mutable = practiceOrder.toMutableList()
-                                                val temp = mutable[position + 1]
-                                                mutable[position + 1] = mutable[position]
-                                                mutable[position] = temp
-                                                practiceOrder = mutable
-                                                practiceChecked = false
-                                                practiceMessage = ""
-                                            }
-                                        },
-                                        enabled = position < practiceOrder.lastIndex
-                                    ) { Text("↓", color = accent) }
-                                }
-                            }
+                    Text(lesson.practiceDescription, color = muted, fontSize = 13.sp, lineHeight = 19.sp)
+                    Card(colors = CardDefaults.cardColors(containerColor = panel)) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("O QUE VOCÊ VAI CONSTRUIR", color = accent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(lesson.practiceObjective, color = text, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Arraste os blocos da caixa de ferramentas para o espaço de programação e conecte-os.", color = muted, fontSize = 12.sp)
                         }
                     }
-                    Button(onClick = {
-                        practiceChecked = true
-                        if (correctOrder) {
-                            practicePassed = true
-                            practiceMessage = "Sequência correta. Você organizou os comandos e aplicou os conceitos da lição."
-                        } else {
-                            practicePassed = false
-                            practiceMessage = "Ainda há comandos fora de ordem. Revise o exemplo e use as setas para ajustar a sequência."
-                        }
-                    }, colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text("CONFERIR SEQUÊNCIA") }
-                    if (practiceChecked) {
-                        LessonNote(if (correctOrder) "Muito bem!" else "Revise a sequência", practiceMessage, if (correctOrder) green else red, panel, text)
-                    }
-                    if (practicePassed && correctOrder) {
-                        Button(onClick = {
-                            stage = 4
-                            onCompleted()
-                        }, colors = ButtonDefaults.buttonColors(containerColor = green)) {
-                            Text("CONCLUIR LIÇÃO")
-                        }
+                    Button(onClick = { showProgramming = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = accent)) {
+                        Text("ABRIR ÁREA DE PROGRAMAÇÃO  →")
                     }
                 }
                 4 -> {
