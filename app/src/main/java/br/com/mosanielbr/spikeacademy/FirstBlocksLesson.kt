@@ -197,6 +197,18 @@ fun FirstBlocksLesson(
             }
         )
     } else {
+    if (showProgramming) {
+        SpikeEditorWorkspace(
+            isDark = isDark,
+            objective = lesson.practiceObjective,
+            validationProfile = lesson.validationProfile,
+            onExit = { showProgramming = false },
+            onVerify = { correct ->
+                if (correct) { showProgramming = false; stage = 4; onCompleted() }
+                else Toast.makeText(ctx, "Ainda faltam blocos da missão. Confira o objetivo e tente novamente.", Toast.LENGTH_LONG).show()
+            }
+        )
+    } else {
     Column(Modifier.fillMaxSize().background(bg)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -353,52 +365,18 @@ fun FirstBlocksLesson(
                     if (quizPassed) LessonNote("Quiz concluído", "Você acertou as perguntas. Agora pode montar o programa na área prática.", green, panel, text)
                 }
                 3 -> {
-                    LessonSectionLabel("PARTE 4 · ATIVIDADE PRÁTICA", pink)
-                    Text("Monte o programa como no SPIKE Prime.", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Arraste os blocos das categorias para a área de programação. Eles se encaixam em sequência. Você pode mover um bloco para reorganizar o programa.", color = muted, fontSize = 13.sp, lineHeight = 19.sp)
-                    SpikeBlockWorkspace(
-                        blocks = blocks,
-                        expected = expected,
-                        placedBlocks = placedBlocks,
-                        checked = practiceChecked,
-                        passed = practicePassed,
-                        onCheck = {
-                            practiceChecked = true
-                            if (correctNow) {
-                                practicePassed = true
-                                practiceMessage = "Todos os blocos estão encaixados na ordem correta."
-                            } else {
-                                val wrongIndexes = placedBlocks.indices.filter { expected.getOrNull(it) != placedBlocks[it] || it >= expected.size }
-                                practiceMessage = if (wrongIndexes.isEmpty() && placedBlocks.size < expected.size) {
-                                    "Faltam ${expected.size - placedBlocks.size} bloco(s)."
-                                } else {
-                                    "Os blocos destacados em vermelho estão fora da sequência esperada. Arraste-os para a posição correta."
-                                }
-                            }
-                        },
-                        onReset = {
-                            placedBlocks.clear()
-                            practiceChecked = false
-                            practiceMessage = ""
-                            practicePassed = false
-                        },
-                        panel = panel,
-                        text = text,
-                        muted = muted,
-                        accent = blue
-                    )
-                    if (practiceChecked && !correctNow && !practicePassed) {
-                        LessonNote("Confira os encaixes", practiceMessage, red, panel, text)
-                    }
-                    if (practicePassed) {
-                        LessonNote("Missão concluída!", if (userName.isBlank()) "Você montou o programa corretamente. Excelente trabalho!" else "Muito bem, ${userName}! Você montou seu primeiro programa corretamente.", green, panel, text)
-                        Button(onClick = {
-                            onCompleted()
-                            stage = 4
-                            lessonProgress.edit().putInt("first_blocks_stage", 4).apply()
-                        }, colors = ButtonDefaults.buttonColors(containerColor = green)) {
-                            Text(if (alreadyCompleted) "IR PARA A PRÓXIMA LIÇÃO" else "CONCLUIR E IR PARA A PRÓXIMA LIÇÃO")
+                    LessonSectionLabel("MISSÃO DE PROGRAMAÇÃO", pink)
+                    Text(lesson.practiceTitle, color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(lesson.practiceDescription, color = muted, fontSize = 13.sp, lineHeight = 19.sp)
+                    Card(colors = CardDefaults.cardColors(containerColor = panel)) {
+                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("O QUE VOCÊ VAI CONSTRUIR", color = accent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(lesson.practiceObjective, color = text, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Arraste os blocos da caixa de ferramentas para o espaço de programação e conecte-os.", color = muted, fontSize = 12.sp)
                         }
+                    }
+                    Button(onClick = { showProgramming = true }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = accent)) {
+                        Text("ABRIR ÁREA DE PROGRAMAÇÃO  →")
                     }
                 }
                 4 -> {
@@ -446,6 +424,7 @@ fun FirstBlocksLesson(
 private fun SpikeEditorWorkspace(
     isDark: Boolean,
     objective: String,
+    validationProfile: String = "lesson1",
     onExit: () -> Unit,
     onVerify: (Boolean) -> Unit
 ) {
@@ -810,7 +789,7 @@ private fun SpikeEditorWorkspace(
             Button(
                 onClick = {
                     editor?.evaluateJavascript(
-                        "window.validateSpikeLessonProgram ? window.validateSpikeLessonProgram() : false"
+                        "window.validateSpikeLessonProgram ? window.validateSpikeLessonProgram('${validationProfile}') : false"
                     ) { result ->
                         if (result == "true") {
                             onVerify(true)
@@ -1154,6 +1133,8 @@ private data class ProgressiveLessonContent(
     val questions: List<ProgressiveLessonQuestion>,
     val practiceTitle: String,
     val practiceDescription: String,
+    val practiceObjective: String,
+    val validationProfile: String,
     val practiceSteps: List<String>,
     val practiceInitialOrder: List<Int>
 )
@@ -1189,8 +1170,10 @@ private val progressiveLessons = listOf(
             ProgressiveLessonQuestion("Qual é a principal diferença entre iniciar um motor continuamente e girá-lo por 180°?", listOf("O primeiro mantém o motor ativo até outro comando; o segundo define um deslocamento angular", "Os dois sempre param após um segundo", "O comando de 180° controla um sensor", "O comando contínuo só funciona na porta F"), 0, "O comando contínuo precisa ser encerrado por outra instrução. O comando por graus define uma quantidade de rotação."),
             ProgressiveLessonQuestion("Por que um motor pode se comportar de forma diferente quando está conectado a uma roda pesada?", listOf("Porque a carga mecânica influencia o movimento", "Porque a porta muda de letra", "Porque os graus deixam de existir", "Porque o Hub ignora a velocidade"), 0, "Peso, atrito e esforço mecânico alteram a resposta real do motor.")
         ),
-        practiceTitle = "Programe um movimento controlado",
-        practiceDescription = "Organize os passos para acionar o motor A em velocidade moderada, mantê-lo ativo por um segundo e depois pará-lo. Antes de testar no robô, confira a conexão física e mantenha o mecanismo livre de obstáculos.",
+        practiceTitle = "Missão: mova e pare",
+        practiceDescription = "Monte o programa no editor de blocos. Confira a porta do motor antes de executar.",
+        practiceObjective = "Faça o motor A girar a 30% por 1 segundo e depois parar. Monte: início → velocidade 30% → executar motor → esperar 1 s → parar motor.",
+        validationProfile = "motors",
         practiceSteps = listOf(
             "Evento: quando o programa iniciar",
             "Confirmar que o motor está conectado à porta A",
@@ -1231,8 +1214,10 @@ private val progressiveLessons = listOf(
             ProgressiveLessonQuestion("O sensor de força é mais adequado para qual situação?", listOf("Detectar o toque ou a pressão em seu botão", "Medir a distância de um obstáculo", "Reconhecer uma linha no piso", "Controlar diretamente a rotação do motor"), 0, "O sensor de força permite reconhecer uma interação física por pressão ou toque."),
             ProgressiveLessonQuestion("Por que um robô rápido pode precisar de um limite de parada maior que 10 cm?", listOf("Porque precisa de espaço para desacelerar e parar", "Porque o sensor deixa de medir centímetros", "Porque a porta do motor muda", "Porque a cor do piso altera a distância"), 0, "A distância necessária para parar depende da velocidade, da massa, da aderência e da resposta do mecanismo.")
         ),
-        practiceTitle = "Crie uma proteção contra obstáculos",
-        practiceDescription = "Organize a lógica para o robô avançar devagar e parar quando o sensor indicar que o obstáculo está a menos de 10 cm. Pense também no motivo pelo qual esse limite deve ser ajustado em um robô real.",
+        practiceTitle = "Missão: pare antes do obstáculo",
+        practiceDescription = "Use o sensor de distância e uma condição para decidir quando parar.",
+        practiceObjective = "Quando o programa iniciar, verifique o sensor de distância A. Se estiver a menos de 10 cm, pare o movimento. Use: início → se (distância A < 10 cm) → parar movimento.",
+        validationProfile = "sensors",
         practiceSteps = listOf(
             "Quando o programa iniciar",
             "Definir a velocidade dos motores em 25%",
@@ -1275,8 +1260,10 @@ private val progressiveLessons = listOf(
             ProgressiveLessonQuestion("Qual comparação representa corretamente 'a distância está abaixo de 10 cm'?", listOf("distância = 10", "distância > 10", "distância < 10", "distância diferente de 10"), 2, "O operador menor que (<) é usado para verificar valores abaixo do limite."),
             ProgressiveLessonQuestion("Por que colocar a condição dentro de uma repetição ao monitorar um obstáculo?", listOf("Para atualizar a leitura e tomar novas decisões durante o movimento", "Para impedir que o sensor funcione", "Para executar a condição apenas uma vez", "Para aumentar automaticamente a velocidade"), 0, "Sem repetição, o programa pode avaliar o sensor apenas uma vez e não reagir a mudanças posteriores.")
         ),
-        practiceTitle = "Monte uma decisão com repetição",
-        practiceDescription = "Organize os comandos para monitorar continuamente a distância. Se o obstáculo estiver a menos de 10 cm, o robô para; caso contrário, continua avançando devagar. Observe que o bloco de decisão deve ficar dentro da repetição.",
+        practiceTitle = "Missão: monitore sem parar",
+        practiceDescription = "Combine repetição e decisão para o robô reagir ao ambiente.",
+        practiceObjective = "Crie um programa que verifique a distância continuamente. Dentro de 'para sempre', use 'se' para testar se a distância A é menor que 10 cm e, se for, pare o movimento.",
+        validationProfile = "control",
         practiceSteps = listOf(
             "Quando o programa iniciar",
             "Entrar no laço 'para sempre'",
@@ -1322,8 +1309,10 @@ private val progressiveLessons = listOf(
             ProgressiveLessonQuestion("Por que criar um bloco próprio chamado 'parar robo'?", listOf("Para reutilizar uma sequência de comandos sem repeti-la manualmente", "Para aumentar a memória do Hub", "Para transformar variável em sensor", "Para impedir o uso de condições"), 0, "Meus Blocos agrupam comandos em uma rotina reutilizável e deixam o programa mais organizado."),
             ProgressiveLessonQuestion("O contador não chega a 3 porque o comando 'alterar voltas por 1' ficou fora da repetição. Qual é o problema?", listOf("A variável não é atualizada a cada volta", "O sensor de cor está desconectado", "A porta do motor foi trocada", "O operador E foi convertido em OU"), 0, "A atualização precisa acontecer dentro do laço para que o contador avance a cada volta executada.")
         ),
-        practiceTitle = "Missão final: execute três voltas e pare o robô",
-        practiceDescription = "OBJETIVO: organize um programa que crie a rotina 'executar volta' e a rotina 'parar robo'. Depois, inicialize a variável voltas em 0, repita a execução até chegar a 3, some 1 ao contador dentro de cada repetição e, ao terminar, chame a rotina de parada. Resultado esperado: exatamente três voltas executadas e os motores parados no final. A atualização do contador deve ficar dentro do laço para que a condição de término seja alcançada.",
+        practiceTitle = "Missão final: conte três ciclos",
+        practiceDescription = "Use uma variável e uma repetição para contar três ciclos.",
+        practiceObjective = "Crie a variável voltas e defina como 0. Use 'repetir 3 vezes'; dentro do laço, execute o motor A por 1 rotação e aumente voltas em 1. Ao terminar, pare o motor A.",
+        validationProfile = "data",
         practiceSteps = listOf(
             "Criar o bloco próprio 'executar volta'",
             "Criar o bloco próprio 'parar robo'",
@@ -1371,6 +1360,7 @@ fun ProgressiveSpikeLesson(
         mutableStateOf(lesson.practiceInitialOrder.toList())
     }
     var practiceMessage by remember(lesson.id) { mutableStateOf("") }
+    var showProgramming by remember(lesson.id) { mutableStateOf(false) }
 
     SideEffect {
         prefs.edit()
@@ -1411,30 +1401,24 @@ fun ProgressiveSpikeLesson(
             when (stage) {
                 0 -> {
                     LessonSectionLabel("PARTE 1 · CONCEITOS", pink)
-                    Text(lesson.introduction, color = muted, fontSize = 14.sp, lineHeight = 22.sp)
-                    lesson.concepts.forEachIndexed { index, item ->
-                        LessonNote("${index + 1}. ${item.first}", item.second, accent, panel, text)
+                    Text(lesson.introduction, color = muted, fontSize = 14.sp, lineHeight = 20.sp, maxLines = 3)
+                    lesson.concepts.take(4).forEachIndexed { index, item ->
+                        LessonNote("${index + 1}. ${item.first}", item.second.take(125) + if (item.second.length > 125) "…" else "", accent, panel, text)
                     }
-                    LessonNote("Antes de avançar", "Leia os conceitos e pense em como eles aparecem em um robô real. Na próxima etapa você verá uma sequência completa aplicada a uma situação.", pink, panel, text)
+                    Text("Aprenda fazendo: o próximo passo é montar um programa no editor.", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
                 1 -> {
                     LessonSectionLabel("PARTE 2 · EXEMPLO APLICADO", pink)
                     Text(lesson.exampleTitle, color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(lesson.exampleDescription, color = muted, fontSize = 14.sp, lineHeight = 21.sp)
+                    Text(lesson.exampleDescription, color = muted, fontSize = 14.sp, lineHeight = 20.sp, maxLines = 3)
                     lesson.exampleSteps.forEachIndexed { index, step ->
-                        Card(colors = CardDefaults.cardColors(containerColor = panel)) {
-                            Column(Modifier.fillMaxWidth().padding(13.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text("%02d".format(index + 1), color = pink, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
-                                    Spacer(Modifier.width(9.dp))
-                                    Text(step.first, color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                }
-                                Spacer(Modifier.height(5.dp))
-                                Text(step.second, color = muted, fontSize = 12.sp, lineHeight = 18.sp)
-                            }
+                        Row(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(12.dp)).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("%02d".format(index + 1), color = pink, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                            Spacer(Modifier.width(9.dp))
+                            Text(step.first, color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                    LessonNote("Observe a lógica", "A ordem dos comandos importa. Identifique quais blocos iniciam a execução, quais consultam ou alteram algo e qual comando encerra a ação.", accent, panel, text)
+                    Text("Observe a ordem dos blocos. Depois, você vai construir uma versão sua.", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
                 2 -> {
                     val q = lesson.questions[questionIndex]
@@ -1595,5 +1579,6 @@ fun ProgressiveSpikeLesson(
                 }
             }
         }
+    }
     }
 }
