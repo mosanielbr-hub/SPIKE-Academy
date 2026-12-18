@@ -541,17 +541,6 @@ private fun SpikeEditorWorkspace(
         val activeWebView = editor
         if (activeWebView != null) {
             kotlinx.coroutines.delay(10_000L)
-            Surface(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
-            color = panel,
-            shape = RoundedCornerShape(10.dp)
-        ) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                Text("OBJETIVO DA PROGRAMAÇÃO", color = accent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
-                Text(objective, color = text, fontSize = 11.sp, lineHeight = 15.sp)
-            }
-        }
-
         if (!ready && editorError.isBlank()) {
                 val webViewPackage = android.webkit.WebView.getCurrentWebViewPackage()
                 val packageLabel = webViewPackage?.let {
@@ -591,6 +580,17 @@ private fun SpikeEditorWorkspace(
                 fontSize = 10.sp,
                 fontWeight = FontWeight.ExtraBold
             )
+        }
+
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+            color = panel,
+            shape = RoundedCornerShape(10.dp)
+        ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                Text("OBJETIVO DA PROGRAMAÇÃO", color = accent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                Text(objective, color = text, fontSize = 11.sp, lineHeight = 15.sp)
+            }
         }
 
         if (!ready && editorError.isBlank()) {
