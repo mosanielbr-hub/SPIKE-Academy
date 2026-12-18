@@ -1164,8 +1164,9 @@ private val progressiveLessons = listOf(
             "3. Velocidade solicitada" to "A velocidade costuma ser configurada em porcentagem. Aumentar de 30% para 70% solicita um movimento mais rápido, mas não significa que a velocidade física será exatamente proporcional: peso, atrito, bateria e esforço mecânico interferem no resultado.",
             "4. Sentido de rotação" to "O sentido positivo ou negativo determina para qual lado o eixo gira. Em mecanismos com dois motores, a orientação de montagem pode fazer com que os motores precisem de sentidos diferentes para produzir o mesmo deslocamento do robô.",
             "5. Tempo, graus e rotações" to "Uma ação por tempo depende de quanto tempo o motor permanece ativo. Uma ação por graus define o deslocamento angular solicitado. Uma rotação completa corresponde a 360°; meia rotação corresponde a 180°. Para movimentos repetíveis, graus ou rotações costumam ser mais previsíveis do que estimar apenas pelo tempo.",
-            "6. Motor individual e movimento do robô" to "Controlar um motor individual é útil para braços, garras e mecanismos. Para um robô com duas rodas motrizes, os blocos de movimento da base podem coordenar os motores, permitindo comandar deslocamento e curvas sem tratar cada roda isoladamente.",
-            "7. Parada e teste" to "Ao terminar uma ação contínua, envie um comando de parada. Durante os testes, observe se o mecanismo está livre, se a montagem está firme e se a velocidade é adequada. Um valor alto pode provocar impacto, escorregamento ou travamento."
+            "6. Movimento coordenado da base" to "Para mover um robô com duas rodas, use primeiro o bloco 'definir motores de movimento como' e selecione as portas A + B. Depois use 'mover direção' com valor 0 para seguir reto; valores negativos ou positivos aplicam curvas. No comando por distância, selecione rotações e informe 2 para duas voltas da base.",
+            "7. Parada e teste" to "O bloco 'parar movimento' encerra o deslocamento coordenado. Confira a montagem e mantenha o robô em uma área livre durante o teste.",
+            "8. Segurança e teste" to "Durante os testes, observe se o mecanismo está livre, se a montagem está firme e se a velocidade é adequada. Um valor alto pode provocar impacto, escorregamento ou travamento."
         ),
         exampleTitle = "Acione um braço mecânico por tempo definido",
         exampleDescription = "Imagine um braço de demonstração conectado à porta A. Ele deve começar devagar, permanecer em movimento por um intervalo curto e parar. O exemplo usa um comando de motor contínuo para tornar clara a função do bloco de espera e do bloco de parada.",
@@ -1186,7 +1187,7 @@ private val progressiveLessons = listOf(
         ),
         practiceTitle = "Missão: mova e pare",
         practiceDescription = "Monte o programa no editor de blocos. Confira a porta do motor antes de executar.",
-        practiceObjective = "Programe os motores A + B para mover o robô para frente por 2 rotações e depois parar o movimento.",
+        practiceObjective = "Use 'definir motores de movimento como' para selecionar A + B. Em seguida, use 'mover direção 0 por 2 rotações' e finalize com 'parar movimento'.",
         validationProfile = "motors",
         practiceSteps = listOf(
             "Iniciar o programa",
@@ -1210,15 +1211,12 @@ private val progressiveLessons = listOf(
             "6. Limites e calibração" to "Uma condição como 'distância menor que 10 cm' usa um limite chamado limiar. Escolha esse valor considerando a velocidade do robô e o espaço necessário para parar. Para o sensor de cor, compare leituras reais do piso e da linha antes de definir o ponto de corte.",
             "7. Atualização das leituras" to "Sensores podem ser consultados repetidamente enquanto o robô se movimenta. A lógica deve verificar a leitura com frequência adequada, mas sem criar ações contraditórias ou deixar motores funcionando depois que a condição de parada for identificada."
         ),
-        exampleTitle = "Pare o robô ao detectar um obstáculo",
-        exampleDescription = "O robô avança em velocidade moderada e acompanha a leitura do sensor de distância. Quando o objeto fica a menos de 10 cm, a condição de espera é satisfeita e o programa para os motores. O limite é ilustrativo: em um robô rápido, a distância de segurança precisa ser maior.",
+        exampleTitle = "Pare o robô quando o sensor detectar proximidade",
+        exampleDescription = "O evento do sensor de distância inicia uma sequência quando um objeto entra no limite configurado. O programa então envia o comando para parar o movimento. O limite é ilustrativo: em um robô rápido, a distância de segurança precisa ser maior.",
         exampleSteps = listOf(
             "Quando o programa iniciar" to "Inicia a sequência de controle.",
-            "Configurar a velocidade dos motores em 25%" to "Começa com uma velocidade reduzida para facilitar o teste.",
-            "Iniciar os motores para avançar" to "O robô começa a se deslocar.",
-            "Consultar o sensor de distância" to "O programa obtém a medida atual do objeto à frente.",
-            "Esperar até a distância ficar abaixo de 10 cm" to "O fluxo aguarda até que a leitura alcance o limiar definido.",
-            "Parar os motores" to "Encerra o movimento quando o obstáculo está próximo."
+            "Quando o sensor de distância A detectar um objeto a menos de 10 cm" to "O evento é disparado quando a leitura alcança o limite configurado.",
+            "Parar o movimento" to "Encerra o deslocamento quando o evento do sensor acontece."
         ),
         questions = listOf(
             ProgressiveLessonQuestion("Qual sensor é mais adequado para detectar um obstáculo à frente?", listOf("Sensor de cor", "Sensor de distância", "Sensor de força", "Alto-falante do Hub"), 1, "O sensor de distância mede a separação entre o robô e um objeto."),
@@ -1227,14 +1225,13 @@ private val progressiveLessons = listOf(
             ProgressiveLessonQuestion("O sensor de força é mais adequado para qual situação?", listOf("Detectar o toque ou a pressão em seu botão", "Medir a distância de um obstáculo", "Reconhecer uma linha no piso", "Controlar diretamente a rotação do motor"), 0, "O sensor de força permite reconhecer uma interação física por pressão ou toque."),
             ProgressiveLessonQuestion("Por que um robô rápido pode precisar de um limite de parada maior que 10 cm?", listOf("Porque precisa de espaço para desacelerar e parar", "Porque o sensor deixa de medir centímetros", "Porque a porta do motor muda", "Porque a cor do piso altera a distância"), 0, "A distância necessária para parar depende da velocidade, da massa, da aderência e da resposta do mecanismo.")
         ),
-        practiceTitle = "Missão: pare antes do obstáculo",
-        practiceDescription = "Use o sensor de distância e uma condição para decidir quando parar.",
-        practiceObjective = "Quando o programa iniciar, verifique o sensor de cor A. Se ele detectar preto, pare o movimento do robô. Use uma condição com a leitura do sensor e o comando de parada.",
+        practiceTitle = "Missão: pare ao encontrar a linha preta",
+        practiceDescription = "Use o evento do sensor de cor para iniciar a ação de parada, sem precisar de uma estrutura condicional.",
+        practiceObjective = "Use o evento 'quando a cor do sensor A for preto' e conecte abaixo dele o bloco 'parar movimento'. Não use o bloco SE nesta missão.",
         validationProfile = "sensors",
         practiceSteps = listOf(
-            "Quando o programa iniciar",
-            "Verificar se o sensor de cor A detecta preto",
-            "Se a condição for verdadeira, parar o movimento do robô"
+            "Evento: quando o sensor de cor A detectar preto",
+            "Parar o movimento do robô"
         ),
         practiceInitialOrder = listOf(0, 2, 1)
     ),
