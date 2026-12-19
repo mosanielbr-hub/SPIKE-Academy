@@ -1063,9 +1063,12 @@ private fun lessonExamplePreviewType(lessonId: String, title: String): String {
         lessonId == "u1_l4" && "parar" in t -> "spike_move_stop"
         lessonId == "u1_l4" && "senão" in t -> "control_if_else"
         lessonId == "u1_l4" -> "control_wait"
-        lessonId == "u1_l5" && "iniciar" in t -> "event_whenflagclicked"
-        lessonId == "u1_l5" && "variável" in t -> "data_setvariableto"
-        lessonId == "u1_l5" && "somar" in t -> "data_changevariableby"
+        lessonId == "u1_l5" && "criar o bloco próprio" in t -> "procedures_definition"
+        lessonId == "u1_l5" && "alterar voltas para" in t -> "data_setvariableto"
+        lessonId == "u1_l5" && "repetir até" in t -> "control_repeat_until"
+        lessonId == "u1_l5" && "chamar o bloco próprio" in t -> "procedures_call"
+        lessonId == "u1_l5" && "adicionar 1 a voltas" in t -> "data_changevariableby"
+        lessonId == "u1_l5" && "verificar novamente" in t -> "operator_equals"
         else -> "operator_add"
     }
 }
@@ -1548,7 +1551,8 @@ private val progressiveLessons = listOf(
             "Criar o bloco próprio 'parar robo'" to "Agrupa os comandos de parada para reutilização no programa.",
             "Alterar voltas para 0" to "Define o valor inicial do contador. Esse bloco substitui qualquer valor anterior por zero.",
             "Repetir até voltas = 3" to "A condição determina quando o laço deve terminar.",
-            "Chamar 'executar volta' e adicionar 1 a voltas" to "Executa a tarefa e soma 1 ao valor atual do contador uma vez por volta.",
+            "Chamar o bloco próprio 'executar volta'" to "Executa a rotina que reúne os comandos para percorrer uma volta.",
+            "Adicionar 1 a voltas" to "Atualiza o contador somando 1 ao valor que já estava armazenado. Este comando fica dentro da repetição.",
             "Verificar novamente a condição" to "O programa compara o contador com 3 e decide se continua.",
             "Chamar 'parar robo'" to "Depois de completar as três voltas, executa a rotina de encerramento."
         ),
