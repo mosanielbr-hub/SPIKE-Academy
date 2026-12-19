@@ -368,53 +368,52 @@ private val libraryGroups = listOf(
 )
 
 
-@Composable
-private fun BlockPreview(color: Color, label: String, modifier: Modifier = Modifier) {
-    Box(modifier, contentAlignment = Alignment.CenterStart) {
-        Canvas(Modifier.fillMaxSize()) {
-            val h = size.height
-            val w = size.width
-            val radius = h * 0.18f
-            val path = Path().apply {
-                moveTo(radius, 0f)
-                lineTo(w - radius, 0f)
-                quadraticTo(w, 0f, w, radius)
-                lineTo(w, h - radius)
-                quadraticTo(w, h, w - radius, h)
-                lineTo(radius, h)
-                quadraticTo(0f, h, 0f, h - radius)
-                lineTo(0f, h * 0.66f)
-                cubicTo(-h * 0.10f, h * 0.58f, -h * 0.10f, h * 0.42f, 0f, h * 0.34f)
-                lineTo(0f, radius)
-                quadraticTo(0f, 0f, radius, 0f)
-                close()
-            }
-            drawPath(path, color)
-            // Encaixe superior característico dos blocos de instrução.
-            drawRoundRect(
-                color = color.copy(alpha = 0.78f),
-                topLeft = Offset(h * 0.42f, -h * 0.10f),
-                size = Size(h * 0.42f, h * 0.20f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(h * 0.08f)
-            )
-            // Pequeno recorte inferior para sugerir a conexão com o próximo bloco.
-            drawRoundRect(
-                color = color.copy(alpha = 0.55f),
-                topLeft = Offset(h * 0.42f, h * 0.88f),
-                size = Size(h * 0.42f, h * 0.20f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(h * 0.08f)
-            )
-        }
-        Text(
-            label,
-            Modifier.padding(start = 13.dp, end = 5.dp),
-            color = Color.White,
-            fontSize = 9.sp,
-            lineHeight = 10.sp,
-            fontWeight = FontWeight.ExtraBold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
+private fun libraryGroupPreviewType(title: String): String = when (title) {
+    "Motores" -> "spike_motor_start"
+    "Movimento" -> "spike_move"
+    "Luz" -> "spike_light_on"
+    "Eventos" -> "event_whenflagclicked"
+    "Controle" -> "control_repeat"
+    "Sensores" -> "spike_distance"
+    else -> "operator_lt"
+}
+private fun libraryEntryPreviewType(title: String, group: String): String {
+    val value = title.lowercase()
+    return when {
+        "executar motor" in value -> "spike_motor_run"
+        "caminho mais curto" in value -> "spike_motor_go_to"
+        "iniciar motor" in value -> "spike_motor_start"
+        "parar motor" in value -> if (group == "Motores") "spike_motor_stop" else "spike_move_stop"
+        "velocidade do motor" in value -> "spike_motor_velocity"
+        "posição do motor" in value -> "spike_motor_position"
+        "definir velocidade" in value && group == "Motores" -> "spike_motor_speed"
+        "mover por rotações" in value -> "spike_move"
+        "iniciar movimento com direção" in value -> "spike_move_steering_start"
+        "mover com direção" in value -> "spike_move_steering"
+        "iniciar movimento" in value -> "spike_move_start"
+        "velocidade de movimento" in value -> "spike_move_speed"
+        "motores de movimento" in value -> "spike_move_pair"
+        "distância por rotação" in value -> "spike_move_rotation_distance"
+        "ligar matriz" in value -> "spike_light_on"
+        "desligar" in value || "apagar" in value -> "spike_light_off"
+        "brilho" in value -> "spike_light_brightness"
+        "programa iniciar" in value -> "event_whenflagclicked"
+        "cor" in value && group == "Eventos" -> "spike_event_color"
+        "força" in value && group == "Eventos" -> "spike_event_force"
+        "distância" in value && group == "Eventos" -> "spike_event_distance"
+        "inclinar" in value -> "spike_event_tilted"
+        "repetir" in value -> "control_repeat"
+        "para sempre" in value -> "control_forever"
+        "se" in value -> "control_if"
+        "esperar" in value -> "control_wait"
+        "cor" in value -> "spike_color_sensor"
+        "distância" in value -> "spike_distance"
+        "força" in value -> "spike_force"
+        "inclinação" in value || "orientação" in value -> "spike_tilt"
+        "maior" in value -> "operator_gt"
+        "menor" in value -> "operator_lt"
+        "igual" in value -> "operator_equals"
+        else -> libraryGroupPreviewType(group)
     }
 }
 
@@ -438,19 +437,7 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
             libraryGroups.forEachIndexed { index, item ->
                 Card(Modifier.fillMaxWidth().padding(bottom = 10.dp).clickable { openedGroup = item.title }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(18.dp)) {
                     Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                        BlockPreview(
-                            color = item.color,
-                            label = when (item.title) {
-                                "Motores" -> "iniciar motor"
-                                "Movimento" -> "mover por 2 rotações"
-                                "Luz" -> "ligar matriz"
-                                "Eventos" -> "quando iniciar"
-                                "Controle" -> "repetir 4 vezes"
-                                "Sensores" -> "distância do sensor"
-                                else -> "A < 100"
-                            },
-                            modifier = Modifier.width(116.dp).height(48.dp)
-                        )
+                        ScratchBlockPreview(blockType = libraryGroupPreviewType(item.title), modifier = Modifier.width(116.dp).height(48.dp))
                         Spacer(Modifier.width(13.dp))
                         Column(Modifier.weight(1f)) {
                             Text(item.title, color = p.text, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
@@ -484,11 +471,7 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
             group.entries.forEachIndexed { index, entry ->
                 Card(Modifier.fillMaxWidth().padding(bottom = 9.dp).clickable { openedEntry = entry }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(16.dp)) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        BlockPreview(
-                            color = group.color,
-                            label = entry.title,
-                            modifier = Modifier.width(150.dp).height(42.dp)
-                        )
+                        ScratchBlockPreview(blockType = libraryEntryPreviewType(entry.title, group.title), modifier = Modifier.width(150.dp).height(48.dp))
                         Spacer(Modifier.width(12.dp))
                         Text(entry.title, Modifier.weight(1f), color = p.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         Text("ⓘ", color = group.color, fontSize = 18.sp)
