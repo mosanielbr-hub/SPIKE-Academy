@@ -95,7 +95,7 @@ fun AcademyApp(
                     Spacer(Modifier.height(12.dp))
                     OutlinedTextField(
                         value = nameDraft,
-                        onValueChange = { nameDraft = it },
+                        onValueChange = { value -> nameDraft = value.replaceFirstChar { first -> first.titlecase() } },
                         singleLine = true,
                         label = { Text("Seu nome") },
                         placeholder = { Text("Digite seu nome") }
@@ -105,7 +105,7 @@ fun AcademyApp(
             confirmButton = {
                 Button(
                     onClick = {
-                        val cleanName = nameDraft.trim()
+                        val cleanName = nameDraft.trim().replaceFirstChar { first -> first.titlecase() }
                         if (cleanName.isNotEmpty()) {
                             onNameChange(cleanName)
                             showNameDialog = false
