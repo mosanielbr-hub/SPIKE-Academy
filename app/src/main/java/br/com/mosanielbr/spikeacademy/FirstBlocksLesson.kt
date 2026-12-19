@@ -1007,10 +1007,65 @@ private fun LessonBlockTile(
 }
 
 @Composable
+private fun lessonConceptPreviewType(lessonId: String, title: String): String {
+    val t = title.lowercase()
+    return when {
+        "u1_l2" == lessonId && "porta" in t -> "spike_motor_start"
+        "u1_l2" == lessonId && "angular" in t -> "spike_motor_position"
+        "u1_l2" == lessonId && "velocidade" in t -> "spike_motor_speed"
+        "u1_l2" == lessonId && "sentido" in t -> "spike_motor_run"
+        "u1_l2" == lessonId && "tempo" in t -> "spike_motor_go_to"
+        "u1_l2" == lessonId && "coordenado" in t -> "spike_move_pair"
+        "u1_l2" == lessonId && "parada" in t -> "spike_move_stop"
+        "u1_l3" == lessonId && "cor" in t -> "spike_color_sensor"
+        "u1_l3" == lessonId && "distância" in t -> "spike_distance"
+        "u1_l3" == lessonId && "força" in t -> "spike_force"
+        "u1_l3" == lessonId && ("movimento" in t || "inclinação" in t) -> "spike_tilt"
+        "u1_l3" == lessonId && "evento" in t -> "spike_event_color"
+        "u1_l4" == lessonId && "se / senão" in t -> "control_if_else"
+        "u1_l4" == lessonId && "condição" in t -> "control_if"
+        "u1_l4" == lessonId && "comparação" in t -> "operator_lt"
+        "u1_l4" == lessonId && "repetir n" in t -> "control_repeat"
+        "u1_l4" == lessonId && "para sempre" in t -> "control_forever"
+        "u1_l4" == lessonId && "repetir até" in t -> "control_repeat_until"
+        "u1_l4" == lessonId && "esperar até" in t -> "control_wait_until"
+        "u1_l4" == lessonId && "aninhadas" in t -> "control_if"
+        "u1_l5" == lessonId && "variável" in t -> "data_setvariableto"
+        "u1_l5" == lessonId && "operador" in t -> "operator_add"
+        "u1_l5" == lessonId && "função" in t -> "procedures_call"
+        else -> "event_whenflagclicked"
+    }
+}
+
+private fun lessonExamplePreviewType(lessonId: String, title: String): String {
+    val t = title.lowercase()
+    return when {
+        lessonId == "u1_l2" && "programa iniciar" in t -> "event_whenflagclicked"
+        lessonId == "u1_l2" && "motores de movimento" in t -> "spike_move_pair"
+        lessonId == "u1_l2" && "direção" in t -> "spike_move_steering"
+        lessonId == "u1_l2" && "rotação" in t -> "spike_move"
+        lessonId == "u1_l2" && "parar" in t -> "spike_move_stop"
+        lessonId == "u1_l3" && "sensor de distância" in t -> "spike_event_distance"
+        lessonId == "u1_l3" && "parar" in t -> "spike_move_stop"
+        lessonId == "u1_l4" && "programa iniciar" in t -> "event_whenflagclicked"
+        lessonId == "u1_l4" && "para sempre" in t -> "control_forever"
+        lessonId == "u1_l4" && "sensor de distância" in t -> "spike_distance"
+        lessonId == "u1_l4" && "menor que" in t -> "operator_lt"
+        lessonId == "u1_l4" && "parar" in t -> "spike_move_stop"
+        lessonId == "u1_l4" && "senão" in t -> "control_if_else"
+        lessonId == "u1_l4" -> "control_wait"
+        lessonId == "u1_l5" && "iniciar" in t -> "event_whenflagclicked"
+        lessonId == "u1_l5" && "variável" in t -> "data_setvariableto"
+        lessonId == "u1_l5" && "somar" in t -> "data_changevariableby"
+        else -> "operator_add"
+    }
+}
+
 private fun LessonConceptCard(
     number: Int,
     title: String,
     explanation: String,
+    blockType: String,
     expanded: Boolean,
     onClick: () -> Unit,
     accent: Color,
@@ -1038,6 +1093,7 @@ private fun LessonConceptCard(
             if (expanded) {
                 HorizontalDivider(color = accent.copy(alpha = 0.22f))
                 Text(explanation, color = muted, fontSize = 13.sp, lineHeight = 21.sp)
+                ScratchBlockPreview(blockType = blockType, modifier = Modifier.fillMaxWidth().height(54.dp))
                 Text("TOQUE PARA RECOLHER", color = accent, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
             } else {
                 Text("Toque para explorar este tópico", color = muted, fontSize = 11.sp)
@@ -1746,6 +1802,7 @@ fun ProgressiveSpikeLesson(
                             number = index + 1,
                             title = item.first.substringAfter(". ").ifBlank { item.first },
                             explanation = item.second,
+                            blockType = lessonConceptPreviewType(lesson.id, item.first),
                             expanded = expandedConcept == index,
                             onClick = { expandedConcept = if (expandedConcept == index) -1 else index },
                             accent = accent,
@@ -1774,6 +1831,10 @@ fun ProgressiveSpikeLesson(
                                 }
                                 Spacer(Modifier.width(11.dp))
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    ScratchBlockPreview(
+                                        blockType = lessonExamplePreviewType(lesson.id, step.first),
+                                        modifier = Modifier.fillMaxWidth().height(54.dp)
+                                    )
                                     Text(step.first, color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                     Text(step.second, color = muted, fontSize = 12.sp, lineHeight = 18.sp)
                                 }
