@@ -299,6 +299,56 @@ define('control_wait', function () {
   this.setColour('#FFAB19');
 });
 
+
+define('spike_light_display', function () {
+  this.appendDummyInput().appendField('mostrar na matriz').appendField(dropdown([['■','ON'],['●','DOT'],['♥','HEART'],['★','STAR']]),'PATTERN');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
+});
+define('spike_light_text', function () {
+  this.appendDummyInput().appendField('mostrar texto').appendField(new ScratchBlocks.FieldTextInput('Olá'),'TEXT');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
+});
+define('spike_light_pixel', function () {
+  this.appendDummyInput().appendField('acender pixel X').appendField(field('X',2,0,4,0),'X').appendField('Y').appendField(field('Y',2,0,4,0),'Y');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
+});
+define('spike_light_rotate', function () {
+  this.appendDummyInput().appendField('girar matriz').appendField(dropdown([['90°','90'],['180°','180'],['270°','270']]),'ANGLE');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
+});
+define('spike_hub_light', function () {
+  this.appendDummyInput().appendField('luz do botão central').appendField(dropdown([['ligar','ON'],['desligar','OFF']]),'STATE');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
+});
+define('spike_port_light', function () {
+  this.appendDummyInput().appendField('luz da porta').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT').appendField(dropdown([['ligar','ON'],['desligar','OFF']]),'STATE');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
+});
+define('spike_event_receive_message', function () {
+  this.appendDummyInput().appendField('quando receber').appendField(new ScratchBlocks.FieldTextInput('mensagem'),'MESSAGE');
+  eventHat.call(this);
+});
+define('spike_event_broadcast', function () {
+  this.appendDummyInput().appendField('transmitir').appendField(new ScratchBlocks.FieldTextInput('mensagem'),'MESSAGE');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#FFBF00');
+});
+define('spike_event_broadcast_wait', function () {
+  this.appendDummyInput().appendField('transmitir e esperar').appendField(new ScratchBlocks.FieldTextInput('mensagem'),'MESSAGE');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#FFBF00');
+});
+define('control_stop_other', function () {
+  this.appendDummyInput().appendField('parar outras tarefas').appendField(dropdown([['neste objeto','OTHER'],['todas','ALL']]),'MODE');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#FFAB19');
+});
+define('control_stop', function () {
+  this.appendDummyInput().appendField('parar').appendField(dropdown([['tudo','ALL'],['este script','THIS'],['outros scripts','OTHER']]),'MODE');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#FFAB19');
+});
+define('operator_random', function () {
+  this.appendDummyInput().appendField('número aleatório de').appendField(field('FROM',1,-999999,999999),'FROM').appendField('até').appendField(field('TO',10,-999999,999999),'TO');
+  this.setOutput(true,'Number'); this.setColour('#00A651');
+});
+
 const scratchBlockColors = {
   motion: { colourPrimary: '#4C97FF', colourSecondary: '#4280D7', colourTertiary: '#3373CC', colourQuaternary: '#3373CC' },
   looks: { colourPrimary: '#9966FF', colourSecondary: '#855CD6', colourTertiary: '#774DCB', colourQuaternary: '#774DCB' },
@@ -891,6 +941,12 @@ window.setSpikeNativeViewport = (width, height) => {
   return true;
 };
 
+// Permite ao gerador headless forçar uma nova medição do SVG mesmo quando
+// o ResizeObserver já registrou as mesmas dimensões do viewport.
+window.spikeBlocksSvgResize = () => {
+  lastWorkspaceSize = '';
+  resizeSpikeWorkspace();
+};
 window.spikeFitPreview = fitSpikePreviewBlock;
 
 window.spikeEditorDiagnostics = () => {

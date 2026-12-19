@@ -369,52 +369,102 @@ private val libraryGroups = listOf(
 
 
 private fun libraryGroupPreviewType(title: String): String = when (title) {
-    "Motores" -> "spike_motor_start"
+    "Motores" -> "spike_motor_run"
     "Movimento" -> "spike_move"
-    "Luz" -> "spike_light_on"
+    "Luz" -> "spike_light_display"
     "Eventos" -> "event_whenflagclicked"
     "Controle" -> "control_repeat"
-    "Sensores" -> "spike_distance"
-    else -> "operator_lt"
+    "Sensores" -> "spike_color_sensor"
+    "Operadores" -> "operator_add"
+    else -> error("Categoria sem prévia: $title")
 }
-private fun libraryEntryPreviewType(title: String, group: String): String {
-    val value = title.lowercase()
-    return when {
-        "executar motor" in value -> "spike_motor_run"
-        "caminho mais curto" in value -> "spike_motor_go_to"
-        "iniciar motor" in value -> "spike_motor_start"
-        "parar motor" in value -> if (group == "Motores") "spike_motor_stop" else "spike_move_stop"
-        "velocidade do motor" in value -> "spike_motor_velocity"
-        "posição do motor" in value -> "spike_motor_position"
-        "definir velocidade" in value && group == "Motores" -> "spike_motor_speed"
-        "mover por rotações" in value -> "spike_move"
-        "iniciar movimento com direção" in value -> "spike_move_steering_start"
-        "mover com direção" in value -> "spike_move_steering"
-        "iniciar movimento" in value -> "spike_move_start"
-        "velocidade de movimento" in value -> "spike_move_speed"
-        "motores de movimento" in value -> "spike_move_pair"
-        "distância por rotação" in value -> "spike_move_rotation_distance"
-        "ligar matriz" in value -> "spike_light_on"
-        "desligar" in value || "apagar" in value -> "spike_light_off"
-        "brilho" in value -> "spike_light_brightness"
-        "programa iniciar" in value -> "event_whenflagclicked"
-        "cor" in value && group == "Eventos" -> "spike_event_color"
-        "força" in value && group == "Eventos" -> "spike_event_force"
-        "distância" in value && group == "Eventos" -> "spike_event_distance"
-        "inclinar" in value -> "spike_event_tilted"
-        "repetir" in value -> "control_repeat"
-        "para sempre" in value -> "control_forever"
-        "se" in value -> "control_if"
-        "esperar" in value -> "control_wait"
-        "cor" in value -> "spike_color_sensor"
-        "distância" in value -> "spike_distance"
-        "força" in value -> "spike_force"
-        "inclinação" in value || "orientação" in value -> "spike_tilt"
-        "maior" in value -> "operator_gt"
-        "menor" in value -> "operator_lt"
-        "igual" in value -> "operator_equals"
-        else -> libraryGroupPreviewType(group)
-    }
+
+private fun libraryEntryPreviewType(title: String, group: String): String = when (group to title) {
+    "Motores" to "Executar motor por tempo" -> "spike_motor_run"
+    "Motores" to "Ir pelo caminho mais curto" -> "spike_motor_go_to"
+    "Motores" to "Iniciar motor" -> "spike_motor_start"
+    "Motores" to "Parar motor" -> "spike_motor_stop"
+    "Motores" to "Definir velocidade" -> "spike_motor_speed"
+    "Motores" to "Posição do motor" -> "spike_motor_position"
+    "Motores" to "Velocidade do motor" -> "spike_motor_velocity"
+
+    "Movimento" to "Mover por rotações" -> "spike_move"
+    "Movimento" to "Iniciar movimento" -> "spike_move_start"
+    "Movimento" to "Mover com direção" -> "spike_move_steering"
+    "Movimento" to "Iniciar movimento com direção" -> "spike_move_steering_start"
+    "Movimento" to "Parar movimento" -> "spike_move_stop"
+    "Movimento" to "Definir velocidade de movimento" -> "spike_move_speed"
+    "Movimento" to "Definir motores de movimento" -> "spike_move_pair"
+    "Movimento" to "Definir distância por rotação" -> "spike_move_rotation_distance"
+
+    "Luz" to "Ligar matriz por tempo" -> "spike_light_on"
+    "Luz" to "Ligar matriz" -> "spike_light_display"
+    "Luz" to "Gravar texto" -> "spike_light_text"
+    "Luz" to "Desligar pixels" -> "spike_light_off"
+    "Luz" to "Definir brilho" -> "spike_light_brightness"
+    "Luz" to "Definir pixel" -> "spike_light_pixel"
+    "Luz" to "Girar matriz" -> "spike_light_rotate"
+    "Luz" to "Definir orientação" -> "spike_orientation_up"
+    "Luz" to "Luz do botão central" -> "spike_hub_light"
+    "Luz" to "Acender luz da porta" -> "spike_port_light"
+
+    "Eventos" to "Quando o programa iniciar" -> "event_whenflagclicked"
+    "Eventos" to "Quando a cor for detectada" -> "spike_event_color"
+    "Eventos" to "Quando o sensor de força for pressionado" -> "spike_event_force"
+    "Eventos" to "Quando a distância atingir um limite" -> "spike_event_distance"
+    "Eventos" to "Quando o Hub inclinar" -> "spike_event_tilted"
+    "Eventos" to "Quando um lado ficar para cima" -> "spike_event_side_up"
+    "Eventos" to "Quando o Hub ficar equilibrado" -> "spike_event_balanced"
+    "Eventos" to "Quando um botão for pressionado" -> "spike_event_button"
+    "Eventos" to "Quando o temporizador atingir um valor" -> "spike_event_timer"
+    "Eventos" to "Quando uma condição for verdadeira" -> "spike_event_condition"
+    "Eventos" to "Quando receber mensagem" -> "spike_event_receive_message"
+    "Eventos" to "Transmitir mensagem" -> "spike_event_broadcast"
+    "Eventos" to "Transmitir mensagem e esperar" -> "spike_event_broadcast_wait"
+
+    "Controle" to "Esperar" -> "control_wait"
+    "Controle" to "Repetir N vezes" -> "control_repeat"
+    "Controle" to "Repetir para sempre" -> "control_forever"
+    "Controle" to "Se" -> "control_if"
+    "Controle" to "Se / senão" -> "control_if_else"
+    "Controle" to "Esperar até que" -> "control_wait_until"
+    "Controle" to "Repetir até que" -> "control_repeat_until"
+    "Controle" to "Parar outras tarefas" -> "control_stop_other"
+    "Controle" to "Parar" -> "control_stop"
+
+    "Sensores" to "Sensor de cor: é a cor?" -> "spike_color_sensor"
+    "Sensores" to "Cor detectada" -> "spike_color_value"
+    "Sensores" to "Comparar reflexão" -> "spike_reflection_compare"
+    "Sensores" to "Luz refletida" -> "spike_reflected_light"
+    "Sensores" to "Sensor de força pressionado?" -> "spike_force_pressed"
+    "Sensores" to "Pressão do sensor" -> "spike_force_pressure"
+    "Sensores" to "Distância passou do limite?" -> "spike_distance_compare"
+    "Sensores" to "Distância em porcentagem" -> "spike_distance_percent"
+    "Sensores" to "Orientação do Hub" -> "spike_orientation_up"
+    "Sensores" to "Hub equilibrado?" -> "spike_balanced"
+    "Sensores" to "Ângulo do giroscópio" -> "spike_gyro_angle"
+    "Sensores" to "Redefinir ângulo" -> "spike_gyro_reset"
+    "Sensores" to "Botão do Hub pressionado?" -> "spike_hub_button_pressed"
+    "Sensores" to "Temporizador" -> "spike_timer"
+    "Sensores" to "Redefinir temporizador" -> "spike_timer_reset"
+    "Sensores" to "Valor de cor" -> "spike_color_value"
+    "Sensores" to "Distância" -> "spike_distance"
+    "Sensores" to "Força" -> "spike_force"
+    "Sensores" to "Inclinação" -> "spike_tilt"
+
+    "Operadores" to "Número aleatório" -> "operator_random"
+    "Operadores" to "Adição (+)" -> "operator_add"
+    "Operadores" to "Subtração (−)" -> "operator_subtract"
+    "Operadores" to "Multiplicação (×)" -> "operator_multiply"
+    "Operadores" to "Divisão (÷)" -> "operator_divide"
+    "Operadores" to "Menor que (<)" -> "operator_lt"
+    "Operadores" to "Igual a (=)" -> "operator_equals"
+    "Operadores" to "Maior que (>)" -> "operator_gt"
+    "Operadores" to "E" -> "operator_and"
+    "Operadores" to "OU" -> "operator_or"
+    "Operadores" to "Não" -> "operator_not"
+    "Operadores" to "Número" -> "spike_number"
+    else -> error("Bloco sem prévia mapeada: $group / $title")
 }
 
 @Composable
@@ -435,9 +485,11 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
             Text("Escolha uma categoria para explorar os blocos do SPIKE Prime. Toque em um bloco para ver o que ele faz.", color = p.muted, fontSize = 14.sp, lineHeight = 21.sp)
             Spacer(Modifier.height(20.dp))
             libraryGroups.forEachIndexed { index, item ->
-                Card(Modifier.fillMaxWidth().padding(bottom = 10.dp).clickable { openedGroup = item.title }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(18.dp)) {
-                    Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                        ScratchBlockPreview(blockType = libraryGroupPreviewType(item.title), modifier = Modifier.width(116.dp).height(48.dp))
+                Card(Modifier.fillMaxWidth().padding(bottom = 10.dp).border(1.dp, p.surfaceAlt, RoundedCornerShape(18.dp)).clickable { openedGroup = item.title }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(18.dp)) {
+                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.width(112.dp).height(54.dp).clip(RoundedCornerShape(11.dp)).background(item.color.copy(alpha = 0.08f)).padding(5.dp), contentAlignment = Alignment.Center) {
+                            ScratchBlockPreview(blockType = libraryGroupPreviewType(item.title), modifier = Modifier.fillMaxSize())
+                        }
                         Spacer(Modifier.width(13.dp))
                         Column(Modifier.weight(1f)) {
                             Text(item.title, color = p.text, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
@@ -469,9 +521,11 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
             }
             Spacer(Modifier.height(18.dp))
             group.entries.forEachIndexed { index, entry ->
-                Card(Modifier.fillMaxWidth().padding(bottom = 9.dp).clickable { openedEntry = entry }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(16.dp)) {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        ScratchBlockPreview(blockType = libraryEntryPreviewType(entry.title, group.title), modifier = Modifier.width(150.dp).height(48.dp))
+                Card(Modifier.fillMaxWidth().padding(bottom = 9.dp).border(1.dp, p.surfaceAlt, RoundedCornerShape(16.dp)).clickable { openedEntry = entry }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(16.dp)) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.width(164.dp).height(58.dp).clip(RoundedCornerShape(11.dp)).background(group.color.copy(alpha = 0.08f)).padding(5.dp), contentAlignment = Alignment.Center) {
+                            ScratchBlockPreview(blockType = libraryEntryPreviewType(entry.title, group.title), modifier = Modifier.fillMaxSize())
+                        }
                         Spacer(Modifier.width(12.dp))
                         Text(entry.title, Modifier.weight(1f), color = p.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         Text("ⓘ", color = group.color, fontSize = 18.sp)
