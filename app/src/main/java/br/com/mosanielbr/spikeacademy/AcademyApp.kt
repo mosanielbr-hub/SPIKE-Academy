@@ -153,7 +153,7 @@ fun AcademyApp(
             when (selectedTab) {
                 0 -> LearningScreen(Modifier.padding(padding), p, userName, completedLessons) { lessonId -> activeLessonId = lessonId }
                 1 -> SimpleSectionScreen(Modifier.padding(padding), p, "MÃO NA MASSA", "Aprenda fazendo", "Desafios curtos para testar sua lógica e interpretar programas.", listOf("Monte uma sequência", "Encontre o erro", "Escolha o comando correto"))
-                2 -> SimpleSectionScreen(Modifier.padding(padding), p, "GUIA DE REFERÊNCIA", "Biblioteca SPIKE", "Consulte conceitos e componentes usados na programação do robô.", listOf("Motores e movimento", "Sensores", "Controle e lógica", "Variáveis e operadores"))
+                2 -> BlockLibraryScreen(Modifier.padding(padding), p)
                 else -> SettingsScreen(
                     Modifier.padding(padding), p, isDark, onThemeChange, userName,
                     onEditName = { nameDraft = userName; showNameDialog = true }
@@ -260,6 +260,183 @@ private fun UnitCard(number: String, title: String, subtitle: String, status: St
             }
             Text(if (locked) "🔒" else "→", color = accent, fontSize = 17.sp)
         }
+    }
+}
+
+
+private data class LibraryEntry(val title: String, val description: String)
+private data class LibraryGroup(val title: String, val color: Color, val icon: String, val summary: String, val entries: List<LibraryEntry>)
+
+private val libraryGroups = listOf(
+    LibraryGroup("Motores", Color(0xFF159ED5), "⚙", "Controle dos motores conectados ao Hub.", listOf(
+        LibraryEntry("Executar motor por tempo", "Gira o motor selecionado no sentido escolhido durante o tempo definido."),
+        LibraryEntry("Ir pelo caminho mais curto", "Move o eixo até a posição angular escolhendo o menor percurso."),
+        LibraryEntry("Iniciar motor", "Inicia o giro contínuo do motor até receber outro comando."),
+        LibraryEntry("Parar motor", "Encerra o movimento do motor selecionado."),
+        LibraryEntry("Definir velocidade", "Configura a velocidade solicitada ao motor em porcentagem."),
+        LibraryEntry("Posição do motor", "Retorna a posição angular medida pelo motor."),
+        LibraryEntry("Velocidade do motor", "Retorna a velocidade atual medida pelo motor.")
+    )),
+    LibraryGroup("Movimento", Color(0xFFE94BB5), "➜", "Deslocamento coordenado da base do robô.", listOf(
+        LibraryEntry("Mover por rotações", "Move a base na direção escolhida pela quantidade de rotações informada."),
+        LibraryEntry("Iniciar movimento", "Começa o deslocamento contínuo da base na direção selecionada."),
+        LibraryEntry("Mover com direção", "Move por uma distância definida aplicando direção para seguir reto ou fazer curva."),
+        LibraryEntry("Iniciar movimento com direção", "Inicia o deslocamento contínuo com o valor de direção configurado."),
+        LibraryEntry("Parar movimento", "Interrompe o deslocamento coordenado da base."),
+        LibraryEntry("Definir velocidade de movimento", "Ajusta a velocidade solicitada para os motores da base."),
+        LibraryEntry("Definir motores de movimento", "Seleciona as portas conectadas aos motores da base, por exemplo A+B."),
+        LibraryEntry("Definir distância por rotação", "Configura a distância percorrida pela base em uma rotação dos motores.")
+    )),
+    LibraryGroup("Luz", Color(0xFF9254DE), "▦", "Matriz de LEDs e luzes do Hub.", listOf(
+        LibraryEntry("Ligar matriz por tempo", "Exibe o padrão escolhido durante o intervalo configurado."),
+        LibraryEntry("Ligar matriz", "Acende a matriz com o desenho selecionado até outro comando alterá-la."),
+        LibraryEntry("Gravar texto", "Apresenta uma mensagem na matriz de LEDs."),
+        LibraryEntry("Desligar pixels", "Apaga os pixels da matriz."),
+        LibraryEntry("Definir brilho", "Ajusta a intensidade luminosa da matriz em porcentagem."),
+        LibraryEntry("Definir pixel", "Altera um pixel específico usando suas coordenadas."),
+        LibraryEntry("Girar matriz", "Altera a orientação do conteúdo exibido."),
+        LibraryEntry("Definir orientação", "Escolhe a orientação de textos e imagens na matriz."),
+        LibraryEntry("Luz do botão central", "Altera a cor ou o estado luminoso do botão central do Hub."),
+        LibraryEntry("Acender luz da porta", "Controla os LEDs indicadores associados à porta selecionada.")
+    )),
+    LibraryGroup("Eventos", Color(0xFFF2C500), "⚑", "Gatilhos que iniciam sequências quando algo acontece.", listOf(
+        LibraryEntry("Quando o programa iniciar", "Dispara os comandos conectados quando a execução começa."),
+        LibraryEntry("Quando a cor for detectada", "Inicia a sequência quando o sensor reconhecer a cor configurada."),
+        LibraryEntry("Quando o sensor de força for pressionado", "Dispara quando o sensor de força detectar um pressionamento."),
+        LibraryEntry("Quando a distância atingir um limite", "Inicia quando a leitura do sensor de distância alcançar o limite."),
+        LibraryEntry("Quando o Hub inclinar", "Dispara quando a orientação corresponder à inclinação escolhida."),
+        LibraryEntry("Quando um lado ficar para cima", "Detecta quando o lado selecionado do Hub está voltado para cima."),
+        LibraryEntry("Quando o Hub ficar equilibrado", "Inicia quando o Hub detectar a posição equilibrada."),
+        LibraryEntry("Quando um botão for pressionado", "Dispara quando o botão selecionado do Hub for pressionado."),
+        LibraryEntry("Quando o temporizador atingir um valor", "Inicia quando o temporizador alcançar o tempo configurado."),
+        LibraryEntry("Quando uma condição for verdadeira", "Dispara quando a expressão lógica conectada resultar verdadeira."),
+        LibraryEntry("Quando receber mensagem", "Inicia a sequência ao receber a mensagem selecionada."),
+        LibraryEntry("Transmitir mensagem", "Envia uma mensagem para outros scripts que aguardam esse evento."),
+        LibraryEntry("Transmitir mensagem e esperar", "Envia uma mensagem e aguarda as sequências iniciadas antes de continuar.")
+    )),
+    LibraryGroup("Controle", Color(0xFFFFAB19), "↻", "Decisões, esperas e estruturas de repetição.", listOf(
+        LibraryEntry("Esperar", "Pausa a sequência pelo número de segundos informado."),
+        LibraryEntry("Repetir N vezes", "Executa os blocos internos uma quantidade definida de vezes."),
+        LibraryEntry("Repetir para sempre", "Repete os comandos internos enquanto o programa estiver ativo."),
+        LibraryEntry("Se", "Executa os comandos internos somente quando a condição for verdadeira."),
+        LibraryEntry("Se / senão", "Escolhe um caminho quando a condição é verdadeira e outro quando é falsa."),
+        LibraryEntry("Esperar até que", "Pausa a sequência até que a condição conectada seja satisfeita."),
+        LibraryEntry("Repetir até que", "Repete os comandos até que a condição se torne verdadeira."),
+        LibraryEntry("Parar outras tarefas", "Interrompe outras sequências de execução conforme a opção escolhida."),
+        LibraryEntry("Parar", "Encerra a execução conforme o modo selecionado.")
+    )),
+    LibraryGroup("Sensores", Color(0xFF32BBD0), "◉", "Leituras dos sensores e do Hub.", listOf(
+        LibraryEntry("Sensor de cor: é a cor?", "Retorna verdadeiro quando a cor detectada corresponde à selecionada."),
+        LibraryEntry("Cor detectada", "Retorna a cor identificada pelo sensor."),
+        LibraryEntry("Comparar reflexão", "Compara a luz refletida com um valor de referência."),
+        LibraryEntry("Luz refletida", "Retorna a intensidade de luz refletida medida."),
+        LibraryEntry("Sensor de força pressionado?", "Informa se o botão do sensor de força está pressionado."),
+        LibraryEntry("Pressão do sensor", "Retorna o nível de pressão medido."),
+        LibraryEntry("Distância passou do limite?", "Compara a distância medida com o limite configurado."),
+        LibraryEntry("Distância em porcentagem", "Retorna a leitura de distância em escala percentual."),
+        LibraryEntry("Orientação do Hub", "Verifica a inclinação do Hub na direção selecionada."),
+        LibraryEntry("Hub equilibrado?", "Indica se o Hub está na posição equilibrada."),
+        LibraryEntry("Ângulo do giroscópio", "Retorna o ângulo medido pelo sensor de movimento."),
+        LibraryEntry("Redefinir ângulo", "Zera a referência angular para iniciar nova medição."),
+        LibraryEntry("Botão do Hub pressionado?", "Verifica se o botão selecionado está pressionado."),
+        LibraryEntry("Temporizador", "Retorna o tempo decorrido desde a última redefinição."),
+        LibraryEntry("Redefinir temporizador", "Zera a contagem de tempo."),
+        LibraryEntry("Valor de cor", "Retorna o valor numérico associado à leitura de cor."),
+        LibraryEntry("Distância", "Retorna a leitura de distância do sensor."),
+        LibraryEntry("Força", "Retorna o valor medido pelo sensor de força."),
+        LibraryEntry("Inclinação", "Retorna informação numérica sobre a inclinação detectada.")
+    )),
+    LibraryGroup("Operadores", Color(0xFF00A651), "∑", "Cálculos, comparações e lógica.", listOf(
+        LibraryEntry("Número aleatório", "Gera um número dentro do intervalo mínimo e máximo."),
+        LibraryEntry("Adição (+)", "Soma dois valores."),
+        LibraryEntry("Subtração (−)", "Subtrai o segundo valor do primeiro."),
+        LibraryEntry("Multiplicação (×)", "Multiplica dois valores."),
+        LibraryEntry("Divisão (÷)", "Divide o primeiro valor pelo segundo; o divisor não deve ser zero."),
+        LibraryEntry("Menor que (<)", "Verdadeiro quando o valor esquerdo é menor que o direito."),
+        LibraryEntry("Igual a (=)", "Verdadeiro quando os valores comparados são iguais."),
+        LibraryEntry("Maior que (>)", "Verdadeiro quando o valor esquerdo é maior que o direito."),
+        LibraryEntry("E", "Verdadeiro somente quando todas as condições forem verdadeiras."),
+        LibraryEntry("OU", "Verdadeiro quando pelo menos uma condição for verdadeira."),
+        LibraryEntry("Não", "Inverte o resultado lógico: verdadeiro vira falso e vice-versa."),
+        LibraryEntry("Número", "Representa um valor numérico conectado a outro bloco.")
+    ))
+)
+
+@Composable
+private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
+    var openedGroup by remember { mutableStateOf<String?>(null) }
+    var openedEntry by remember { mutableStateOf<LibraryEntry?>(null) }
+    val group = libraryGroups.firstOrNull { it.title == openedGroup }
+
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
+        Spacer(Modifier.height(22.dp))
+        BrandHeader(p)
+        Spacer(Modifier.height(28.dp))
+        if (group == null) {
+            Text("GUIA DE REFERÊNCIA", color = p.secondary, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
+            Spacer(Modifier.height(8.dp))
+            Text("Biblioteca de blocos", color = p.text, fontSize = 27.sp, fontWeight = FontWeight.Black)
+            Spacer(Modifier.height(8.dp))
+            Text("Escolha uma categoria para explorar os blocos do SPIKE Prime. Toque em um bloco para ver o que ele faz.", color = p.muted, fontSize = 14.sp, lineHeight = 21.sp)
+            Spacer(Modifier.height(20.dp))
+            libraryGroups.forEachIndexed { index, item ->
+                Card(Modifier.fillMaxWidth().padding(bottom = 10.dp).clickable { openedGroup = item.title }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(18.dp)) {
+                    Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(item.color.copy(alpha = 0.15f)).border(1.dp, item.color.copy(alpha = 0.4f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                            Text(item.icon, color = item.color, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                        }
+                        Spacer(Modifier.width(13.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(item.title, color = p.text, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                            Spacer(Modifier.height(3.dp))
+                            Text(item.summary, color = p.muted, fontSize = 12.sp, lineHeight = 17.sp)
+                            Spacer(Modifier.height(5.dp))
+                            Text("${item.entries.size} BLOCOS  ·  EXPLORAR", color = item.color, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
+                        }
+                        Text("›", color = item.color, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { openedGroup = null; openedEntry = null }) { Text("← BIBLIOTECA", color = p.primary, fontWeight = FontWeight.Bold) }
+                Spacer(Modifier.weight(1f))
+                Text("${group.entries.size} blocos", color = p.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(group.color.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                    Text(group.icon, color = group.color, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                }
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(group.title, color = p.text, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                    Text(group.summary, color = p.muted, fontSize = 12.sp, lineHeight = 17.sp)
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+            group.entries.forEachIndexed { index, entry ->
+                Card(Modifier.fillMaxWidth().padding(bottom = 9.dp).clickable { openedEntry = entry }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(16.dp)) {
+                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(group.color.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+                            Text("${index + 1}", color = group.color, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Text(entry.title, Modifier.weight(1f), color = p.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text("ⓘ", color = group.color, fontSize = 18.sp)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+    }
+
+    openedEntry?.let { entry ->
+        AlertDialog(onDismissRequest = { openedEntry = null }, containerColor = p.surface, titleContentColor = p.text, textContentColor = p.muted,
+            title = { Text(entry.title, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold) },
+            text = { Text(entry.description, fontSize = 14.sp, lineHeight = 21.sp) },
+            confirmButton = { TextButton(onClick = { openedEntry = null }) { Text("ENTENDI", color = p.primary, fontWeight = FontWeight.Bold) } }
+        )
     }
 }
 
