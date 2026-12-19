@@ -659,16 +659,30 @@ window.validateSpikeLessonProgram = (profile = 'lesson1') => {
       if (!chain(event, ['event_whenflagclicked','data_setvariableto','control_forever'])) return false;
       const setValue = event.getNextBlock();
       const loop = setValue.getNextBlock();
-      const conditional = loop.inputList.map(input => input.connection?.targetBlock()).find(child => child?.type === 'control_if');
+      const conditional = loop.getInputTargetBlock('DO');
       if (conditional?.type !== 'control_if') return false;
-      const compare = conditional.inputList.map(input => input.connection?.targetBlock()).find(child => child?.type === 'spike_distance_compare');
-      if (compare?.type !== 'spike_distance_compare') return false;
-      const update = conditional.inputList.map(input => input.connection?.targetBlock()).find(child => child?.type === 'data_changevariableby');
-      const initial = setValue.inputList.map(input => input.connection?.targetBlock()).find(child => child?.type === 'spike_number');
-      const increment = update?.inputList?.map(input => input.connection?.targetBlock()).find(child => child?.type === 'spike_number');
-      return compare.getFieldValue('PORT') === 'A' && Number(compare.getFieldValue('DISTANCE')) === 15 &&
-        Number(initial?.getFieldValue('NUMBER')) === 0 && Number(increment?.getFieldValue('NUMBER')) === 1 &&
-        update?.getNextBlock()?.type === 'spike_move_stop';
+
+      // Os blocos nativos de variável do Scratch usam math_number/math_integer
+      // na entrada VALUE; spike_number é aceito para compatibilidade.
+      const numericInput = block => {
+        const value = block?.getInputTargetBlock('VALUE');
+        return ['math_number', 'math_integer', 'spike_number'].includes(value?.type)
+          ? numericValue(value) : NaN;
+      };
+      const variableName = block => block?.getField('VARIABLE')?.getText()?.trim()?.toLocaleLowerCase('pt-BR');
+      const compare = conditional.getInputTargetBlock('IF0');
+      const update = conditional.getInputTargetBlock('DO');
+
+      return compare?.type === 'spike_distance_compare' &&
+        compare.getFieldValue('PORT') === 'A' &&
+        compare.getFieldValue('OP') === 'LT' &&
+        Number(compare.getFieldValue('DISTANCE')) === 15 &&
+        variableName(setValue) === 'alertas' &&
+        variableName(update) === 'alertas' &&
+        numericInput(setValue) === 0 &&
+        numericInput(update) === 1 &&
+        update?.getNextBlock()?.type === 'spike_move_stop' &&
+        update.getNextBlock().getNextBlock() === null;
     }
   };
   return (profiles[profile] || profiles.lesson1)();
