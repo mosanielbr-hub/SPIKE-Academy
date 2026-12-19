@@ -388,7 +388,7 @@ private fun libraryGroupPreviewType(title: String): String = when (title) {
     "Controle" -> "control_repeat"
     "Sensores" -> "spike_color_sensor"
     "Variáveis" -> "data_setvariableto"
-    "Meus Blocos" -> "procedures_definition"
+    "Meus Blocos" -> "procedures_call"
     "Operadores" -> "operator_add"
     else -> error("Categoria sem prévia: $title")
 }
@@ -461,7 +461,7 @@ private fun libraryEntryPreviewType(title: String, group: String): String = when
     "Variáveis" to "Definir variável" -> "data_setvariableto"
     "Variáveis" to "Adicionar à variável" -> "data_changevariableby"
     "Meus Blocos" to "Definir função" -> "procedures_definition"
-    "Meus Blocos" to "Chamar função" -> "procedures_definition"
+    "Meus Blocos" to "Chamar função" -> "procedures_call"
     "Operadores" to "Número aleatório" -> "operator_random"
     "Operadores" to "Adição (+)" -> "operator_add"
     "Operadores" to "Subtração (−)" -> "operator_subtract"
@@ -502,20 +502,40 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
             Text("Escolha uma categoria para explorar os blocos do SPIKE Prime. Toque em um bloco para ver o que ele faz.", color = p.muted, fontSize = 14.sp, lineHeight = 21.sp)
             Spacer(Modifier.height(20.dp))
             libraryGroups.forEachIndexed { index, item ->
-                Card(Modifier.fillMaxWidth().padding(bottom = 10.dp).border(1.dp, p.surfaceAlt, RoundedCornerShape(18.dp)).clickable { openedGroup = item.title }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(18.dp)) {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.width(112.dp).height(54.dp).clip(RoundedCornerShape(11.dp)).background(item.color.copy(alpha = 0.08f)).padding(5.dp), contentAlignment = Alignment.Center) {
-                            ScratchBlockPreview(blockType = libraryGroupPreviewType(item.title), modifier = Modifier.fillMaxSize())
+                Card(
+                    Modifier.fillMaxWidth().padding(bottom = 12.dp)
+                        .border(1.dp, p.surfaceAlt, RoundedCornerShape(18.dp))
+                        .clickable { openedGroup = item.title },
+                    colors = CardDefaults.cardColors(containerColor = p.surface),
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(item.title, color = p.text, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                                Spacer(Modifier.height(3.dp))
+                                Text(item.summary, color = p.muted, fontSize = 12.sp, lineHeight = 17.sp)
+                                Spacer(Modifier.height(5.dp))
+                                Text("${item.entries.size} BLOCOS  ·  EXPLORAR", color = item.color, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
+                            }
+                            Text("›", color = item.color, fontSize = 27.sp, fontWeight = FontWeight.Bold)
                         }
-                        Spacer(Modifier.width(13.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(item.title, color = p.text, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                            Spacer(Modifier.height(3.dp))
-                            Text(item.summary, color = p.muted, fontSize = 12.sp, lineHeight = 17.sp)
-                            Spacer(Modifier.height(5.dp))
-                            Text("${item.entries.size} BLOCOS  ·  EXPLORAR", color = item.color, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.height(10.dp))
+                        item.entries.take(2).forEachIndexed { sampleIndex, sample ->
+                            if (sampleIndex > 0) Spacer(Modifier.height(5.dp))
+                            Box(
+                                Modifier.fillMaxWidth().height(48.dp)
+                                    .clip(RoundedCornerShape(9.dp))
+                                    .background(item.color.copy(alpha = 0.055f))
+                                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                                contentAlignment = Alignment.CenterStart
+                            ) {
+                                ScratchBlockPreview(
+                                    blockType = libraryEntryPreviewType(sample.title, item.title),
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
                         }
-                        Text("›", color = item.color, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -538,14 +558,33 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
             }
             Spacer(Modifier.height(18.dp))
             group.entries.forEachIndexed { index, entry ->
-                Card(Modifier.fillMaxWidth().padding(bottom = 9.dp).border(1.dp, p.surfaceAlt, RoundedCornerShape(16.dp)).clickable { openedEntry = entry }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(16.dp)) {
-                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.width(164.dp).height(58.dp).clip(RoundedCornerShape(11.dp)).background(group.color.copy(alpha = 0.08f)).padding(5.dp), contentAlignment = Alignment.Center) {
-                            ScratchBlockPreview(blockType = libraryEntryPreviewType(entry.title, group.title), modifier = Modifier.fillMaxSize())
+                Card(
+                    Modifier.fillMaxWidth().padding(bottom = 10.dp)
+                        .border(1.dp, p.surfaceAlt, RoundedCornerShape(16.dp))
+                        .clickable { openedEntry = entry },
+                    colors = CardDefaults.cardColors(containerColor = p.surface),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(entry.title, Modifier.weight(1f), color = p.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text("ⓘ", color = group.color, fontSize = 18.sp)
                         }
-                        Spacer(Modifier.width(12.dp))
-                        Text(entry.title, Modifier.weight(1f), color = p.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                        Text("ⓘ", color = group.color, fontSize = 18.sp)
+                        Spacer(Modifier.height(9.dp))
+                        Box(
+                            Modifier.fillMaxWidth().height(66.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(group.color.copy(alpha = 0.055f))
+                                .padding(horizontal = 9.dp, vertical = 5.dp),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            ScratchBlockPreview(
+                                blockType = libraryEntryPreviewType(entry.title, group.title),
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                        Spacer(Modifier.height(3.dp))
+                        Text("TOQUE PARA VER A EXPLICAÇÃO", color = p.muted, fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
                     }
                 }
             }
@@ -556,7 +595,26 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
     openedEntry?.let { entry ->
         AlertDialog(onDismissRequest = { openedEntry = null }, containerColor = p.surface, titleContentColor = p.text, textContentColor = p.muted,
             title = { Text(entry.title, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold) },
-            text = { Text(entry.description, fontSize = 14.sp, lineHeight = 21.sp) },
+            text = {
+                Column {
+                    Box(
+                        Modifier.fillMaxWidth().height(76.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background((group?.color ?: p.primary).copy(alpha = 0.07f))
+                            .padding(8.dp),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        if (group != null) {
+                            ScratchBlockPreview(
+                                blockType = libraryEntryPreviewType(entry.title, group.title),
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Text(entry.description, fontSize = 14.sp, lineHeight = 21.sp)
+                }
+            },
             confirmButton = { TextButton(onClick = { openedEntry = null }) { Text("ENTENDI", color = p.primary, fontWeight = FontWeight.Bold) } }
         )
     }
