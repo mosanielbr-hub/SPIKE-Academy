@@ -607,6 +607,13 @@ window.validateSpikeLessonProgram = (profile = 'lesson1') => {
     return current === null;
   };
   const directChild = (block, type) => block?.inputList?.some(input => input.connection?.targetBlock()?.type === type) || false;
+  // Os blocos numéricos do editor usam campos diferentes conforme a origem:
+  // blocos personalizados usam NUMBER; blocos Scratch math_number/math_integer usam NUM.
+  const numericValue = block => {
+    if (!block) return NaN;
+    const raw = block.getFieldValue('NUMBER') ?? block.getFieldValue('NUM');
+    return Number(raw);
+  };
   const event = top.find(block => block.type === 'event_whenflagclicked');
   const profiles = {
     lesson1: () => {
@@ -640,12 +647,13 @@ window.validateSpikeLessonProgram = (profile = 'lesson1') => {
     control: () => {
       if (!chain(event, ['event_whenflagclicked','control_repeat'])) return false;
       const repeat = event.getNextBlock();
-      const count = repeat.inputList.map(input => input.connection?.targetBlock()).find(child => child?.type === 'spike_number');
-      const action = repeat.inputList.map(input => input.connection?.targetBlock()).find(child => child?.type === 'spike_motor_go_to');
-      return !!count && Number(count.getFieldValue('NUMBER')) === 4 &&
+      const count = repeat.inputList.map(input => input.connection?.targetBlock())
+        .find(child => ['math_integer', 'math_number', 'spike_number'].includes(child?.type));
+      const action = repeat.getInputTargetBlock('SUBSTACK');
+      return numericValue(count) === 4 &&
         chain(action, ['spike_motor_go_to','spike_motor_stop']) &&
         action.getFieldValue('PORT') === 'A' &&
-        Number(action.getInputTargetBlock('ANGLE')?.getFieldValue('NUMBER')) === 180;
+        numericValue(action.getInputTargetBlock('ANGLE')) === 180;
     },
     data: () => {
       if (!chain(event, ['event_whenflagclicked','data_setvariableto','control_forever'])) return false;
