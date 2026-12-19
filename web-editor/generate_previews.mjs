@@ -56,6 +56,8 @@ const blockTypes = [
   'control_stop',
   'spike_color_sensor',
   'spike_color_value',
+  'spike_distance',
+  'spike_force',
   'spike_reflection_compare',
   'spike_reflected_light',
   'spike_force_pressed',
