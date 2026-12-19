@@ -60,8 +60,24 @@ try {
     // A flag de prévia é definida durante a criação do bloco; aguarde também
     // o Blockly concluir o layout SVG antes de medir/capturar.
     await page.evaluate(async () => {
+      const workspaceElement = document.getElementById('workspace');
+      const workspace = window.spikeWorkspace;
+      // No Chromium headless, o Blockly pode injetar o SVG antes de calcular
+      // o tamanho do viewport. Atribuir o viewport e executar svgResize
+      // explicitamente evita que o SVG permaneça em 0x0.
+      workspaceElement.style.position = 'fixed';
+      workspaceElement.style.left = '0';
+      workspaceElement.style.top = '0';
+      workspaceElement.style.width = window.innerWidth + 'px';
+      workspaceElement.style.height = window.innerHeight + 'px';
+      workspaceElement.style.display = 'block';
+      if (typeof window.setSpikeNativeViewport === 'function') {
+        window.setSpikeNativeViewport(window.innerWidth, window.innerHeight);
+      }
+      if (typeof window.spikeBlocksSvgResize === 'function') {
+        window.spikeBlocksSvgResize();
+      }
       if (typeof window.spikeFitPreview === 'function') window.spikeFitPreview();
-      window.dispatchEvent(new Event('resize'));
       await new Promise(resolve => requestAnimationFrame(() =>
         requestAnimationFrame(resolve)
       ));
@@ -76,20 +92,25 @@ try {
       return rect.width > 2 && rect.height > 2 &&
         (!svgBox || (svgBox.width > 2 && svgBox.height > 2));
     }, { timeout: 15000 }).catch(async () => {
-      const diagnostics = await page.evaluate(() => ({
-        editorReady: window.spikeEditorReady,
-        previewReady: window.spikePreviewReady,
-        error: window.spikeEditorError,
-        node: (() => {
-          const el = document.querySelector('.blocklyBlockCanvas .blocklyDraggable');
-          if (!el) return null;
-          const r = el.getBoundingClientRect();
-          const b = el.getBBox?.();
-          return { rect: { x:r.x, y:r.y, width:r.width, height:r.height },
+      const diagnostics = await page.evaluate(() => {
+        const el = document.querySelector('.blocklyBlockCanvas .blocklyDraggable');
+        const svg = document.querySelector('#workspace .blocklySvg');
+        const r = el?.getBoundingClientRect();
+        const b = el?.getBBox?.();
+        const sr = svg?.getBoundingClientRect();
+        return {
+          editorReady: window.spikeEditorReady,
+          previewReady: window.spikePreviewReady,
+          error: window.spikeEditorError,
+          workspace: document.getElementById('workspace')?.getBoundingClientRect().toJSON(),
+          svg: sr ? { x:sr.x, y:sr.y, width:sr.width, height:sr.height,
+            attrWidth:svg.getAttribute('width'), attrHeight:svg.getAttribute('height'),
+            viewBox:svg.getAttribute('viewBox') } : null,
+          node: el ? { rect: { x:r.x, y:r.y, width:r.width, height:r.height },
             svgBox: b ? { x:b.x, y:b.y, width:b.width, height:b.height } : null,
-            html: el.outerHTML.slice(0, 500) };
-        })()
-      }));
+            html: el.outerHTML.slice(0, 500) } : null
+        };
+      });
       throw new Error('Prévia sem dimensões após layout (' + type + '): ' + JSON.stringify(diagnostics));
     });
 
