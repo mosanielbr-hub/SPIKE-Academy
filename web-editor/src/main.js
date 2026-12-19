@@ -656,41 +656,57 @@ window.validateSpikeLessonProgram = (profile = 'lesson1') => {
         numericValue(action.getInputTargetBlock('ANGLE')) === 180;
     },
     data: () => {
-      if (!chain(event, ['event_whenflagclicked','data_setvariableto','control_forever'])) return false;
+      // Validação estrutural tolerante: não depende de IDs internos das variáveis
+      // nem de um único nome de input para os campos numéricos.
+      if (event?.type !== 'event_whenflagclicked') return false;
       const setValue = event.getNextBlock();
-      const loop = setValue.getNextBlock();
+      const loop = setValue?.getNextBlock();
+      if (setValue?.type !== 'data_setvariableto' || loop?.type !== 'control_forever') return false;
+
       const conditional = loop.getInputTargetBlock('DO');
       if (conditional?.type !== 'control_if') return false;
 
-      // Os blocos nativos de variável do Scratch usam math_number/math_integer
-      // na entrada VALUE; spike_number é aceito para compatibilidade.
-      const numericInput = block => {
-        const value = block?.getInputTargetBlock('VALUE');
-        return ['math_number', 'math_integer', 'spike_number'].includes(value?.type)
-          ? numericValue(value) : NaN;
+      const connected = (block, inputName) => block?.getInputTargetBlock(inputName) || null;
+      const numericChild = block => {
+        if (!block) return null;
+        const named = connected(block, 'VALUE');
+        if (['math_number', 'math_integer', 'spike_number'].includes(named?.type)) return named;
+        return block.inputList?.map(input => input.connection?.targetBlock())
+          .find(child => ['math_number', 'math_integer', 'spike_number'].includes(child?.type)) || null;
       };
-      const variableName = block => block?.getField('VARIABLE')?.getText()?.trim()?.toLocaleLowerCase('pt-BR');
+      const readNumber = block => numericValue(numericChild(block));
+      const variableName = block => {
+        if (!block) return '';
+        const field = block.getField?.('VARIABLE');
+        const visibleName = field?.getText?.() || block.getFieldValue?.('VARIABLE') || '';
+        if (visibleName && !/^\w{8}-\w{4}-/i.test(visibleName)) return String(visibleName).trim().toLocaleLowerCase('pt-BR');
+        const model = workspace.getVariableById?.(String(visibleName));
+        return String(model?.name || '').trim().toLocaleLowerCase('pt-BR');
+      };
+
       const compare = conditional.getInputTargetBlock('IF0');
       const update = conditional.getInputTargetBlock('DO');
+      let validDistanceCondition = false;
 
-      // A montagem apresentada na lição usa o comparador lógico padrão
-      // "menor que": OPERAND1 recebe o sensor de distância e OPERAND2 recebe 15.
-      // Mantemos também suporte ao bloco comparador personalizado legado.
-      const validDistanceCondition = compare?.type === 'operator_lt'
-        ? compare.getInputTargetBlock('OPERAND1')?.type === 'spike_distance' &&
-          compare.getInputTargetBlock('OPERAND1')?.getFieldValue('PORT') === 'A' &&
-          numericValue(compare.getInputTargetBlock('OPERAND2')) === 15
-        : compare?.type === 'spike_distance_compare' &&
-          compare.getFieldValue('PORT') === 'A' &&
+      if (compare?.type === 'operator_lt') {
+        const operands = compare.inputList?.filter(input => input.type === 'value')
+          .map(input => input.connection?.targetBlock()) || [];
+        const sensor = connected(compare, 'OPERAND1') || operands[0];
+        const threshold = connected(compare, 'OPERAND2') || operands[1];
+        validDistanceCondition = sensor?.type === 'spike_distance' &&
+          sensor.getFieldValue('PORT') === 'A' && numericValue(threshold) === 15;
+      } else if (compare?.type === 'spike_distance_compare') {
+        validDistanceCondition = compare.getFieldValue('PORT') === 'A' &&
           compare.getFieldValue('OP') === 'LT' &&
           Number(compare.getFieldValue('DISTANCE')) === 15;
+      }
 
       return validDistanceCondition &&
         update?.type === 'data_changevariableby' &&
         variableName(setValue) === 'alertas' &&
         variableName(update) === 'alertas' &&
-        numericInput(setValue) === 0 &&
-        numericInput(update) === 1 &&
+        readNumber(setValue) === 0 &&
+        readNumber(update) === 1 &&
         update.getNextBlock()?.type === 'spike_move_stop' &&
         update.getNextBlock().getNextBlock() === null;
     }
