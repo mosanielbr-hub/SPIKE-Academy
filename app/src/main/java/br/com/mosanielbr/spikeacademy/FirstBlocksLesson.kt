@@ -181,6 +181,8 @@ fun FirstBlocksLesson(
     var practicePassed by remember { mutableStateOf(false) }
     var practiceMessage by remember { mutableStateOf("") }
     val firstTfAnswers = remember { androidx.compose.runtime.mutableStateMapOf<Int, Boolean>() }
+    var firstTfSelectedAnswer by remember { mutableStateOf<Boolean?>(null) }
+    var firstTfAnswerChecked by remember { mutableStateOf(false) }
     var showFirstHint by remember { mutableStateOf(false) }
     var firstHintUsed by remember { mutableStateOf(lessonProgress.getBoolean("first_blocks_hint_used", false)) }
     val firstHintText = when (stage) {
@@ -434,20 +436,42 @@ fun FirstBlocksLesson(
                         "Uma volta completa do eixo corresponde a 360°." to true,
                         "Definir a velocidade depois de iniciar o motor garante que o comando anterior use o novo valor." to false
                     )
+
+                    val tfExplanations = listOf(
+                        "O programa precisa selecionar a mesma porta indicada no Hub. Se o motor está na porta B, escolha o motor B no bloco.",
+                        "Esperar pausa a sequência, mas não envia um comando para desligar o motor. Para encerrar o movimento, use um bloco de parada.",
+                        "O bloco de parada envia o comando para encerrar o movimento contínuo do motor.",
+                        "Uma volta completa equivale a 360 graus. Meia volta equivale a 180 graus.",
+                        "A velocidade deve ser configurada antes de iniciar o motor para que o comando de início use esse valor."
+                    )
                     val tfIndex = firstTfAnswers.size.coerceAtMost(statements.lastIndex)
+                    val tfCorrect = firstTfSelectedAnswer == statements[tfIndex].second
                     Card(colors = CardDefaults.cardColors(containerColor = panel)) {
-                        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("PERGUNTA ${tfIndex + 1} DE ${statements.size}", color = pink, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
-                            Spacer(Modifier.height(10.dp))
                             Text(statements[tfIndex].first, color = text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.height(16.dp))
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Button(onClick = { firstTfAnswers[tfIndex] = true }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = blue)) { Text("VERDADEIRO", color = Color.White) }
-                                Button(onClick = { firstTfAnswers[tfIndex] = false }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = blue)) { Text("FALSO", color = Color.White) }
+                                Button(onClick = { if (!firstTfAnswerChecked) firstTfSelectedAnswer = true }, modifier = Modifier.weight(1f), enabled = !firstTfAnswerChecked, colors = ButtonDefaults.buttonColors(containerColor = if (firstTfSelectedAnswer == true) blue else panel)) { Text("VERDADEIRO", color = if (firstTfSelectedAnswer == true) Color.White else text) }
+                                Button(onClick = { if (!firstTfAnswerChecked) firstTfSelectedAnswer = false }, modifier = Modifier.weight(1f), enabled = !firstTfAnswerChecked, colors = ButtonDefaults.buttonColors(containerColor = if (firstTfSelectedAnswer == false) blue else panel)) { Text("FALSO", color = if (firstTfSelectedAnswer == false) Color.White else text) }
+                            }
+                            if (firstTfAnswerChecked) {
+                                Text(if (tfCorrect) "Você acertou!" else "Você errou. A resposta correta é ${if (statements[tfIndex].second) "VERDADEIRO" else "FALSO"}.", color = if (tfCorrect) green else red, fontWeight = FontWeight.Bold)
+                                Text(tfExplanations[tfIndex], color = muted, fontSize = 13.sp, lineHeight = 19.sp)
+                            }
+                            if (!firstTfAnswerChecked) {
+                                Button(onClick = { if (firstTfSelectedAnswer != null) firstTfAnswerChecked = true }, enabled = firstTfSelectedAnswer != null, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = blue)) { Text("CONFERIR RESPOSTA") }
+                            } else {
+                                Button(onClick = {
+                                    firstTfAnswers[tfIndex] = firstTfSelectedAnswer ?: false
+                                    firstTfSelectedAnswer = null
+                                    firstTfAnswerChecked = false
+                                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = blue)) {
+                                    Text(if (tfIndex == statements.lastIndex) "FINALIZAR ETAPA" else "PRÓXIMA PERGUNTA")
+                                }
                             }
                         }
                     }
-                    if (firstTfAnswers.size == statements.size) LessonNote("Etapa concluída", "Você respondeu às cinco afirmações.", green, panel, text)
+                    if (firstTfAnswers.size == statements.size) LessonNote("Etapa concluída", "Você respondeu às cinco afirmações e recebeu o feedback de cada resposta.", green, panel, text)
                 }
                 6 -> {
                     Spacer(Modifier.height(24.dp))
@@ -482,7 +506,7 @@ fun FirstBlocksLesson(
                         else if (stage == 4) stage = 5
                         else if (stage < 2) stage += 1
                     },
-                    enabled = (stage != 2 || quizPassed) && (stage != 4 || firstTfAnswers.size == 5),
+                    enabled = (stage != 2 || quizPassed) && (stage != 4 || (firstTfAnswers.size == 5 && !firstTfAnswerChecked)),
                     colors = ButtonDefaults.buttonColors(containerColor = blue)
                 ) { Text(if (stage == 4) "ABRIR PROGRAMAÇÃO  →" else "CONTINUAR  →") }
             }
