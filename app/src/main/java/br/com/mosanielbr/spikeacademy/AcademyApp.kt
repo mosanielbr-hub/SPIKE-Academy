@@ -348,6 +348,15 @@ private val libraryGroups = listOf(
         LibraryEntry("Temporizador", "Retorna o tempo decorrido desde a última redefinição do temporizador. Pode ser usado em cálculos, comparações e eventos temporizados."),
         LibraryEntry("Redefinir temporizador", "Zera o temporizador para iniciar uma nova contagem de tempo.")
     )),
+    LibraryGroup("Variáveis", Color(0xFFFF8C1A), "x", "Crie variáveis e use seus valores para guardar informações durante o programa.", listOf(
+        LibraryEntry("Variável", "O bloco oval retorna o valor armazenado na variável selecionada. Encaixe-o em uma entrada de número, texto ou condição para reutilizar uma informação. O valor muda quando um bloco de atribuição ou incremento modifica essa variável."),
+        LibraryEntry("Definir variável", "Atribui um valor à variável selecionada, substituindo completamente o conteúdo anterior. Exemplo: definir pontuação para 0 reinicia a pontuação antes de começar uma rodada."),
+        LibraryEntry("Adicionar à variável", "Soma o valor informado ao conteúdo atual da variável. Exemplo: se tentativas vale 2 e você adicionar 1, o resultado passa a ser 3. É útil para contadores dentro de laços e eventos.")
+    )),
+    LibraryGroup("Meus Blocos", Color(0xFFFF6680), "ƒ", "Crie funções personalizadas para reutilizar sequências de programação.", listOf(
+        LibraryEntry("Definir função", "Cria a definição de um bloco personalizado. Dê um nome e, se necessário, adicione entradas numéricas, de texto ou booleanas. Os comandos conectados abaixo da definição formam o corpo da função e só serão executados quando ela for chamada."),
+        LibraryEntry("Chamar função", "Executa uma função que você criou. O bloco de chamada aparece automaticamente em Meus Blocos depois que a função é definida. Se a função tiver entradas, preencha os valores correspondentes antes de executá-la. Alterar a definição atualiza as chamadas associadas.")
+    )),
     LibraryGroup("Operadores", Color(0xFF00A651), "∑", "Blocos numéricos, comparações, lógica e manipulação de texto.", listOf(
         LibraryEntry("Número aleatório", "Gera um número aleatório entre os limites mínimo e máximo informados. O resultado pode ser usado em cálculos, escolhas ou variações de comportamento."),
         LibraryEntry("Adição (+)", "Soma os dois valores conectados e retorna o resultado. Exemplo: 3 + 2 produz 5."),
@@ -446,6 +455,11 @@ private fun libraryEntryPreviewType(title: String, group: String): String = when
     "Sensores" to "Botão do Hub pressionado?" -> "spike_hub_button_pressed"
     "Sensores" to "Temporizador" -> "spike_timer"
     "Sensores" to "Redefinir temporizador" -> "spike_timer_reset"
+    "Variáveis" to "Variável" -> "data_variable"
+    "Variáveis" to "Definir variável" -> "data_setvariableto"
+    "Variáveis" to "Adicionar à variável" -> "data_changevariableby"
+    "Meus Blocos" to "Definir função" -> "procedures_definition"
+    "Meus Blocos" to "Chamar função" -> "procedures_definition"
     "Operadores" to "Número aleatório" -> "operator_random"
     "Operadores" to "Adição (+)" -> "operator_add"
     "Operadores" to "Subtração (−)" -> "operator_subtract"
