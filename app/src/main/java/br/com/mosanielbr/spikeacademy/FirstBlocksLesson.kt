@@ -308,7 +308,7 @@ fun FirstBlocksLesson(
                     listOf(blocks[0], blocks[1], blocks[2], blocks[3], blocks[4]).forEachIndexed { index, block ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("%02d".format(index + 1), color = muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp))
-                            LessonBlockTile(block, false, panel, text)
+                            ScratchBlockPreview(firstLessonPreviewType(block.id), Modifier.weight(1f).height(52.dp))
                         }
                     }
                     LessonNote("Por que nessa ordem?", "Configure a velocidade, inicie o motor, espere dois segundos e só então pare.", blue, panel, text)
@@ -977,7 +977,7 @@ private fun LessonSectionLabel(label: String, color: Color) {
 private fun LessonInfoBlock(block: LessonBlock, panel: Color, text: Color, muted: Color) {
     Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(14.dp)) {
         Column(Modifier.fillMaxWidth().padding(13.dp)) {
-            LessonBlockTile(block, false, panel, text)
+            ScratchBlockPreview(firstLessonPreviewType(block.id), Modifier.fillMaxWidth().height(52.dp))
             Spacer(Modifier.height(7.dp))
             Text(block.explanation, color = muted, fontSize = 12.sp, lineHeight = 18.sp)
         }
@@ -1004,6 +1004,16 @@ private fun LessonBlockTile(
             Text(block.label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
         }
     }
+}
+
+private fun firstLessonPreviewType(id: String): String = when (id) {
+    "event" -> "event_whenflagclicked"
+    "speed" -> "spike_motor_speed"
+    "start" -> "spike_motor_start"
+    "wait" -> "control_wait"
+    "stop" -> "spike_motor_stop"
+    "turn" -> "spike_motor_go_to"
+    else -> "event_whenflagclicked"
 }
 
 private fun lessonConceptPreviewType(lessonId: String, title: String): String {
