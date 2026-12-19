@@ -312,6 +312,19 @@ define('spike_light_pixel', function () {
   this.appendDummyInput().appendField('acender pixel X').appendField(field('X',2,0,4,0),'X').appendField('Y').appendField(field('Y',2,0,4,0),'Y');
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
 });
+
+define('spike_light_orientation', function () {
+  this.appendDummyInput().appendField('definir orientação para').appendField(dropdown([['vertical','VERTICAL'],['horizontal','HORIZONTAL']]),'ORIENTATION');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
+});
+define('spike_operator_between', function () {
+  this.appendValueInput('VALUE').setCheck(null);
+  this.appendDummyInput().appendField('está entre');
+  this.appendValueInput('LOW').setCheck(null);
+  this.appendDummyInput().appendField('e');
+  this.appendValueInput('HIGH').setCheck(null).appendField('?');
+  this.setOutput(true,'Boolean'); this.setColour('#00A651');
+});
 define('spike_light_rotate', function () {
   this.appendDummyInput().appendField('girar matriz').appendField(dropdown([['90°','90'],['180°','180'],['270°','270']]),'ANGLE');
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
