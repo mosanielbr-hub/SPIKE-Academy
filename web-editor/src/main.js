@@ -53,46 +53,46 @@ define('spike_motor_run', function () {
   this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT')
     .appendField('executar').appendField(dropdown([['↻','CW'],['↺','CCW']]),'DIR');
   this.appendValueInput('POWER').setCheck(null).appendField('por').appendField('%');
-  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#0F9ED5');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#159ED5');
 });
 define('spike_motor_start', function () {
   this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT').appendField('iniciar motor');
-  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#0F9ED5');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#159ED5');
 });
 define('spike_motor_stop', function () {
   this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT').appendField('parar motor');
-  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#0F9ED5');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#159ED5');
 });
 define('spike_motor_speed', function () {
   this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT').appendField('definir velocidade para');
   this.appendValueInput('SPEED').setCheck(null).appendField('%');
-  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#0F9ED5');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#159ED5');
 });
 define('spike_motor_position', function () {
   this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT').appendField('posição');
-  this.setOutput(true,'Number'); this.setColour('#0F9ED5');
+  this.setOutput(true,'Number'); this.setColour('#159ED5');
 });
 define('spike_motor_velocity', function () {
   this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT').appendField('velocidade');
-  this.setOutput(true,'Number'); this.setColour('#0F9ED5');
+  this.setOutput(true,'Number'); this.setColour('#159ED5');
 });
 define('spike_move', function () {
   this.appendDummyInput().appendField('mover').appendField(dropdown([['↑','FORWARD'],['↓','BACKWARD']]),'DIR').appendField('por');
   this.appendValueInput('ROTATIONS').setCheck(null).appendField(dropdown([['rotações','ROTATIONS'],['cm','CM'],['segundos','SECONDS']]),'UNIT');
-  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#E94BB5');
 });
 define('spike_move_start', function () {
   this.appendDummyInput().appendField('iniciar movimento').appendField(dropdown([['↑','FORWARD'],['↓','BACKWARD']]),'DIR');
-  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#E94BB5');
 });
 define('spike_move_stop', function () {
   this.appendDummyInput().appendField('parar movimento');
-  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#E94BB5');
 });
 define('spike_move_speed', function () {
   this.appendDummyInput().appendField('definir velocidade de movimento para');
   this.appendValueInput('SPEED').setCheck(null).appendField('%');
-  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#E94BB5');
 });
 define('spike_light_on', function () {
   this.appendDummyInput().appendField('ligar matriz').appendField(dropdown([['■','ON'],['●','DOT'],['♥','HEART'],['★','STAR']]),'PATTERN').appendField('por').appendField(field('SECONDS',2,0,999),'SECONDS').appendField('segundos');
@@ -132,7 +132,7 @@ define('spike_motor_go_to', function () {
   this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT')
     .appendField('ir pelo caminho mais curto para');
   this.appendValueInput('ANGLE').setCheck(null).appendField('°');
-  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#0F9ED5');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#159ED5');
 });
 define('spike_move_steering', function () {
   this.appendDummyInput().appendField('mover').appendField('direção:');
@@ -140,22 +140,22 @@ define('spike_move_steering', function () {
   this.appendDummyInput().appendField('por');
   this.appendValueInput('AMOUNT').setCheck(null)
     .appendField(dropdown([['rotações','ROTATIONS'],['cm','CM'],['segundos','SECONDS']]),'UNIT');
-  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#E94BB5');
 });
 define('spike_move_steering_start', function () {
   this.appendDummyInput().appendField('iniciar movimento').appendField('direção:');
   this.appendValueInput('STEERING').setCheck(null);
-  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#E94BB5');
 });
 define('spike_move_pair', function () {
   this.appendDummyInput().appendField('definir motores de movimento como')
     .appendField(dropdown([['A + B','AB'],['A + C','AC'],['B + C','BC'],['D + E','DE'],['E + F','EF']]),'PORTS');
-  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#E94BB5');
 });
 define('spike_move_rotation_distance', function () {
   this.appendDummyInput().appendField('definir 1 rotação do motor a');
   this.appendValueInput('DISTANCE').setCheck(null).appendField('cm');
-  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#D94AB8');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#E94BB5');
 });
 define('spike_reflection_compare', function () {
   this.appendDummyInput().appendField('sensor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT')
@@ -218,7 +218,7 @@ const eventPort = () => dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','
 const eventHat = function () {
   this.setInputsInline(true);
   this.setNextStatement(true, null);
-  this.setColour('#E6B800');
+  this.setColour('#F2C500');
   this.hat = 'cap';
   const originalSetStyle = this.setStyle.bind(this);
   this.setStyle = function (styleName) {
@@ -267,7 +267,7 @@ define('spike_variable', function () {
 define('spike_number', function () {
   this.appendDummyInput().appendField(field('NUMBER', 10, -999999, 999999), 'NUMBER');
   this.setOutput(true, 'Number');
-  this.setColour('#159B58');
+  this.setColour('#00A651');
 });
 
 // Blocos numéricos nativos usados pelos blocos padrão do Scratch também precisam
@@ -277,14 +277,14 @@ define('math_number', function () {
     new ScratchBlocks.FieldTextInput('1', numericValidator(-999999, 999999, 3)), 'NUM'
   );
   this.setOutput(true, 'Number');
-  this.setColour('#59C059');
+  this.setColour('#00A651');
 });
 define('math_integer', function () {
   this.appendDummyInput().appendField(
     new ScratchBlocks.FieldTextInput('10', numericValidator(0, 999999, 0)), 'NUM'
   );
   this.setOutput(true, 'Number');
-  this.setColour('#59C059');
+  this.setColour('#00A651');
 });
 
 // O bloco padrão control_wait usa um encaixe de valor que pode aparecer vazio
@@ -307,7 +307,7 @@ const scratchBlockColors = {
   event: { colourPrimary: '#FFBF00', colourSecondary: '#E6AC00', colourTertiary: '#CC9900', colourQuaternary: '#CC9900' },
   sensing: { colourPrimary: '#5CB1D6', colourSecondary: '#47A8D1', colourTertiary: '#2E8EB8', colourQuaternary: '#2E8EB8' },
   pen: { colourPrimary: '#0FBD8C', colourSecondary: '#0DA57A', colourTertiary: '#0B8E69', colourQuaternary: '#0B8E69' },
-  operators: { colourPrimary: '#59C059', colourSecondary: '#46B946', colourTertiary: '#389438', colourQuaternary: '#389438' },
+  operators: { colourPrimary: '#00A651', colourSecondary: '#46B946', colourTertiary: '#389438', colourQuaternary: '#389438' },
   data: { colourPrimary: '#FF8C1A', colourSecondary: '#FF8000', colourTertiary: '#DB6E00', colourQuaternary: '#DB6E00' },
   data_lists: { colourPrimary: '#FF661A', colourSecondary: '#FF5500', colourTertiary: '#E64D00', colourQuaternary: '#E64D00' },
   more: { colourPrimary: '#FF6680', colourSecondary: '#FF4D6A', colourTertiary: '#FF3355', colourQuaternary: '#FF3355' },
