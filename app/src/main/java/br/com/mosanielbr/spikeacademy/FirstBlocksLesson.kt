@@ -1381,8 +1381,8 @@ private val progressiveLessons = listOf(
             ProgressiveLessonQuestion("Qual comparação representa corretamente 'a distância está abaixo de 10 cm'?", listOf("distância = 10", "distância > 10", "distância < 10", "distância diferente de 10"), 2, "O operador menor que (<) é usado para verificar valores abaixo do limite."),
             ProgressiveLessonQuestion("Por que colocar a condição dentro de uma repetição ao monitorar um obstáculo?", listOf("Para atualizar a leitura e tomar novas decisões durante o movimento", "Para impedir que o sensor funcione", "Para executar a condição apenas uma vez", "Para aumentar automaticamente a velocidade"), 0, "Sem repetição, o programa pode avaliar o sensor apenas uma vez e não reagir a mudanças posteriores.")
         ),
-        practiceTitle = "Missão: monitore sem parar",
-        practiceDescription = "Combine repetição e decisão para o robô reagir ao ambiente.",
+        practiceTitle = "Missão: repita o movimento com controle",
+        practiceDescription = "Use uma repetição com quantidade definida para executar o mesmo movimento quatro vezes. Em cada ciclo, o motor deve chegar ao ângulo solicitado e depois parar.",
         practiceHint = "Use o bloco de evento “quando programa iniciar” e encaixe dentro dele “repetir 4 vezes”. Dentro da área interna da repetição, coloque “motor A ir para 180°” e, logo depois, “parar motor A”. O número 4 deve ficar no campo da repetição; 180 deve ficar na entrada de ângulo do comando do motor. A parada precisa estar dentro do laço para acontecer em cada ciclo.",
         practiceObjective = "Use repetir 4 vezes para comandar o motor A até 180 graus e, depois de cada movimento, garantir a parada do motor.",
         validationProfile = "control",
@@ -1514,6 +1514,38 @@ fun ProgressiveSpikeLesson(
         )
     }
     val tfAnswers = remember(lesson.id) { androidx.compose.runtime.mutableStateMapOf<Int, Boolean>() }
+    var tfSelectedAnswer by remember(lesson.id) { mutableStateOf<Boolean?>(null) }
+    var tfAnswerChecked by remember(lesson.id) { mutableStateOf(false) }
+    val trueFalseExplanations = when (lesson.id) {
+        "u1_l2" -> listOf(
+            "O programa deve selecionar a mesma porta em que o motor está conectado. Assim, o comando controla o componente correto.",
+            "Peso, atrito e esforço mecânico podem alterar a resposta do motor.",
+            "Meia volta corresponde a 180°. Uma volta completa corresponde a 360°.",
+            "Um motor iniciado continuamente continua girando até receber outro comando, como o comando de parar.",
+            "A porcentagem é a velocidade solicitada. A carga, o atrito e a bateria também influenciam o resultado."
+        )
+        "u1_l3" -> listOf(
+            "O sensor de distância mede a separação entre ele e um objeto, permitindo perceber obstáculos.",
+            "O sensor fornece uma leitura ou detecta um evento. O programa precisa associar essa informação a uma ação.",
+            "O sensor de força percebe quando sua parte móvel é pressionada.",
+            "O limiar é um valor de referência usado para comparar a leitura do sensor.",
+            "A iluminação, a distância até o piso e as características da superfície podem alterar a leitura do sensor de cor."
+        )
+        "u1_l4" -> listOf(
+            "O bloco “se” executa os comandos internos somente quando a condição avaliada é verdadeira.",
+            "O bloco “para sempre” repete os comandos internos enquanto o programa estiver ativo.",
+            "“Repetir N vezes” permite definir exatamente quantas execuções serão feitas.",
+            "O caminho “senão” é executado quando a condição do “se” resulta falsa.",
+            "Quando a condição está dentro de um laço, ela pode ser verificada novamente em cada repetição."
+        )
+        else -> listOf(
+            "Uma variável pode guardar um contador, como a quantidade de ciclos que o robô já concluiu.",
+            "“Alterar contador para 0” substitui o valor atual por zero. “Adicionar 0” mantém o valor atual; portanto, as operações não são equivalentes.",
+            "O bloco adicionar soma a quantidade indicada ao valor que já estava armazenado.",
+            "O operador “E” só resulta verdadeiro quando as duas condições são verdadeiras.",
+            "Meus Blocos agrupam comandos em uma rotina que pode ser chamada mais de uma vez."
+        )
+    }
     var showLessonHint by remember(lesson.id) { mutableStateOf(false) }
     var lessonHintUsed by remember(lesson.id) {
         mutableStateOf(prefs.getBoolean("${lesson.id}_hint_used", false))
@@ -1630,16 +1662,16 @@ fun ProgressiveSpikeLesson(
             when (stage) {
                 0 -> {
                     LessonSectionLabel("PARTE 1 · CONCEITOS", pink)
-                    Text(lesson.introduction, color = muted, fontSize = 14.sp, lineHeight = 20.sp, maxLines = 3)
+                    Text(lesson.introduction, color = muted, fontSize = 14.sp, lineHeight = 21.sp)
                     lesson.concepts.forEachIndexed { index, item ->
-                        LessonNote("${index + 1}. ${item.first}", item.second.take(125) + if (item.second.length > 125) "…" else "", accent, panel, text)
+                        LessonNote("${index + 1}. ${item.first}", item.second, accent, panel, text)
                     }
                     Text("Aprenda fazendo: o próximo passo é montar um programa no editor.", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
                 1 -> {
                     LessonSectionLabel("PARTE 2 · EXEMPLO APLICADO", pink)
                     Text(lesson.exampleTitle, color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(lesson.exampleDescription, color = muted, fontSize = 14.sp, lineHeight = 20.sp, maxLines = 3)
+                    Text(lesson.exampleDescription, color = muted, fontSize = 14.sp, lineHeight = 21.sp)
                     lesson.exampleSteps.forEachIndexed { index, step ->
                         Row(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(12.dp)).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("%02d".format(index + 1), color = pink, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
@@ -1742,20 +1774,35 @@ fun ProgressiveSpikeLesson(
                 4 -> {
                     LessonSectionLabel("PARTE 5 · VERDADEIRO OU FALSO", pink)
                     Text("Confira seu raciocínio", color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+
                     val tfIndex = tfAnswers.size.coerceAtMost(trueFalseItems.lastIndex)
+                    val tfCorrect = tfSelectedAnswer == trueFalseItems[tfIndex].second
                     Card(colors = CardDefaults.cardColors(containerColor = panel)) {
-                        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("PERGUNTA ${tfIndex + 1} DE ${trueFalseItems.size}", color = pink, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
-                            Spacer(Modifier.height(10.dp))
                             Text(trueFalseItems[tfIndex].first, color = text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.height(16.dp))
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Button(onClick = { tfAnswers[tfIndex] = true }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text("VERDADEIRO", color = Color.White) }
-                                Button(onClick = { tfAnswers[tfIndex] = false }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text("FALSO", color = Color.White) }
+                                Button(onClick = { if (!tfAnswerChecked) tfSelectedAnswer = true }, modifier = Modifier.weight(1f), enabled = !tfAnswerChecked, colors = ButtonDefaults.buttonColors(containerColor = if (tfSelectedAnswer == true) accent else panel)) { Text("VERDADEIRO", color = if (tfSelectedAnswer == true) Color.White else text) }
+                                Button(onClick = { if (!tfAnswerChecked) tfSelectedAnswer = false }, modifier = Modifier.weight(1f), enabled = !tfAnswerChecked, colors = ButtonDefaults.buttonColors(containerColor = if (tfSelectedAnswer == false) accent else panel)) { Text("FALSO", color = if (tfSelectedAnswer == false) Color.White else text) }
+                            }
+                            if (tfAnswerChecked) {
+                                Text(if (tfCorrect) "Você acertou!" else "Você errou. A resposta correta é ${if (trueFalseItems[tfIndex].second) "VERDADEIRO" else "FALSO"}.", color = if (tfCorrect) green else red, fontWeight = FontWeight.Bold)
+                                Text(trueFalseExplanations[tfIndex], color = muted, fontSize = 13.sp, lineHeight = 19.sp)
+                            }
+                            if (!tfAnswerChecked) {
+                                Button(onClick = { if (tfSelectedAnswer != null) tfAnswerChecked = true }, enabled = tfSelectedAnswer != null, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text("CONFERIR RESPOSTA") }
+                            } else {
+                                Button(onClick = {
+                                    tfAnswers[tfIndex] = tfSelectedAnswer ?: false
+                                    tfSelectedAnswer = null
+                                    tfAnswerChecked = false
+                                }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = accent)) {
+                                    Text(if (tfIndex == trueFalseItems.lastIndex) "FINALIZAR ETAPA" else "PRÓXIMA PERGUNTA")
+                                }
                             }
                         }
                     }
-                    if (tfAnswers.size == trueFalseItems.size) LessonNote("Etapa concluída", "Você respondeu às cinco afirmações.", green, panel, text)
+                    if (tfAnswers.size == trueFalseItems.size) LessonNote("Etapa concluída", "Você respondeu às cinco afirmações e recebeu o feedback de cada resposta.", green, panel, text)
                 }
                 5 -> {
                     LessonSectionLabel("PARTE 6 · MISSÃO DE PROGRAMAÇÃO", pink)
@@ -1793,7 +1840,7 @@ fun ProgressiveSpikeLesson(
                     TextButton(onClick = { stage -= 1 }) { Text("VOLTAR ETAPA", color = muted) }
                 }
                 Spacer(Modifier.weight(1f))
-                if (stage == 0 || stage == 1 || (stage == 3 && correctOrder) || (stage == 4 && tfAnswers.size == trueFalseItems.size)) {
+                if (stage == 0 || stage == 1 || (stage == 3 && correctOrder) || (stage == 4 && tfAnswers.size == trueFalseItems.size && !tfAnswerChecked)) {
                     Button(onClick = { stage += 1 }, colors = ButtonDefaults.buttonColors(containerColor = accent)) {
                         Text(when (stage) { 0 -> "VER EXEMPLO"; 1 -> "FAZER QUIZ"; 3 -> "CONTINUAR"; else -> "ABRIR MISSÃO" })
                     }
