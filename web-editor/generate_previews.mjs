@@ -92,7 +92,8 @@ const blockTypes = [
   'data_variable',
   'data_setvariableto',
   'data_changevariableby',
-  'procedures_definition'
+  'procedures_definition',
+  'procedures_call'
 ];
 
 await mkdir(outputDir, { recursive: true });
