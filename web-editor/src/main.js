@@ -673,15 +673,25 @@ window.validateSpikeLessonProgram = (profile = 'lesson1') => {
       const compare = conditional.getInputTargetBlock('IF0');
       const update = conditional.getInputTargetBlock('DO');
 
-      return compare?.type === 'spike_distance_compare' &&
-        compare.getFieldValue('PORT') === 'A' &&
-        compare.getFieldValue('OP') === 'LT' &&
-        Number(compare.getFieldValue('DISTANCE')) === 15 &&
+      // A montagem apresentada na lição usa o comparador lógico padrão
+      // "menor que": OPERAND1 recebe o sensor de distância e OPERAND2 recebe 15.
+      // Mantemos também suporte ao bloco comparador personalizado legado.
+      const validDistanceCondition = compare?.type === 'operator_lt'
+        ? compare.getInputTargetBlock('OPERAND1')?.type === 'spike_distance' &&
+          compare.getInputTargetBlock('OPERAND1')?.getFieldValue('PORT') === 'A' &&
+          numericValue(compare.getInputTargetBlock('OPERAND2')) === 15
+        : compare?.type === 'spike_distance_compare' &&
+          compare.getFieldValue('PORT') === 'A' &&
+          compare.getFieldValue('OP') === 'LT' &&
+          Number(compare.getFieldValue('DISTANCE')) === 15;
+
+      return validDistanceCondition &&
+        update?.type === 'data_changevariableby' &&
         variableName(setValue) === 'alertas' &&
         variableName(update) === 'alertas' &&
         numericInput(setValue) === 0 &&
         numericInput(update) === 1 &&
-        update?.getNextBlock()?.type === 'spike_move_stop' &&
+        update.getNextBlock()?.type === 'spike_move_stop' &&
         update.getNextBlock().getNextBlock() === null;
     }
   };
