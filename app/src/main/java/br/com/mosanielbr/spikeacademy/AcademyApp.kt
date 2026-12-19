@@ -274,7 +274,7 @@ private data class LibraryGroup(val title: String, val color: Color, val icon: S
 
 private val libraryGroups = listOf(
     LibraryGroup("Motores", Color(0xFF159ED5), "⚙", "Blocos para comandar e consultar cada motor conectado ao Hub.", listOf(
-        LibraryEntry("Executar motor por tempo", "Gira o motor da porta escolhida no sentido horário ou anti-horário, usando a potência definida, durante o tempo configurado. O valor de potência controla a intensidade do comando; não representa uma medição de velocidade real."),
+        LibraryEntry("Executar motor por tempo", "Gira o motor da porta selecionada no sentido escolhido pela quantidade de rotações informada. O comando termina quando o eixo completa o deslocamento solicitado."),
         LibraryEntry("Ir pelo caminho mais curto", "Move o eixo do motor até o ângulo informado. O motor escolhe automaticamente o sentido que exige menor deslocamento angular até a posição-alvo."),
         LibraryEntry("Iniciar motor", "Começa a girar continuamente o motor selecionado no sentido escolhido. O movimento continua até que outro bloco altere seu estado ou mande parar."),
         LibraryEntry("Parar motor", "Interrompe o motor conectado à porta selecionada. Use-o quando quiser encerrar um giro contínuo ou interromper um movimento em andamento."),
@@ -298,7 +298,7 @@ private val libraryGroups = listOf(
         LibraryEntry("Gravar texto", "Mostra o texto digitado na matriz de LEDs. Mensagens maiores podem ser apresentadas em rolagem para caber na área de cinco por cinco pixels."),
         LibraryEntry("Desligar pixels", "Apaga os pixels da matriz, deixando o visor sem o desenho ou texto que estava sendo exibido."),
         LibraryEntry("Definir brilho", "Ajusta a intensidade luminosa da matriz em porcentagem. Um valor menor reduz o brilho; um valor maior aumenta a intensidade."),
-        LibraryEntry("Definir pixel", "Acende o pixel localizado pelas coordenadas X e Y da matriz. Cada coordenada identifica uma coluna e uma linha, dentro da grade de cinco por cinco posições."),
+        LibraryEntry("Definir pixel", "Define o brilho do pixel indicado pelas coordenadas X e Y da matriz. As coordenadas selecionam uma posição na grade de cinco por cinco pixels, e o valor determina a intensidade aplicada."),
         LibraryEntry("Girar matriz", "Gira o conteúdo da matriz pelo ângulo selecionado. Isso altera a orientação do desenho exibido, sem mudar a posição física do Hub."),
         LibraryEntry("Definir orientação", "Define se o conteúdo da matriz deve ser apresentado na orientação vertical ou horizontal. Use a opção que corresponde à montagem e à leitura desejada do Hub."),
         LibraryEntry("Luz do botão central", "Define a cor ou o estado luminoso do botão central do Hub. A cor escolhida funciona como indicação visual durante a execução do programa."),
