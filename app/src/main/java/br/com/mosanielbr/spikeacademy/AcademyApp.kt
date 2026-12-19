@@ -504,12 +504,13 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
             libraryGroups.forEachIndexed { index, item ->
                 Card(
                     Modifier.fillMaxWidth().padding(bottom = 12.dp)
-                        .border(1.dp, p.surfaceAlt, RoundedCornerShape(18.dp))
+                        .border(1.dp, p.surfaceAlt.copy(alpha = 0.72f), RoundedCornerShape(20.dp))
                         .clickable { openedGroup = item.title },
                     colors = CardDefaults.cardColors(containerColor = p.surface),
-                    shape = RoundedCornerShape(18.dp)
+                    shape = RoundedCornerShape(20.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
-                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(item.title, color = p.text, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
@@ -520,21 +521,20 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
                             }
                             Text("›", color = item.color, fontSize = 27.sp, fontWeight = FontWeight.Bold)
                         }
-                        Spacer(Modifier.height(10.dp))
-                        item.entries.take(2).forEachIndexed { sampleIndex, sample ->
-                            if (sampleIndex > 0) Spacer(Modifier.height(5.dp))
-                            Box(
-                                Modifier.fillMaxWidth().height(48.dp)
-                                    .clip(RoundedCornerShape(9.dp))
-                                    .background(item.color.copy(alpha = 0.055f))
-                                    .padding(horizontal = 8.dp, vertical = 3.dp),
-                                contentAlignment = Alignment.CenterStart
-                            ) {
-                                ScratchBlockPreview(
-                                    blockType = libraryEntryPreviewType(sample.title, item.title),
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            }
+                        Spacer(Modifier.height(14.dp))
+                        // Uma única amostra maior deixa a categoria mais limpa:
+                        // evita duas faixas repetidas e dá destaque ao bloco real.
+                        Box(
+                            Modifier.fillMaxWidth().height(66.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(item.color.copy(alpha = 0.045f))
+                                .padding(horizontal = 14.dp, vertical = 6.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            ScratchBlockPreview(
+                                blockType = libraryEntryPreviewType(item.entries.first().title, item.title),
+                                modifier = Modifier.fillMaxSize()
+                            )
                         }
                     }
                 }
@@ -576,7 +576,7 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(group.color.copy(alpha = 0.055f))
                                 .padding(horizontal = 9.dp, vertical = 5.dp),
-                            contentAlignment = Alignment.CenterStart
+                            contentAlignment = Alignment.Center
                         ) {
                             ScratchBlockPreview(
                                 blockType = libraryEntryPreviewType(entry.title, group.title),
