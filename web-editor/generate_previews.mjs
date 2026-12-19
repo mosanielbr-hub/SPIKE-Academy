@@ -34,7 +34,7 @@ const blockTypes = [
 await mkdir(outputDir, { recursive: true });
 // Preserve drawables maintained by the Android app; remove only generated previews.
 for (const file of await readdir(outputDir).catch(() => [])) {
-  if (/^spike_preview_.*\\.png$/.test(file)) {
+  if (/^spike_preview_.*\.png$/.test(file)) {
     await unlink(resolve(outputDir, file));
   }
 }
@@ -184,7 +184,7 @@ try {
       omitBackground: true,
       animations: 'disabled'
     });
-    console.log('Prévia gerada:', type, Math.round(bounds.width), 'x', Math.round(bounds.height));
+    console.log('Prévia gerada:', type, Math.round(capture.blockWidth), 'x', Math.round(capture.blockHeight));
   }
 } finally {
   await browser.close();
