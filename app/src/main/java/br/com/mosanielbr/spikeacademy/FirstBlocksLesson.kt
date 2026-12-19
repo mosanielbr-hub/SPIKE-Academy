@@ -1501,8 +1501,8 @@ fun ProgressiveSpikeLesson(
         )
         else -> listOf(
             "Uma variável pode armazenar a quantidade de ciclos concluídos." to true,
-            "Definir contador para 0 é o mesmo que alterar contador por 0." to false,
-            "Alterar uma variável por 1 soma uma unidade ao valor atual." to true,
+            "Alterar contador para 0 é o mesmo que adicionar 0 a contador." to false,
+            "Adicionar 1 a uma variável soma uma unidade ao valor atual." to true,
             "O operador E exige que as duas condições sejam verdadeiras." to true,
             "Meus Blocos ajudam a reutilizar sequências de comandos." to true
         )
@@ -1538,11 +1538,11 @@ fun ProgressiveSpikeLesson(
             else -> "Coloque o bloco repetir 4 vezes; dentro dele, motor A ir para 180° e depois parar motor A."
         }
         else -> when (stage) {
-            0 -> "Definir substitui o valor da variável; alterar por soma ou subtrai do valor atual."
+            0 -> "No SPIKE, alterar variável para substitui o valor atual; adicionar soma uma quantidade ao valor armazenado."
             1 -> "Acompanhe o contador: inicialize em zero, atualize uma vez por ciclo e verifique a condição de término."
             2 -> "Pense no valor armazenado antes e depois de cada operação. O operador E exige que ambas as condições sejam verdadeiras."
             3 -> "Na ordenação, inicializar vem antes do laço; atualizar o contador precisa ocorrer dentro da repetição."
-            4 -> "Uma variável guarda dados, mas não executa ações. O programa precisa consultar ou alterar seu valor."
+            4 -> "Uma variável guarda dados, mas não executa ações. Para substituir seu valor use alterar para; para acumular use adicionar."
             else -> "Crie alertas, altere alertas para 0, use para sempre, verifique distância A menor que 15 cm, adicione 1 a alertas e pare o movimento. Lembre-se: alterar para substitui; adicionar soma."
         }
     }
