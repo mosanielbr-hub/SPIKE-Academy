@@ -387,6 +387,8 @@ private fun libraryGroupPreviewType(title: String): String = when (title) {
     "Eventos" -> "event_whenflagclicked"
     "Controle" -> "control_repeat"
     "Sensores" -> "spike_color_sensor"
+    "Variáveis" -> "data_setvariableto"
+    "Meus Blocos" -> "procedures_definition"
     "Operadores" -> "operator_add"
     else -> error("Categoria sem prévia: $title")
 }
