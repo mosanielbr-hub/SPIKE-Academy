@@ -788,6 +788,34 @@ const startBlock = workspace.newBlock('event_whenflagclicked');
 startBlock.initSvg();
 startBlock.render();
 
+// Modo de prévia: usa o mesmo renderer e os mesmos blocos registrados no editor.
+// A prévia é isolada do workspace de programação e não altera a atividade do aluno.
+const previewType = new URLSearchParams(window.location.search).get('preview');
+if (previewType) {
+  if (!ScratchBlocks.Blocks[previewType]) {
+    throw new Error('Bloco de prévia não registrado: ' + previewType);
+  }
+  document.body.classList.add('spike-block-preview');
+  workspace.clear();
+  const previewBlock = workspace.newBlock(previewType);
+  previewBlock.initSvg();
+  previewBlock.render();
+  previewBlock.moveBy(22, 24);
+  workspace.setScale(0.88);
+  workspace.getToolbox()?.clearSelection?.();
+  const previewStyle = document.createElement('style');
+  previewStyle.textContent = `
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:transparent!important; }
+    #toolbox, .blocklyToolboxDiv, .blocklyFlyout, .blocklyTrash, .blocklyZoom,
+    .blocklyScrollbarHorizontal, .blocklyScrollbarVertical { display:none!important; }
+    #workspace { position:absolute!important; inset:0!important; width:100%!important; height:100%!important; background:transparent!important; }
+    .blocklySvg { background:transparent!important; }
+    .blocklyBlockCanvas { pointer-events:none!important; }
+  `;
+  document.head.appendChild(previewStyle);
+  window.spikePreviewReady = true;
+}
+
 // Android WebView can report DOM-ready before the AndroidView has its final
 // measured size. Blockly caches the SVG dimensions during inject(), so a
 // workspace created at 0x0 stays visually blank until svgResize is called.
