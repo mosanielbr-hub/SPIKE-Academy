@@ -1394,45 +1394,45 @@ private val progressiveLessons = listOf(
         introduction = "Programas de robótica podem precisar contar voltas, guardar uma pontuação, registrar uma leitura ou reutilizar uma sequência de movimentos. Para isso, usamos dados e ferramentas de organização. Variáveis armazenam valores; operadores calculam e comparam informações; condições usam resultados lógicos; e os blocos personalizados, chamados de Meus Blocos, agrupam comandos que podem ser chamados em diferentes pontos do programa. Esta lição reúne os conceitos anteriores e exige que você acompanhe como os dados mudam durante a execução.",
         concepts = listOf(
             "1. O que é uma variável?" to "Uma variável é um espaço identificado por um nome que guarda um valor. Em um robô, ela pode armazenar número de voltas, pontuação, distância medida, quantidade de objetos ou velocidade desejada. Escolha nomes que expliquem o significado do dado, como 'voltas' ou 'distancia_cm'.",
-            "2. Inicializar e definir" to "Antes de usar um contador, defina seu valor inicial. Por exemplo, 'voltas = 0'. Definir uma variável substitui o valor armazenado pelo novo valor. Se a variável já valia 4 e você definir 1, o valor passa a ser 1.",
-            "3. Alterar o valor" to "O comando 'alterar por' soma ou subtrai uma quantidade do valor atual. Se 'voltas' vale 2 e você altera por 1, o resultado passa a ser 3. Essa diferença entre definir e alterar é essencial para contadores.",
+            "2. Inicializar e definir" to "No SPIKE, o bloco 'alterar variável para' define um valor diretamente: ele substitui o conteúdo atual. Exemplo: se 'voltas' vale 1 e você usar 'alterar voltas para 1000', o novo valor será 1000 — não 1001. Use esse bloco para inicializar ou atribuir um valor específico.",
+            "3. Adicionar a uma variável" to "No SPIKE, o bloco 'adicionar' soma a quantidade informada ao valor que a variável já possui. Exemplo: se 'voltas' vale 1 e você adicionar 1, o resultado será 2. Para contar ciclos, use 'adicionar 1 a voltas' dentro da repetição. Não confunda com 'alterar voltas para 1', que substitui o valor atual por 1.",
             "4. Operadores matemáticos" to "Adição, subtração, multiplicação e divisão permitem calcular valores. Um programa pode somar pontos, calcular uma média simples ou ajustar um valor. Confira unidades e limites: somar centímetros com segundos, por exemplo, não representa uma grandeza coerente.",
             "5. Comparações e resultados lógicos" to "Igual, diferente, maior que e menor que comparam valores e produzem verdadeiro ou falso. O resultado pode controlar um bloco 'se', uma repetição ou uma espera condicional.",
             "6. Operadores E e OU" to "O operador E exige que as duas condições sejam verdadeiras. O operador OU exige que pelo menos uma delas seja verdadeira. Exemplo: parar se a distância for pequena E o botão de força estiver pressionado; ou iniciar se o botão A OU o botão B for pressionado.",
             "7. Meus Blocos (procedimentos)" to "Meus Blocos permitem criar uma sequência nomeada de comandos e reutilizá-la. Em vez de copiar várias vezes os mesmos comandos de parada, crie um bloco chamado 'parar robo' e chame-o sempre que precisar. Isso reduz repetição e facilita manutenção.",
             "8. Planejamento e escopo" to "Uma variável deve ter um propósito claro e ser atualizada no momento correto. Um bloco personalizado deve representar uma tarefa específica. Separe a lógica em partes: inicialização, execução, atualização dos dados e encerramento.",
-            "9. Depuração de dados" to "Quando um contador apresenta resultado errado, confira seu valor inicial, quantas vezes ele é alterado e em que posição o comando está dentro da repetição. Se a atualização ficar fora do laço, por exemplo, o valor pode não mudar a cada volta."
+            "9. Depuração de dados" to "Quando um contador apresenta resultado errado, confira o valor inicial e o bloco usado para atualizá-lo. 'Alterar variável para' substitui o valor; 'adicionar' soma ao valor existente. Confira também se o bloco de adição está dentro da repetição, para somar uma vez a cada ciclo."
         ),
         exampleTitle = "Conte três voltas usando uma variável e um bloco próprio",
         exampleDescription = "O programa cria um contador chamado 'voltas', inicia com zero e repete a tarefa até completar três voltas. Uma rotina personalizada agrupa os comandos necessários para executar uma volta. Ao final, outra chamada encerra os motores. Acompanhe a evolução: 0 → 1 → 2 → 3.",
         exampleSteps = listOf(
             "Criar o bloco próprio 'executar volta'" to "Agrupa os comandos que fazem o robô percorrer uma volta completa.",
             "Criar o bloco próprio 'parar robo'" to "Agrupa os comandos de parada para reutilização no programa.",
-            "Definir a variável voltas = 0" to "Inicializa o contador antes da repetição.",
+            "Alterar voltas para 0" to "Define o valor inicial do contador. Esse bloco substitui qualquer valor anterior por zero.",
             "Repetir até voltas = 3" to "A condição determina quando o laço deve terminar.",
-            "Chamar 'executar volta' e alterar voltas por 1" to "Executa a tarefa e atualiza o contador uma vez por volta.",
+            "Chamar 'executar volta' e adicionar 1 a voltas" to "Executa a tarefa e soma 1 ao valor atual do contador uma vez por volta.",
             "Verificar novamente a condição" to "O programa compara o contador com 3 e decide se continua.",
             "Chamar 'parar robo'" to "Depois de completar as três voltas, executa a rotina de encerramento."
         ),
         questions = listOf(
             ProgressiveLessonQuestion("Qual é a finalidade de uma variável chamada 'voltas'?", listOf("Guardar a quantidade de voltas concluídas", "Ligar diretamente o motor", "Detectar a cor do piso", "Substituir o Hub"), 0, "A variável armazena um valor que pode ser consultado e atualizado durante o programa."),
-            ProgressiveLessonQuestion("Uma variável contador vale 2. O que acontece ao usar 'alterar contador por 1'?", listOf("Passa a valer 1", "Passa a valer 2", "Passa a valer 3", "É apagada"), 2, "Alterar por 1 soma uma unidade ao valor atual: 2 + 1 = 3."),
-            ProgressiveLessonQuestion("Qual é a diferença entre definir contador para 0 e alterar contador por 0?", listOf("Definir substitui o valor atual; alterar soma zero ao valor existente", "Os dois sempre apagam a variável", "Definir soma um e alterar subtrai um", "Não existe diferença em nenhum contexto"), 0, "Definir atribui um novo valor. Alterar modifica o valor atual pela quantidade informada."),
+            ProgressiveLessonQuestion("Uma variável contador vale 1. O que acontece ao usar 'adicionar 1 a contador'?", listOf("Passa a valer 1000", "Continua valendo 1", "Passa a valer 2", "É apagada"), 2, "O bloco adicionar soma ao valor que já existe: 1 + 1 = 2."),
+            ProgressiveLessonQuestion("Uma variável vale 1. Qual é o resultado de 'alterar contador para 1000'?", listOf("1001", "2", "1000", "1"), 2, "Alterar para substitui o valor armazenado: o valor passa diretamente de 1 para 1000. Para somar, use o bloco adicionar."),
             ProgressiveLessonQuestion("Qual operador lógico exige que duas condições sejam verdadeiras ao mesmo tempo?", listOf("OU", "E", "MAIOR QUE", "DIFERENTE"), 1, "O operador E só resulta verdadeiro quando todas as condições combinadas são verdadeiras."),
             ProgressiveLessonQuestion("Por que criar um bloco próprio chamado 'parar robo'?", listOf("Para reutilizar uma sequência de comandos sem repeti-la manualmente", "Para aumentar a memória do Hub", "Para transformar variável em sensor", "Para impedir o uso de condições"), 0, "Meus Blocos agrupam comandos em uma rotina reutilizável e deixam o programa mais organizado."),
-            ProgressiveLessonQuestion("O contador não chega a 3 porque o comando 'alterar voltas por 1' ficou fora da repetição. Qual é o problema?", listOf("A variável não é atualizada a cada volta", "O sensor de cor está desconectado", "A porta do motor foi trocada", "O operador E foi convertido em OU"), 0, "A atualização precisa acontecer dentro do laço para que o contador avance a cada volta executada.")
+            ProgressiveLessonQuestion("O contador não chega a 3 porque o bloco 'adicionar 1 a voltas' ficou fora da repetição. Qual é o problema?", listOf("A variável não é atualizada a cada volta", "O sensor de cor está desconectado", "A porta do motor foi trocada", "O operador E foi convertido em OU"), 0, "A adição precisa acontecer dentro do laço para que o contador avance a cada volta executada.")
         ),
         practiceTitle = "Missão final: conte três ciclos",
         practiceDescription = "Use uma variável e uma repetição para contar três ciclos.",
-        practiceHint = "Crie a variável “alertas” e defina seu valor inicial como 0. Depois use “para sempre”; dentro dele coloque um SE com a comparação: distância do sensor A menor que 15 cm. Dentro do SE, altere “alertas” por 1 e pare o movimento. Atenção: o bloco de comparação precisa encaixar na condição do SE, e os dois comandos de resposta devem ficar dentro do SE.",
-        practiceObjective = "Crie a variável alertas e inicie em 0. Para sempre, se o sensor de distância A detectar menos de 15 cm, aumente alertas em 1 e pare o movimento.",
+        practiceHint = "Crie a variável “alertas” e use “alterar alertas para 0” para inicializá-la. Depois use “para sempre”; dentro dele coloque um SE com a comparação: distância do sensor A menor que 15 cm. Dentro do SE, use “adicionar 1 a alertas” para somar 1 ao valor atual e, em seguida, pare o movimento. Atenção: “alterar para” substitui o valor; “adicionar” soma. O bloco de comparação precisa encaixar na condição do SE, e os dois comandos de resposta devem ficar dentro do SE.",
+        practiceObjective = "Crie a variável alertas e use 'alterar alertas para 0' para inicializá-la. Para sempre, se o sensor de distância A detectar menos de 15 cm, use 'adicionar 1 a alertas' e pare o movimento.",
         validationProfile = "data",
         practiceSteps = listOf(
             "Criar a variável alertas",
-            "Definir alertas = 0",
+            "Alterar alertas para 0 (define o valor inicial)",
             "Iniciar a repetição para sempre",
             "Verificar se a distância A é menor que 15 cm",
-            "Aumentar alertas em 1 quando houver proximidade",
+            "Adicionar 1 a alertas quando houver proximidade (somar ao valor atual)",
             "Parar o movimento nessa condição"
         ),
         practiceInitialOrder = listOf(0, 2, 1, 4, 3, 5)
@@ -1543,7 +1543,7 @@ fun ProgressiveSpikeLesson(
             2 -> "Pense no valor armazenado antes e depois de cada operação. O operador E exige que ambas as condições sejam verdadeiras."
             3 -> "Na ordenação, inicializar vem antes do laço; atualizar o contador precisa ocorrer dentro da repetição."
             4 -> "Uma variável guarda dados, mas não executa ações. O programa precisa consultar ou alterar seu valor."
-            else -> "Crie alertas, defina como 0, use para sempre, verifique distância A menor que 15 cm, altere alertas por 1 e pare o movimento."
+            else -> "Crie alertas, altere alertas para 0, use para sempre, verifique distância A menor que 15 cm, adicione 1 a alertas e pare o movimento. Lembre-se: alterar para substitui; adicionar soma."
         }
     }
 
