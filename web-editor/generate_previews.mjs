@@ -83,44 +83,76 @@ try {
       ));
     });
 
-    const block = page.locator('.blocklyBlockCanvas .blocklyDraggable').first();
+    // O <g.blocklyDraggable> do Scratch Blocks pode reportar 0x0 no
+    // Chromium headless mesmo contendo um <path> com geometria válida.
+    // A forma visível do bloco é o path; use-o para medir e recortar a captura.
+    const blockPath = page.locator('.blocklyBlockCanvas .blocklyDraggable .blocklyPath').first();
     await page.waitForFunction(() => {
       const node = document.querySelector('.blocklyBlockCanvas .blocklyDraggable');
-      if (!node) return false;
-      const rect = node.getBoundingClientRect();
-      const svgBox = node.getBBox?.();
+      const path = node?.querySelector('.blocklyPath');
+      if (!node || !path) return false;
+      const rect = path.getBoundingClientRect();
+      const svgBox = path.getBBox?.();
       return rect.width > 2 && rect.height > 2 &&
-        (!svgBox || (svgBox.width > 2 && svgBox.height > 2));
+        svgBox && svgBox.width > 2 && svgBox.height > 2;
     }, { timeout: 15000 }).catch(async () => {
       const diagnostics = await page.evaluate(() => {
         const el = document.querySelector('.blocklyBlockCanvas .blocklyDraggable');
+        const path = el?.querySelector('.blocklyPath');
         const svg = document.querySelector('#workspace .blocklySvg');
-        const r = el?.getBoundingClientRect();
-        const b = el?.getBBox?.();
+        const rect = element => {
+          const r = element?.getBoundingClientRect();
+          return r ? { x:r.x, y:r.y, width:r.width, height:r.height } : null;
+        };
+        const box = element => {
+          const b = element?.getBBox?.();
+          return b ? { x:b.x, y:b.y, width:b.width, height:b.height } : null;
+        };
+        const style = element => element ? {
+          display:getComputedStyle(element).display,
+          visibility:getComputedStyle(element).visibility,
+          opacity:getComputedStyle(element).opacity
+        } : null;
+        const block = window.spikeWorkspace?.getTopBlocks(false)?.[0];
         const sr = svg?.getBoundingClientRect();
         return {
           editorReady: window.spikeEditorReady,
           previewReady: window.spikePreviewReady,
           error: window.spikeEditorError,
-          workspace: document.getElementById('workspace')?.getBoundingClientRect().toJSON(),
+          workspace: rect(document.getElementById('workspace')),
           svg: sr ? { x:sr.x, y:sr.y, width:sr.width, height:sr.height,
             attrWidth:svg.getAttribute('width'), attrHeight:svg.getAttribute('height'),
             viewBox:svg.getAttribute('viewBox') } : null,
-          node: el ? { rect: { x:r.x, y:r.y, width:r.width, height:r.height },
-            svgBox: b ? { x:b.x, y:b.y, width:b.width, height:b.height } : null,
-            html: el.outerHTML.slice(0, 500) } : null
+          group: { rect:rect(el), svgBox:box(el), styles:style(el) },
+          path: { rect:rect(path), svgBox:box(path), styles:style(path),
+            d:path?.getAttribute('d')?.slice(0,500) || null },
+          model: block ? {
+            rendered:block.rendered,
+            dimensions:block.getHeightWidth?.() || null,
+            position:block.getRelativeToSurfaceXY?.() || null
+          } : null
         };
       });
-      throw new Error('Prévia sem dimensões após layout (' + type + '): ' + JSON.stringify(diagnostics));
+      throw new Error('Prévia sem geometria SVG após layout (' + type + '): ' + JSON.stringify(diagnostics));
     });
 
-    const bounds = await block.boundingBox();
+    const bounds = await blockPath.boundingBox();
     if (!bounds || bounds.width < 2 || bounds.height < 2) {
-      throw new Error('Bloco sem dimensões válidas após layout: ' + type);
+      throw new Error('Contorno SVG sem dimensões válidas após layout: ' + type);
     }
 
-    await block.screenshot({
+    // Captura o viewport recortado pela geometria do contorno. Isso inclui
+    // textos/campos que são irmãos do path dentro do grupo do bloco.
+    const padding = 3;
+    const clip = {
+      x: Math.max(0, Math.floor(bounds.x - padding)),
+      y: Math.max(0, Math.floor(bounds.y - padding)),
+      width: Math.ceil(bounds.width + padding * 2),
+      height: Math.ceil(bounds.height + padding * 2)
+    };
+    await page.screenshot({
       path: resolve(outputDir, 'spike_preview_' + type + '.png'),
+      clip,
       omitBackground: true,
       animations: 'disabled'
     });
