@@ -914,10 +914,7 @@ private fun SpikeEditorWorkspace(
                                 editor?.evaluateJavascript(
                                     "window.spikeLessonValidationError || 'Confira a estrutura dos blocos.'"
                                 ) { diagnostic ->
-                                    val reason = diagnostic
-                                        ?.removeSurrounding("\\\"")
-                                        ?.replace("\\\\n", " ")
-                                        ?.replace("\\\\", "")
+                                    val reason = diagnostic?.trim('"')
                                         ?: "Confira a estrutura dos blocos."
                                     Toast.makeText(
                                         context,
