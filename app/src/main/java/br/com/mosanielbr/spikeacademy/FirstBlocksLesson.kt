@@ -465,6 +465,7 @@ fun FirstBlocksLesson(
                                     firstTfAnswers[tfIndex] = firstTfSelectedAnswer ?: false
                                     firstTfSelectedAnswer = null
                                     firstTfAnswerChecked = false
+                                    if (tfIndex == statements.lastIndex) stage = 5
                                 }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = blue)) {
                                     Text(if (tfIndex == statements.lastIndex) "FINALIZAR ETAPA" else "PRÓXIMA PERGUNTA")
                                 }
@@ -1293,7 +1294,7 @@ private val progressiveLessons = listOf(
     ProgressiveLessonContent(
         id = "u1_l2", number = "02", title = "Motores e movimento",
         subtitle = "Controle velocidade, sentido e deslocamento",
-        introduction = "Nesta lição você vai sair da sequência básica e começar a controlar o movimento de um mecanismo com intenção. No SPIKE Prime, os motores conectados ao Hub transformam comandos em movimento. Para programá-los corretamente, é necessário relacionar a porta física, o tipo de motor, a velocidade solicitada, o sentido de rotação e a forma de encerrar a ação. Um programa correto também precisa considerar a carga mecânica: o comportamento de um motor livre pode ser diferente do comportamento do mesmo motor empurrando um robô.",
+        introduction = "Agora que você já conhece a sequência de blocos, vamos controlar o que o robô faz de verdade. Os motores ligados ao Hub transformam os comandos do programa em movimento. Para conseguir o resultado esperado, confira primeiro em qual porta cada motor está conectado. Depois escolha a velocidade, o sentido e a distância ou o tempo do movimento. Lembre-se: um motor girando livremente pode se comportar de maneira diferente de um motor que precisa empurrar o robô. Comece com velocidades moderadas e observe o resultado antes de aumentar a potência.",
         concepts = listOf(
             "1. Portas do Hub" to "O Hub SPIKE Prime possui seis portas identificadas pelas letras A, B, C, D, E e F. Antes de programar, confira onde cada motor foi conectado. Selecionar a porta errada faz o programa comandar outro componente ou não produzir o movimento esperado.",
             "2. Motores angulares" to "Os motores angulares do SPIKE Prime possuem leitura de posição. O programa pode usar essa informação para solicitar movimentos por graus ou rotações, em vez de depender apenas de uma estimativa por tempo.",
@@ -1338,7 +1339,7 @@ private val progressiveLessons = listOf(
     ProgressiveLessonContent(
         id = "u1_l3", number = "03", title = "Sensores",
         subtitle = "Perceba o ambiente e transforme leituras em informação",
-        introduction = "Um robô que apenas executa movimentos programados não reage necessariamente ao que acontece ao redor. Os sensores permitem que o programa obtenha dados do ambiente e use essas informações para decidir o que fazer. Nesta lição, você vai aprender a diferença entre medir, interpretar e agir. Uma leitura de sensor não movimenta o robô sozinha: o programa precisa consultar o valor e associá-lo a uma ação ou condição.",
+        introduction = "Até aqui, o robô recebeu comandos e executou movimentos. Mas como ele pode perceber uma linha, identificar um obstáculo ou responder quando alguém aperta um botão? É aí que entram os sensores. Eles funcionam como os sentidos do robô: captam informações do ambiente e enviam essas informações ao programa. O sensor não decide sozinho o que fazer. O programa precisa interpretar a leitura e escolher uma resposta, como parar, virar ou iniciar outra tarefa.",
         concepts = listOf(
             "1. Sensor de cor" to "O sensor de cor pode reconhecer cores e medir a intensidade da luz refletida. Isso permite diferenciar superfícies, detectar uma linha escura ou identificar uma área colorida. A leitura depende da distância até o piso, da iluminação e das características da superfície.",
             "2. Sensor de distância" to "O sensor de distância mede a separação entre o sensor e um objeto à frente. É útil para detectar obstáculos e estimar proximidade. Formato, material, ângulo e tamanho do objeto podem influenciar a leitura; portanto, não trate toda medição como perfeitamente exata.",
@@ -1376,7 +1377,7 @@ private val progressiveLessons = listOf(
     ProgressiveLessonContent(
         id = "u1_l4", number = "04", title = "Estruturas de controle",
         subtitle = "Decida, repita e organize o fluxo do programa",
-        introduction = "Sequências simples executam os comandos em uma ordem fixa. Mas um robô autônomo precisa reagir a situações diferentes e repetir verificações enquanto estiver trabalhando. As estruturas de controle modificam o fluxo do programa: condições escolhem caminhos, repetições executam blocos várias vezes e esperas condicionais aguardam um evento do ambiente. Nesta etapa, você vai combinar sensores e motores em uma lógica que continua funcionando sem depender de um tempo fixo.",
+        introduction = "Um programa feito apenas com comandos em sequência sempre segue o mesmo caminho. Na robótica, porém, o ambiente muda: um obstáculo pode aparecer, uma linha pode terminar ou um botão pode ser pressionado. Para lidar com essas situações, usamos estruturas de controle. Com elas, o robô pode tomar decisões, escolher entre dois caminhos e repetir uma tarefa. Nesta lição, você vai aprender a usar condições e repetições para controlar quando cada parte do programa deve acontecer.",
         concepts = listOf(
             "1. Condição 'se'" to "O bloco 'se' avalia uma expressão lógica. Se ela for verdadeira, os comandos internos são executados. Se for falsa, esse conjunto de comandos é ignorado e o programa segue adiante.",
             "2. Condição 'se / senão'" to "Essa estrutura oferece dois caminhos. O programa executa o trecho 'se' quando a condição é verdadeira e o trecho 'senão' quando ela é falsa. Use-a quando as duas situações exigirem respostas diferentes.",
@@ -1421,7 +1422,7 @@ private val progressiveLessons = listOf(
     ProgressiveLessonContent(
         id = "u1_l5", number = "05", title = "Dados e organização",
         subtitle = "Armazene informações, calcule e reutilize comandos",
-        introduction = "Programas de robótica podem precisar contar voltas, guardar uma pontuação, registrar uma leitura ou reutilizar uma sequência de movimentos. Para isso, usamos dados e ferramentas de organização. Variáveis armazenam valores; operadores calculam e comparam informações; condições usam resultados lógicos; e os blocos personalizados, chamados de Meus Blocos, agrupam comandos que podem ser chamados em diferentes pontos do programa. Esta lição reúne os conceitos anteriores e exige que você acompanhe como os dados mudam durante a execução.",
+        introduction = "Conforme os programas ficam maiores, precisamos guardar informações e organizar melhor os comandos. Imagine que o robô precise contar quantas voltas completou ou quantos obstáculos encontrou. Uma variável funciona como uma pequena caixa com nome, onde podemos guardar e atualizar um valor. Também podemos fazer contas, comparar números e criar nossos próprios blocos para reutilizar tarefas. Nesta lição, você vai juntar esses recursos e acompanhar como os dados mudam enquanto o robô trabalha.",
         concepts = listOf(
             "1. O que é uma variável?" to "Uma variável é um espaço identificado por um nome que guarda um valor. Em um robô, ela pode armazenar número de voltas, pontuação, distância medida, quantidade de objetos ou velocidade desejada. Escolha nomes que expliquem o significado do dado, como 'voltas' ou 'distancia_cm'.",
             "2. Inicializar e definir" to "No SPIKE, o bloco 'alterar variável para' define um valor diretamente: ele substitui o conteúdo atual. Exemplo: se 'voltas' vale 1 e você usar 'alterar voltas para 1000', o novo valor será 1000 — não 1001. Use esse bloco para inicializar ou atribuir um valor específico.",
@@ -1820,8 +1821,9 @@ fun ProgressiveSpikeLesson(
                                     tfAnswers[tfIndex] = tfSelectedAnswer ?: false
                                     tfSelectedAnswer = null
                                     tfAnswerChecked = false
+                                    if (tfIndex == trueFalseItems.lastIndex) stage = 5
                                 }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = accent)) {
-                                    Text(if (tfIndex == trueFalseItems.lastIndex) "FINALIZAR ETAPA" else "PRÓXIMA PERGUNTA")
+                                    Text(if (tfIndex == trueFalseItems.lastIndex) "IR PARA A MISSÃO" else "PRÓXIMA PERGUNTA")
                                 }
                             }
                         }
