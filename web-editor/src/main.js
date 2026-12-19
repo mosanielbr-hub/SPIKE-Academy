@@ -51,12 +51,13 @@ const dropdown = (items) => new ScratchBlocks.FieldDropdown(items);
 
 define('spike_motor_run', function () {
   this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT')
-    .appendField('executar').appendField(dropdown([['↻','CW'],['↺','CCW']]),'DIR');
-  this.appendValueInput('POWER').setCheck(null).appendField('por').appendField('%');
+    .appendField('executar').appendField(dropdown([['↻','CW'],['↺','CCW']]),'DIR').appendField('por');
+  this.appendValueInput('ROTATIONS').setCheck(null);
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#159ED5');
 });
 define('spike_motor_start', function () {
-  this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT').appendField('iniciar motor');
+  this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT')
+    .appendField('iniciar motor').appendField(dropdown([['↻','CW'],['↺','CCW']]),'DIR');
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#159ED5');
 });
 define('spike_motor_stop', function () {
@@ -309,7 +310,9 @@ define('spike_light_text', function () {
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
 });
 define('spike_light_pixel', function () {
-  this.appendDummyInput().appendField('acender pixel X').appendField(field('X',2,0,4,0),'X').appendField('Y').appendField(field('Y',2,0,4,0),'Y');
+  this.appendDummyInput().appendField('definir pixel em')
+    .appendField(field('X',1,1,5,0),'X').appendField(',').appendField(field('Y',1,1,5,0),'Y')
+    .appendField('a').appendField(field('VALUE',10,0,100),'VALUE');
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
 });
 
@@ -330,11 +333,13 @@ define('spike_light_rotate', function () {
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
 });
 define('spike_hub_light', function () {
-  this.appendDummyInput().appendField('luz do botão central').appendField(dropdown([['ligar','ON'],['desligar','OFF']]),'STATE');
+  this.appendDummyInput().appendField('definir luz do botão central como')
+    .appendField(dropdown([['vermelho','RED'],['laranja','ORANGE'],['amarelo','YELLOW'],['verde','GREEN'],['azul','BLUE'],['violeta','VIOLET'],['branco','WHITE'],['desligada','OFF']]),'COLOR');
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
 });
 define('spike_port_light', function () {
-  this.appendDummyInput().appendField('luz da porta').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT').appendField(dropdown([['ligar','ON'],['desligar','OFF']]),'STATE');
+  this.appendDummyInput().appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT')
+    .appendField('acender').appendField(dropdown([['○ ○','BOTH'],['○','LEFT'],['●','RIGHT'],['desligar','OFF']]),'STATE');
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
 });
 define('spike_event_receive_message', function () {
