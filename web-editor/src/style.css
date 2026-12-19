@@ -446,3 +446,32 @@ body.spike-dark .blocklyNumPadButton {
   background: #303B4E !important;
   border-color: #65748B !important;
 }
+
+
+/* Acabamento visual dos blocos, inspirado no editor LEGO Education SPIKE. */
+.blocklyTreeRow {
+  min-height: 42px !important;
+  height: auto !important;
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+  border-radius: 0 12px 12px 0;
+  margin: 2px 6px 2px 0;
+}
+.blocklyTreeLabel {
+  font-family: Nunito, Arial, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  letter-spacing: .1px;
+}
+.blocklyFlyout .blocklyText,
+.blocklyWorkspace .blocklyText {
+  font-family: Nunito, Arial, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+.blocklyFlyout .blocklyBlock,
+.blocklyFlyout .blocklyDraggable { cursor: grab; }
+.blocklyFlyoutBackground { filter: drop-shadow(2px 0 4px rgba(25, 45, 70, .08)); }
+body.spike-dark .blocklyFlyoutBackground {
+  filter: drop-shadow(2px 0 5px rgba(0, 0, 0, .22));
+}
