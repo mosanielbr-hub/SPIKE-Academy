@@ -272,14 +272,23 @@ try {
       svg.appendChild(clone);
       wrapper.appendChild(svg);
       document.body.appendChild(wrapper);
-      return { type: block.type, width, height, blockWidth:size.width, blockHeight:size.height };
+      return { type: block.type, width, height, blockWidth:size.width, blockHeight:size.height, svg: svg.outerHTML };
     }, type);
 
-    const captureElement = page.locator('#spike-preview-capture');
+    // Rasteriza somente o SVG isolado do bloco. A página original contém
+    // elementos da interface/toolbox (categorias como MOTORS e MOVEMENT);
+    // capturar o wrapper na página original pode incluir artefatos externos
+    // dependendo do estado do Blockly. Uma página limpa garante que o PNG
+    // contenha exclusivamente o bloco e seu fundo transparente.
+    await page.setContent(`<!doctype html><html><head><style>
+      html, body { margin:0; padding:0; width:${capture.width}px; height:${capture.height}px; overflow:hidden; background:transparent; }
+      svg { display:block; }
+    </style></head><body>${capture.svg}</body></html>`, { waitUntil: 'load' });
+
+    const captureElement = page.locator('svg');
     const captureBounds = await captureElement.boundingBox();
-    if (!captureBounds || captureBounds.width < 2 || captureBounds.height < 2 ||
-        captureBounds.width !== capture.width || captureBounds.height !== capture.height) {
-      throw new Error('Wrapper de captura sem dimensões válidas (' + type + '): ' + JSON.stringify({capture, captureBounds}));
+    if (!captureBounds || captureBounds.width !== capture.width || captureBounds.height !== capture.height) {
+      throw new Error('SVG isolado sem dimensões válidas (' + type + '): ' + JSON.stringify({capture, captureBounds}));
     }
 
     const outputPath = resolve(outputDir, 'spike_preview_' + type + '.png');
