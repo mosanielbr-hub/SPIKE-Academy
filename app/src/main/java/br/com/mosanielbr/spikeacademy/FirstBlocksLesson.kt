@@ -238,6 +238,8 @@ fun FirstBlocksLesson(
                 practiceMessage = ""
                 firstHintUsed = false
                 firstTfAnswers.clear()
+                firstTfSelectedAnswer = null
+                firstTfAnswerChecked = false
                 placedBlocks.clear()
                 placedBlocks.addAll(listOf("event", "start", "wait", "stop", "speed"))
                 firstLessonSelectedPosition = null
@@ -1642,6 +1644,8 @@ fun ProgressiveSpikeLesson(
                 practiceOrder = lesson.practiceInitialOrder.toList()
                 practiceMessage = ""
                 tfAnswers.clear()
+                tfSelectedAnswer = null
+                tfAnswerChecked = false
                 lessonHintUsed = false
                 showLessonHint = false
             },
