@@ -1006,7 +1006,6 @@ private fun LessonBlockTile(
     }
 }
 
-@Composable
 private fun lessonConceptPreviewType(lessonId: String, title: String): String {
     val t = title.lowercase()
     return when {
@@ -1061,6 +1060,7 @@ private fun lessonExamplePreviewType(lessonId: String, title: String): String {
     }
 }
 
+@Composable
 private fun LessonConceptCard(
     number: Int,
     title: String,
