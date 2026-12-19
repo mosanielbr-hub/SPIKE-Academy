@@ -251,8 +251,23 @@ try {
           inline.push(property + ':' + computed.getPropertyValue(property) +
             (computed.getPropertyPriority(property) ? ' !important' : ''));
         }
+        // O nó raiz .blocklyDraggable recebe do workspace uma matriz CSS
+        // com a escala/posição do canvas. Essa transformação é apenas de
+        // visualização e não pertence ao desenho intrínseco do bloco.
+        // Copiá-la para o PNG reduz o bloco a poucos pixels (o bug visível
+        // na biblioteca). Mantemos os estilos dos filhos, mas removemos
+        // transformações do workspace no nó raiz e aplicamos somente o
+        // deslocamento de recorte abaixo.
+        if (index === 0) {
+          for (const property of ['transform', 'transform-origin', 'transform-box']) {
+            const position = inline.findIndex(rule => rule.startsWith(property + ':'));
+            if (position >= 0) inline.splice(position, 1);
+          }
+        }
         clonedNodes[index].setAttribute('style', inline.join(';'));
       });
+      clone.style.removeProperty('transform');
+      clone.removeAttribute('transform');
       clone.setAttribute('transform', 'translate(' + padding + ',' + padding + ')');
       svg.appendChild(clone);
       wrapper.appendChild(svg);
