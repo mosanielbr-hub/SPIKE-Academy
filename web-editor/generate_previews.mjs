@@ -207,7 +207,7 @@ try {
         throw new Error('O Blockly não forneceu SVG/geometria válida para a prévia ' + expectedType + '.');
       }
 
-      const padding = 18;
+      const padding = 28;
       const width = Math.ceil(size.width + padding * 2);
       const height = Math.ceil(size.height + padding * 2);
       const wrapper = document.createElement('div');
@@ -267,12 +267,19 @@ try {
       throw new Error('Wrapper de captura sem dimensões válidas (' + type + '): ' + JSON.stringify({capture, captureBounds}));
     }
 
+    const outputPath = resolve(outputDir, 'spike_preview_' + type + '.png');
     await captureElement.screenshot({
-      path: resolve(outputDir, 'spike_preview_' + type + '.png'),
+      path: outputPath,
       omitBackground: true,
-      animations: 'disabled'
+      animations: 'disabled',
+      scale: 'device'
     });
-    console.log('Prévia gerada:', type, Math.round(capture.blockWidth), 'x', Math.round(capture.blockHeight));
+    const { stat } = await import('node:fs/promises');
+    const imageInfo = await stat(outputPath);
+    if (imageInfo.size < 150) {
+      throw new Error('PNG vazio ou inválido para ' + type + ' (' + imageInfo.size + ' bytes).');
+    }
+    console.log('Prévia gerada:', type, Math.round(capture.blockWidth), 'x', Math.round(capture.blockHeight), imageInfo.size, 'bytes');
   }
 } finally {
   await browser.close();
