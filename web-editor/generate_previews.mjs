@@ -83,23 +83,21 @@ try {
       ));
     });
 
-    // O <g.blocklyDraggable> do Scratch Blocks pode reportar 0x0 no
-    // Chromium headless mesmo contendo um <path> com geometria válida.
-    // A forma visível do bloco é o path; use-o para medir e recortar a captura.
-    const blockPath = page.locator('.blocklyBlockCanvas .blocklyDraggable .blocklyPath').first();
+    // Valida o modelo do bloco e o caminho SVG gerado, mas não usa a caixa
+    // do <g.blocklyDraggable>: no Chromium headless esse grupo pode reportar
+    // 0x0 mesmo quando o path interno possui geometria e o bloco está renderizado.
     await page.waitForFunction(() => {
-      const node = document.querySelector('.blocklyBlockCanvas .blocklyDraggable');
-      const path = node?.querySelector('.blocklyPath');
-      if (!node || !path) return false;
-      const rect = path.getBoundingClientRect();
-      const svgBox = path.getBBox?.();
-      return rect.width > 2 && rect.height > 2 &&
-        svgBox && svgBox.width > 2 && svgBox.height > 2;
+      const block = window.spikeWorkspace?.getTopBlocks(false)?.[0];
+      const size = block?.getHeightWidth?.();
+      const path = document.querySelector('.blocklyBlockCanvas .blocklyDraggable .blocklyPath');
+      return block?.rendered === true &&
+        size && size.width > 2 && size.height > 2 &&
+        path && (path.getAttribute('d') || '').length > 20;
     }, { timeout: 15000 }).catch(async () => {
       const diagnostics = await page.evaluate(() => {
-        const el = document.querySelector('.blocklyBlockCanvas .blocklyDraggable');
-        const path = el?.querySelector('.blocklyPath');
-        const svg = document.querySelector('#workspace .blocklySvg');
+        const node = document.querySelector('.blocklyBlockCanvas .blocklyDraggable');
+        const path = node?.querySelector('.blocklyPath');
+        const block = window.spikeWorkspace?.getTopBlocks(false)?.[0];
         const rect = element => {
           const r = element?.getBoundingClientRect();
           return r ? { x:r.x, y:r.y, width:r.width, height:r.height } : null;
@@ -108,24 +106,14 @@ try {
           const b = element?.getBBox?.();
           return b ? { x:b.x, y:b.y, width:b.width, height:b.height } : null;
         };
-        const style = element => element ? {
-          display:getComputedStyle(element).display,
-          visibility:getComputedStyle(element).visibility,
-          opacity:getComputedStyle(element).opacity
-        } : null;
-        const block = window.spikeWorkspace?.getTopBlocks(false)?.[0];
-        const sr = svg?.getBoundingClientRect();
         return {
           editorReady: window.spikeEditorReady,
           previewReady: window.spikePreviewReady,
           error: window.spikeEditorError,
           workspace: rect(document.getElementById('workspace')),
-          svg: sr ? { x:sr.x, y:sr.y, width:sr.width, height:sr.height,
-            attrWidth:svg.getAttribute('width'), attrHeight:svg.getAttribute('height'),
-            viewBox:svg.getAttribute('viewBox') } : null,
-          group: { rect:rect(el), svgBox:box(el), styles:style(el) },
-          path: { rect:rect(path), svgBox:box(path), styles:style(path),
-            d:path?.getAttribute('d')?.slice(0,500) || null },
+          svg: rect(document.querySelector('#workspace .blocklySvg')),
+          group: { rect:rect(node), svgBox:box(node), connected:!!node?.isConnected },
+          path: { rect:rect(path), svgBox:box(path), d:path?.getAttribute('d')?.slice(0,500) || null },
           model: block ? {
             rendered:block.rendered,
             dimensions:block.getHeightWidth?.() || null,
@@ -133,26 +121,66 @@ try {
           } : null
         };
       });
-      throw new Error('Prévia sem geometria SVG após layout (' + type + '): ' + JSON.stringify(diagnostics));
+      throw new Error('Bloco Scratch não concluiu a renderização (' + type + '): ' + JSON.stringify(diagnostics));
     });
 
-    const bounds = await blockPath.boundingBox();
-    if (!bounds || bounds.width < 2 || bounds.height < 2) {
-      throw new Error('Contorno SVG sem dimensões válidas após layout: ' + type);
+    // Monta uma cópia isolada do SVG usando as dimensões calculadas pelo
+    // próprio BlockSvg. O wrapper HTML tem tamanho explícito e evita depender
+    // de getBoundingClientRect() no grupo SVG do Blockly.
+    const capture = await page.evaluate(() => {
+      const block = window.spikeWorkspace.getTopBlocks(false)[0];
+      const size = block.getHeightWidth();
+      const source = document.querySelector('.blocklyBlockCanvas .blocklyDraggable');
+      if (!source || !(size.width > 2 && size.height > 2)) {
+        throw new Error('O Blockly não forneceu geometria válida para a prévia.');
+      }
+
+      const padding = 4;
+      const width = Math.ceil(size.width + padding * 2);
+      const height = Math.ceil(size.height + padding * 2);
+      const wrapper = document.createElement('div');
+      wrapper.id = 'spike-preview-capture';
+      Object.assign(wrapper.style, {
+        position: 'fixed',
+        left: '0',
+        top: '0',
+        width: width + 'px',
+        height: height + 'px',
+        display: 'block',
+        padding: '0',
+        margin: '0',
+        boxSizing: 'border-box',
+        overflow: 'hidden',
+        background: 'transparent',
+        zIndex: '2147483647',
+        pointerEvents: 'none'
+      });
+
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      svg.setAttribute('width', String(width));
+      svg.setAttribute('height', String(height));
+      svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+      svg.style.display = 'block';
+      svg.style.overflow = 'hidden';
+
+      const clone = source.cloneNode(true);
+      clone.setAttribute('transform', 'translate(' + padding + ',' + padding + ')');
+      svg.appendChild(clone);
+      wrapper.appendChild(svg);
+      document.body.appendChild(wrapper);
+      return { width, height, blockWidth:size.width, blockHeight:size.height };
+    });
+
+    const captureElement = page.locator('#spike-preview-capture');
+    const captureBounds = await captureElement.boundingBox();
+    if (!captureBounds || captureBounds.width < 2 || captureBounds.height < 2 ||
+        captureBounds.width !== capture.width || captureBounds.height !== capture.height) {
+      throw new Error('Wrapper de captura sem dimensões válidas (' + type + '): ' + JSON.stringify({capture, captureBounds}));
     }
 
-    // Captura o viewport recortado pela geometria do contorno. Isso inclui
-    // textos/campos que são irmãos do path dentro do grupo do bloco.
-    const padding = 3;
-    const clip = {
-      x: Math.max(0, Math.floor(bounds.x - padding)),
-      y: Math.max(0, Math.floor(bounds.y - padding)),
-      width: Math.ceil(bounds.width + padding * 2),
-      height: Math.ceil(bounds.height + padding * 2)
-    };
-    await page.screenshot({
+    await captureElement.screenshot({
       path: resolve(outputDir, 'spike_preview_' + type + '.png'),
-      clip,
       omitBackground: true,
       animations: 'disabled'
     });
