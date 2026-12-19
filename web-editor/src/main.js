@@ -656,59 +656,117 @@ window.validateSpikeLessonProgram = (profile = 'lesson1') => {
         numericValue(action.getInputTargetBlock('ANGLE')) === 180;
     },
     data: () => {
-      // Validação estrutural tolerante: não depende de IDs internos das variáveis
-      // nem de um único nome de input para os campos numéricos.
-      if (event?.type !== 'event_whenflagclicked') return false;
+      // Validação da missão de variáveis baseada nos blocos realmente conectados.
+      // O diagnóstico fica disponível para depuração no WebView.
+      const fail = reason => {
+        window.spikeLessonValidationError = reason;
+        console.warn('[SPIKE Academy] Lição 05:', reason);
+        return false;
+      };
+      const input = (block, ...names) => {
+        for (const name of names) {
+          const child = block?.getInputTargetBlock?.(name);
+          if (child) return child;
+        }
+        return null;
+      };
+      const numberFrom = block => {
+        if (!block) return NaN;
+        const raw = block.getFieldValue?.('NUMBER') ?? block.getFieldValue?.('NUM') ??
+          block.getFieldValue?.('VALUE');
+        const parsed = Number(String(raw ?? '').replace(',', '.'));
+        return Number.isFinite(parsed) ? parsed : NaN;
+      };
+      const numericInput = block => {
+        const direct = input(block, 'VALUE', 'NUM', 'NUMBER');
+        if (direct) return numberFrom(direct);
+        for (const item of block?.inputList || []) {
+          const child = item.connection?.targetBlock?.();
+          if (child && ['math_number', 'math_integer', 'spike_number'].includes(child.type)) {
+            return numberFrom(child);
+          }
+        }
+        return NaN;
+      };
+      const variableFrom = block => {
+        const field = block?.getField?.('VARIABLE');
+        const variableModel = field?.getVariable?.() || field?.getVariableModel?.();
+        const id = block?.getFieldValue?.('VARIABLE');
+        const model = variableModel || workspace.getVariableById?.(String(id ?? ''));
+        const name = model?.name || model?.getName?.() || field?.getText?.() || id || '';
+        return String(name).trim().toLocaleLowerCase('pt-BR');
+      };
+
+      if (!event) return fail('Não encontrei o bloco “quando iniciar”.');
       const setValue = event.getNextBlock();
-      const loop = setValue?.getNextBlock();
-      if (setValue?.type !== 'data_setvariableto' || loop?.type !== 'control_forever') return false;
-
-      const conditional = loop.getInputTargetBlock('SUBSTACK');
-      if (conditional?.type !== 'control_if') return false;
-
-      const connected = (block, inputName) => block?.getInputTargetBlock(inputName) || null;
-      const numericChild = block => {
-        if (!block) return null;
-        const named = connected(block, 'VALUE');
-        if (['math_number', 'math_integer', 'spike_number'].includes(named?.type)) return named;
-        return block.inputList?.map(input => input.connection?.targetBlock())
-          .find(child => ['math_number', 'math_integer', 'spike_number'].includes(child?.type)) || null;
-      };
-      const readNumber = block => numericValue(numericChild(block));
-      const variableName = block => {
-        if (!block) return '';
-        const field = block.getField?.('VARIABLE');
-        const visibleName = field?.getText?.() || block.getFieldValue?.('VARIABLE') || '';
-        if (visibleName && !/^\w{8}-\w{4}-/i.test(visibleName)) return String(visibleName).trim().toLocaleLowerCase('pt-BR');
-        const model = workspace.getVariableById?.(String(visibleName));
-        return String(model?.name || '').trim().toLocaleLowerCase('pt-BR');
-      };
-
-      const compare = conditional.getInputTargetBlock('CONDITION');
-      const update = conditional.getInputTargetBlock('SUBSTACK');
-      let validDistanceCondition = false;
-
-      if (compare?.type === 'operator_lt') {
-        const operands = compare.inputList?.filter(input => input.type === 'value')
-          .map(input => input.connection?.targetBlock()) || [];
-        const sensor = connected(compare, 'OPERAND1') || operands[0];
-        const threshold = connected(compare, 'OPERAND2') || operands[1];
-        validDistanceCondition = sensor?.type === 'spike_distance' &&
-          sensor.getFieldValue('PORT') === 'A' && numericValue(threshold) === 15;
-      } else if (compare?.type === 'spike_distance_compare') {
-        validDistanceCondition = compare.getFieldValue('PORT') === 'A' &&
-          compare.getFieldValue('OP') === 'LT' &&
-          Number(compare.getFieldValue('DISTANCE')) === 15;
+      if (setValue?.type !== 'data_setvariableto') {
+        return fail('Depois de “quando iniciar”, conecte “alterar alertas para 0”.');
+      }
+      const loop = setValue.getNextBlock();
+      if (loop?.type !== 'control_forever') {
+        return fail('Conecte “para sempre” logo depois da inicialização da variável.');
       }
 
-      return validDistanceCondition &&
-        update?.type === 'data_changevariableby' &&
-        variableName(setValue) === 'alertas' &&
-        variableName(update) === 'alertas' &&
-        readNumber(setValue) === 0 &&
-        readNumber(update) === 1 &&
-        update.getNextBlock()?.type === 'spike_move_stop' &&
-        update.getNextBlock().getNextBlock() === null;
+      const conditional = input(loop, 'SUBSTACK', 'DO');
+      if (conditional?.type !== 'control_if' && conditional?.type !== 'control_if_else') {
+        return fail('Coloque um bloco “se” dentro de “para sempre”.');
+      }
+
+      const compare = input(conditional, 'CONDITION', 'IF0');
+      const update = input(conditional, 'SUBSTACK', 'DO');
+      if (!compare) return fail('A condição do bloco “se” está vazia.');
+      if (!update) return fail('Coloque “adicionar 1 a alertas” dentro do bloco “se”.');
+
+      let sensor = null;
+      let threshold = NaN;
+      if (compare.type === 'operator_lt') {
+        sensor = input(compare, 'OPERAND1');
+        threshold = numberFrom(input(compare, 'OPERAND2'));
+      } else if (compare.type === 'spike_distance_compare') {
+        sensor = compare;
+        threshold = Number(String(compare.getFieldValue('DISTANCE') ?? '').replace(',', '.'));
+        if (compare.getFieldValue('OP') !== 'LT') {
+          return fail('A comparação precisa ser “menor que”.');
+        }
+      } else {
+        return fail('Use o operador “menor que” na condição do sensor.');
+      }
+
+      if (compare.type === 'operator_lt') {
+        if (sensor?.type !== 'spike_distance') {
+          return fail('Conecte a leitura de distância do sensor na primeira entrada do comparador.');
+        }
+        if (sensor.getFieldValue('PORT') !== 'A') {
+          return fail('Selecione a porta A no sensor de distância.');
+        }
+      } else if (sensor.getFieldValue('PORT') !== 'A') {
+        return fail('Selecione a porta A no sensor de distância.');
+      }
+      if (threshold !== 15) return fail('Configure a comparação para distância menor que 15 cm.');
+
+      if (variableFrom(setValue) !== 'alertas') {
+        return fail('A variável inicializada precisa se chamar “alertas”.');
+      }
+      if (numericInput(setValue) !== 0) {
+        return fail('Defina o valor inicial de “alertas” como 0.');
+      }
+      if (update.type !== 'data_changevariableby') {
+        return fail('Use “adicionar 1 a alertas” dentro da condição.');
+      }
+      if (variableFrom(update) !== 'alertas') {
+        return fail('O bloco de adição precisa atualizar a variável “alertas”.');
+      }
+      if (numericInput(update) !== 1) {
+        return fail('Configure o bloco de adição para somar exatamente 1.');
+      }
+
+      const stop = update.getNextBlock();
+      if (stop?.type !== 'spike_move_stop') {
+        return fail('Conecte “parar movimento” logo depois de adicionar 1 a alertas.');
+      }
+
+      window.spikeLessonValidationError = '';
+      return true;
     }
   };
   return (profiles[profile] || profiles.lesson1)();
