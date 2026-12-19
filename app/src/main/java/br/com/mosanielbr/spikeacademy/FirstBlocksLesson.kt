@@ -1347,15 +1347,14 @@ private val progressiveLessons = listOf(
             "7. Parada e teste" to "O bloco 'parar movimento' encerra o deslocamento coordenado. Confira a montagem e mantenha o robô em uma área livre durante o teste.",
             "8. Segurança e teste" to "Durante os testes, observe se o mecanismo está livre, se a montagem está firme e se a velocidade é adequada. Um valor alto pode provocar impacto, escorregamento ou travamento."
         ),
-        exampleTitle = "Acione um braço mecânico por tempo definido",
-        exampleDescription = "Imagine um braço de demonstração conectado à porta A. Ele deve começar devagar, permanecer em movimento por um intervalo curto e parar. O exemplo usa um comando de motor contínuo para tornar clara a função do bloco de espera e do bloco de parada.",
+        exampleTitle = "Faça a base do robô avançar em linha reta",
+        exampleDescription = "Agora vamos usar os dois motores que movimentam a base do robô. Primeiro, informe ao SPIKE quais portas estão conectadas às rodas. Depois configure a direção para 0, que significa seguir reto, e avance por uma rotação. Ao final, pare o movimento. Essa mesma sequência será usada na missão prática, que aumentará o deslocamento para duas rotações.",
         exampleSteps = listOf(
             "Quando o programa iniciar" to "Dispara a sequência de comandos.",
-            "Selecionar o motor conectado à porta A" to "Relaciona o comando ao componente físico correto.",
-            "Definir velocidade do motor A para 30%" to "Configura uma velocidade moderada para o primeiro teste.",
-            "Iniciar o motor A" to "Começa o movimento contínuo usando a velocidade configurada.",
-            "Esperar 1 segundo" to "Mantém o fluxo do programa parado durante o intervalo, enquanto o motor continua em movimento.",
-            "Parar o motor A" to "Encerra explicitamente o movimento do mecanismo."
+            "Definir os motores de movimento como A + B" to "Informa ao Hub quais portas controlam as duas rodas da base.",
+            "Mover com direção 0" to "Configura a direção para seguir em linha reta, sem aplicar curva.",
+            "Avançar por 1 rotação" to "Define a distância do deslocamento. Uma rotação corresponde a uma volta completa dos motores de movimento.",
+            "Parar o movimento" to "Encerra o deslocamento coordenado da base."
         ),
         questions = listOf(
             ProgressiveLessonQuestion("Um motor está conectado fisicamente à porta C. Qual porta deve ser selecionada no comando?", listOf("A", "B", "C", "F"), 2, "A porta escolhida no programa precisa corresponder à conexão física do motor."),
