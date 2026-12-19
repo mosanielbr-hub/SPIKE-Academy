@@ -1,6 +1,11 @@
 package br.com.mosanielbr.spikeacademy
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -362,6 +367,57 @@ private val libraryGroups = listOf(
     ))
 )
 
+
+@Composable
+private fun BlockPreview(color: Color, label: String, modifier: Modifier = Modifier) {
+    Box(modifier, contentAlignment = Alignment.CenterStart) {
+        Canvas(Modifier.fillMaxSize()) {
+            val h = size.height
+            val w = size.width
+            val radius = h * 0.18f
+            val path = Path().apply {
+                moveTo(radius, 0f)
+                lineTo(w - radius, 0f)
+                quadraticTo(w, 0f, w, radius)
+                lineTo(w, h - radius)
+                quadraticTo(w, h, w - radius, h)
+                lineTo(radius, h)
+                quadraticTo(0f, h, 0f, h - radius)
+                lineTo(0f, h * 0.66f)
+                cubicTo(-h * 0.10f, h * 0.58f, -h * 0.10f, h * 0.42f, 0f, h * 0.34f)
+                lineTo(0f, radius)
+                quadraticTo(0f, 0f, radius, 0f)
+                close()
+            }
+            drawPath(path, color)
+            // Encaixe superior característico dos blocos de instrução.
+            drawRoundRect(
+                color = color.copy(alpha = 0.78f),
+                topLeft = Offset(h * 0.42f, -h * 0.10f),
+                size = Size(h * 0.42f, h * 0.20f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(h * 0.08f)
+            )
+            // Pequeno recorte inferior para sugerir a conexão com o próximo bloco.
+            drawRoundRect(
+                color = color.copy(alpha = 0.55f),
+                topLeft = Offset(h * 0.42f, h * 0.88f),
+                size = Size(h * 0.42f, h * 0.20f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(h * 0.08f)
+            )
+        }
+        Text(
+            label,
+            Modifier.padding(start = 13.dp, end = 5.dp),
+            color = Color.White,
+            fontSize = 9.sp,
+            lineHeight = 10.sp,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
 @Composable
 private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
     var openedGroup by remember { mutableStateOf<String?>(null) }
@@ -382,9 +438,19 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
             libraryGroups.forEachIndexed { index, item ->
                 Card(Modifier.fillMaxWidth().padding(bottom = 10.dp).clickable { openedGroup = item.title }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(18.dp)) {
                     Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(item.color.copy(alpha = 0.15f)).border(1.dp, item.color.copy(alpha = 0.4f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                            Text(item.icon, color = item.color, fontSize = 23.sp, fontWeight = FontWeight.Black)
-                        }
+                        BlockPreview(
+                            color = item.color,
+                            label = when (item.title) {
+                                "Motores" -> "iniciar motor"
+                                "Movimento" -> "mover por 2 rotações"
+                                "Luz" -> "ligar matriz"
+                                "Eventos" -> "quando iniciar"
+                                "Controle" -> "repetir 4 vezes"
+                                "Sensores" -> "distância do sensor"
+                                else -> "A < 100"
+                            },
+                            modifier = Modifier.width(116.dp).height(48.dp)
+                        )
                         Spacer(Modifier.width(13.dp))
                         Column(Modifier.weight(1f)) {
                             Text(item.title, color = p.text, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
@@ -418,9 +484,11 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
             group.entries.forEachIndexed { index, entry ->
                 Card(Modifier.fillMaxWidth().padding(bottom = 9.dp).clickable { openedEntry = entry }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(16.dp)) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(group.color.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-                            Text("${index + 1}", color = group.color, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
-                        }
+                        BlockPreview(
+                            color = group.color,
+                            label = entry.title,
+                            modifier = Modifier.width(150.dp).height(42.dp)
+                        )
                         Spacer(Modifier.width(12.dp))
                         Text(entry.title, Modifier.weight(1f), color = p.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         Text("ⓘ", color = group.color, fontSize = 18.sp)
