@@ -485,9 +485,11 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
             Text("Escolha uma categoria para explorar os blocos do SPIKE Prime. Toque em um bloco para ver o que ele faz.", color = p.muted, fontSize = 14.sp, lineHeight = 21.sp)
             Spacer(Modifier.height(20.dp))
             libraryGroups.forEachIndexed { index, item ->
-                Card(Modifier.fillMaxWidth().padding(bottom = 10.dp).clickable { openedGroup = item.title }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(18.dp)) {
-                    Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                        ScratchBlockPreview(blockType = libraryGroupPreviewType(item.title), modifier = Modifier.width(116.dp).height(48.dp))
+                Card(Modifier.fillMaxWidth().padding(bottom = 10.dp).border(1.dp, p.surfaceAlt, RoundedCornerShape(18.dp)).clickable { openedGroup = item.title }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(18.dp)) {
+                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.width(112.dp).height(54.dp).clip(RoundedCornerShape(11.dp)).background(item.color.copy(alpha = 0.08f)).padding(5.dp), contentAlignment = Alignment.Center) {
+                            ScratchBlockPreview(blockType = libraryGroupPreviewType(item.title), modifier = Modifier.fillMaxSize())
+                        }
                         Spacer(Modifier.width(13.dp))
                         Column(Modifier.weight(1f)) {
                             Text(item.title, color = p.text, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
@@ -519,9 +521,11 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
             }
             Spacer(Modifier.height(18.dp))
             group.entries.forEachIndexed { index, entry ->
-                Card(Modifier.fillMaxWidth().padding(bottom = 9.dp).clickable { openedEntry = entry }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(16.dp)) {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        ScratchBlockPreview(blockType = libraryEntryPreviewType(entry.title, group.title), modifier = Modifier.width(150.dp).height(48.dp))
+                Card(Modifier.fillMaxWidth().padding(bottom = 9.dp).border(1.dp, p.surfaceAlt, RoundedCornerShape(16.dp)).clickable { openedEntry = entry }, colors = CardDefaults.cardColors(containerColor = p.surface), shape = RoundedCornerShape(16.dp)) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.width(164.dp).height(58.dp).clip(RoundedCornerShape(11.dp)).background(group.color.copy(alpha = 0.08f)).padding(5.dp), contentAlignment = Alignment.Center) {
+                            ScratchBlockPreview(blockType = libraryEntryPreviewType(entry.title, group.title), modifier = Modifier.fillMaxSize())
+                        }
                         Spacer(Modifier.width(12.dp))
                         Text(entry.title, Modifier.weight(1f), color = p.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         Text("ⓘ", color = group.color, fontSize = 18.sp)
