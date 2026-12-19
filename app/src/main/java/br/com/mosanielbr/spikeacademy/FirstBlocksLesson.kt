@@ -296,7 +296,7 @@ fun FirstBlocksLesson(
                     LessonSectionLabel("IDEIA-CHAVE", pink)
                     Text("Um programa é uma sequência de blocos.", color = text, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
                     Text("O evento inicia. Os comandos conectados executam na ordem, de cima para baixo.", color = muted, fontSize = 14.sp, lineHeight = 20.sp)
-                    blocks.take(5).forEach { block -> LessonInfoBlock(block, panel, text, muted) }
+                    blocks.forEach { block -> LessonInfoBlock(block, panel, text, muted) }
                     LessonNote("Lembre-se", "A porta escolhida no bloco deve ser a mesma do motor conectado ao Hub.", blue, panel, text)
                     Text("Agora veja os blocos trabalhando juntos.", color = pink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
@@ -467,7 +467,7 @@ fun FirstBlocksLesson(
                                     firstTfAnswerChecked = false
                                     if (tfIndex == statements.lastIndex) stage = 5
                                 }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = blue)) {
-                                    Text(if (tfIndex == statements.lastIndex) "FINALIZAR ETAPA" else "PRÓXIMA PERGUNTA")
+                                    Text(if (tfIndex == statements.lastIndex) "ABRIR PROGRAMAÇÃO" else "PRÓXIMA PERGUNTA")
                                 }
                             }
                         }
@@ -1453,10 +1453,10 @@ private val progressiveLessons = listOf(
             ProgressiveLessonQuestion("Por que criar um bloco próprio chamado 'parar robo'?", listOf("Para reutilizar uma sequência de comandos sem repeti-la manualmente", "Para aumentar a memória do Hub", "Para transformar variável em sensor", "Para impedir o uso de condições"), 0, "Meus Blocos agrupam comandos em uma rotina reutilizável e deixam o programa mais organizado."),
             ProgressiveLessonQuestion("O contador não chega a 3 porque o bloco 'adicionar 1 a voltas' ficou fora da repetição. Qual é o problema?", listOf("A variável não é atualizada a cada volta", "O sensor de cor está desconectado", "A porta do motor foi trocada", "O operador E foi convertido em OU"), 0, "A adição precisa acontecer dentro do laço para que o contador avance a cada volta executada.")
         ),
-        practiceTitle = "Missão final: conte três ciclos",
-        practiceDescription = "Use uma variável e uma repetição para contar três ciclos.",
+        practiceTitle = "Missão final: registre alertas de proximidade",
+        practiceDescription = "Comece a variável alertas em zero e monitore continuamente o sensor A. Sempre que a distância estiver abaixo de 15 cm, some 1 à variável e pare o movimento. Como a verificação acontece em um laço contínuo, o contador pode aumentar novamente enquanto a condição continuar verdadeira.",
         practiceHint = "Crie a variável “alertas” e use “alterar alertas para 0” para inicializá-la. Depois use “para sempre”; dentro dele coloque um SE com a comparação: distância do sensor A menor que 15 cm. Dentro do SE, use “adicionar 1 a alertas” para somar 1 ao valor atual e, em seguida, pare o movimento. Atenção: “alterar para” substitui o valor; “adicionar” soma. O bloco de comparação precisa encaixar na condição do SE, e os dois comandos de resposta devem ficar dentro do SE.",
-        practiceObjective = "Crie a variável alertas e use 'alterar alertas para 0' para inicializá-la. Para sempre, se o sensor de distância A detectar menos de 15 cm, use 'adicionar 1 a alertas' e pare o movimento.",
+        practiceObjective = "Crie a variável alertas e inicialize com 0. Dentro de para sempre, verifique se a distância do sensor A é menor que 15 cm. Se for, adicione 1 a alertas e pare o movimento. A variável registra as verificações em que a condição é verdadeira.",
         validationProfile = "data",
         practiceSteps = listOf(
             "Criar a variável alertas",
