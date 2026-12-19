@@ -88,7 +88,11 @@ const blockTypes = [
   'operator_contains',
   'operator_mod',
   'operator_round',
-  'operator_mathop'
+  'operator_mathop',
+  'data_variable',
+  'data_setvariableto',
+  'data_changevariableby',
+  'procedures_definition'
 ];
 
 await mkdir(outputDir, { recursive: true });
