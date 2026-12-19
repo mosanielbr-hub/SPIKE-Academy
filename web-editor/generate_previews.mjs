@@ -197,7 +197,7 @@ try {
         throw new Error('O Blockly não forneceu SVG/geometria válida para a prévia ' + expectedType + '.');
       }
 
-      const padding = 4;
+      const padding = 18;
       const width = Math.ceil(size.width + padding * 2);
       const height = Math.ceil(size.height + padding * 2);
       const wrapper = document.createElement('div');
@@ -227,6 +227,22 @@ try {
       svg.style.overflow = 'hidden';
 
       const clone = source.cloneNode(true);
+      // O SVG do Blockly depende de regras CSS externas. Ao exportar apenas
+      // o nó clonado, essas regras podem se perder e produzir áreas pretas,
+      // campos sem estilo ou contornos cortados. Incorpore os estilos
+      // computados de cada nó antes de rasterizar a prévia.
+      const originalNodes = [source, ...source.querySelectorAll('*')];
+      const clonedNodes = [clone, ...clone.querySelectorAll('*')];
+      originalNodes.forEach((original, index) => {
+        const computed = getComputedStyle(original);
+        const inline = [];
+        for (let i = 0; i < computed.length; i++) {
+          const property = computed[i];
+          inline.push(property + ':' + computed.getPropertyValue(property) +
+            (computed.getPropertyPriority(property) ? ' !important' : ''));
+        }
+        clonedNodes[index].setAttribute('style', inline.join(';'));
+      });
       clone.setAttribute('transform', 'translate(' + padding + ',' + padding + ')');
       svg.appendChild(clone);
       wrapper.appendChild(svg);
