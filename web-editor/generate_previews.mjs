@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, readdir, unlink } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -28,11 +28,16 @@ const blockTypes = [
   'operator_add', 'operator_subtract', 'operator_multiply', 'operator_divide',
   'operator_lt', 'operator_equals', 'operator_gt', 'operator_and',
   'operator_or', 'operator_not', 'spike_number',
-  'data_setvariableto', 'data_changevariableby', 'procedures_call'
+  'spike_variable'
 ];
 
-await rm(outputDir, { recursive: true, force: true });
 await mkdir(outputDir, { recursive: true });
+// Preserve drawables maintained by the Android app; remove only generated previews.
+for (const file of await readdir(outputDir).catch(() => [])) {
+  if (/^spike_preview_.*\\.png$/.test(file)) {
+    await unlink(resolve(outputDir, file));
+  }
+}
 
 const browser = await chromium.launch({ headless: true });
 try {
@@ -47,14 +52,50 @@ try {
     const url = pathToFileURL(htmlPath).href + '?preview=' + encodeURIComponent(type);
     await page.goto(url, { waitUntil: 'load' });
     await page.waitForFunction(() =>
+      window.spikeEditorReady === true &&
       window.spikePreviewReady === true &&
-      document.querySelector('.blocklyBlockCanvas .blocklyDraggable')
+      document.querySelector('.blocklyBlockCanvas .blocklyDraggable .blocklyPath')
     );
 
+    // A flag de prévia é definida durante a criação do bloco; aguarde também
+    // o Blockly concluir o layout SVG antes de medir/capturar.
+    await page.evaluate(async () => {
+      if (typeof window.spikeFitPreview === 'function') window.spikeFitPreview();
+      window.dispatchEvent(new Event('resize'));
+      await new Promise(resolve => requestAnimationFrame(() =>
+        requestAnimationFrame(resolve)
+      ));
+    });
+
     const block = page.locator('.blocklyBlockCanvas .blocklyDraggable').first();
+    await page.waitForFunction(() => {
+      const node = document.querySelector('.blocklyBlockCanvas .blocklyDraggable');
+      if (!node) return false;
+      const rect = node.getBoundingClientRect();
+      const svgBox = node.getBBox?.();
+      return rect.width > 2 && rect.height > 2 &&
+        (!svgBox || (svgBox.width > 2 && svgBox.height > 2));
+    }, { timeout: 15000 }).catch(async () => {
+      const diagnostics = await page.evaluate(() => ({
+        editorReady: window.spikeEditorReady,
+        previewReady: window.spikePreviewReady,
+        error: window.spikeEditorError,
+        node: (() => {
+          const el = document.querySelector('.blocklyBlockCanvas .blocklyDraggable');
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          const b = el.getBBox?.();
+          return { rect: { x:r.x, y:r.y, width:r.width, height:r.height },
+            svgBox: b ? { x:b.x, y:b.y, width:b.width, height:b.height } : null,
+            html: el.outerHTML.slice(0, 500) };
+        })()
+      }));
+      throw new Error('Prévia sem dimensões após layout (' + type + '): ' + JSON.stringify(diagnostics));
+    });
+
     const bounds = await block.boundingBox();
     if (!bounds || bounds.width < 2 || bounds.height < 2) {
-      throw new Error('Bloco sem dimensões válidas: ' + type);
+      throw new Error('Bloco sem dimensões válidas após layout: ' + type);
     }
 
     await block.screenshot({
