@@ -525,10 +525,8 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
                         // Uma única amostra maior deixa a categoria mais limpa:
                         // evita duas faixas repetidas e dá destaque ao bloco real.
                         Box(
-                            Modifier.fillMaxWidth().height(66.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(item.color.copy(alpha = 0.045f))
-                                .padding(horizontal = 14.dp, vertical = 6.dp),
+                            Modifier.fillMaxWidth().height(70.dp)
+                                .padding(horizontal = 2.dp, vertical = 2.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             ScratchBlockPreview(
@@ -572,10 +570,8 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
                         }
                         Spacer(Modifier.height(9.dp))
                         Box(
-                            Modifier.fillMaxWidth().height(66.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(group.color.copy(alpha = 0.055f))
-                                .padding(horizontal = 9.dp, vertical = 5.dp),
+                            Modifier.fillMaxWidth().height(76.dp)
+                                .padding(horizontal = 2.dp, vertical = 2.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             ScratchBlockPreview(
@@ -598,11 +594,9 @@ private fun BlockLibraryScreen(modifier: Modifier, p: AcademyPalette) {
             text = {
                 Column {
                     Box(
-                        Modifier.fillMaxWidth().height(76.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background((group?.color ?: p.primary).copy(alpha = 0.07f))
-                            .padding(8.dp),
-                        contentAlignment = Alignment.CenterStart
+                        Modifier.fillMaxWidth().height(88.dp)
+                            .padding(2.dp),
+                        contentAlignment = Alignment.Center
                     ) {
                         if (group != null) {
                             ScratchBlockPreview(
