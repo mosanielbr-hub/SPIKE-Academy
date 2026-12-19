@@ -863,6 +863,9 @@ if (previewType) {
   if (!ScratchBlocks.Blocks[previewType]) {
     throw new Error('Bloco de prévia não registrado: ' + previewType);
   }
+  // Os blocos data_* precisam de um modelo de variável para exibir
+  // corretamente o campo dropdown nas imagens estáticas da biblioteca.
+  if (previewType.startsWith('data_')) workspace.createVariable('variavel');
   document.body.classList.add('spike-block-preview');
   workspace.clear();
   previewBlock = workspace.newBlock(previewType);
