@@ -911,11 +911,20 @@ private fun SpikeEditorWorkspace(
                                 Toast.makeText(context, "Você utilizou as 3 tentativas. Será necessário refazer o módulo.", Toast.LENGTH_LONG).show()
                                 onAttemptsExhausted()
                             } else {
-                                Toast.makeText(
-                                    context,
-                                    "Sequência incorreta. Tentativas restantes: ${3 - verificationAttempts}.",
-                                    Toast.LENGTH_LONG
-                                ).show()
+                                editor?.evaluateJavascript(
+                                    "window.spikeLessonValidationError || 'Confira a estrutura dos blocos.'"
+                                ) { diagnostic ->
+                                    val reason = diagnostic
+                                        ?.removeSurrounding("\\\"")
+                                        ?.replace("\\\\n", " ")
+                                        ?.replace("\\\\", "")
+                                        ?: "Confira a estrutura dos blocos."
+                                    Toast.makeText(
+                                        context,
+                                        "${reason} Tentativas restantes: ${3 - verificationAttempts}.",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
                             }
                         }
                     },
