@@ -89,15 +89,16 @@ try {
     await page.waitForFunction(() => {
       const block = window.spikeWorkspace?.getTopBlocks(false)?.[0];
       const size = block?.getHeightWidth?.();
-      const path = document.querySelector('.blocklyBlockCanvas .blocklyDraggable .blocklyPath');
-      return block?.rendered === true &&
+      const path = block?.getSvgRoot?.()?.querySelector('.blocklyPath');
+      return block?.type === new URLSearchParams(window.location.search).get('preview') &&
+        block?.rendered === true &&
         size && size.width > 2 && size.height > 2 &&
         path && (path.getAttribute('d') || '').length > 20;
     }, { timeout: 15000 }).catch(async () => {
       const diagnostics = await page.evaluate(() => {
-        const node = document.querySelector('.blocklyBlockCanvas .blocklyDraggable');
-        const path = node?.querySelector('.blocklyPath');
         const block = window.spikeWorkspace?.getTopBlocks(false)?.[0];
+        const node = block?.getSvgRoot?.() || null;
+        const path = node?.querySelector('.blocklyPath');
         const rect = element => {
           const r = element?.getBoundingClientRect();
           return r ? { x:r.x, y:r.y, width:r.width, height:r.height } : null;
@@ -127,12 +128,18 @@ try {
     // Monta uma cópia isolada do SVG usando as dimensões calculadas pelo
     // próprio BlockSvg. O wrapper HTML tem tamanho explícito e evita depender
     // de getBoundingClientRect() no grupo SVG do Blockly.
-    const capture = await page.evaluate(() => {
+    const capture = await page.evaluate(expectedType => {
       const block = window.spikeWorkspace.getTopBlocks(false)[0];
-      const size = block.getHeightWidth();
-      const source = document.querySelector('.blocklyBlockCanvas .blocklyDraggable');
+      const size = block?.getHeightWidth?.();
+      // Capture the SVG root owned by this exact model block. A global
+      // querySelector can return a stale/earlier SVG node after workspace.clear(),
+      // causing every generated PNG to contain the same first block.
+      const source = block?.getSvgRoot?.();
+      if (!block || block.type !== expectedType) {
+        throw new Error('Tipo de bloco incorreto: esperado ' + expectedType + ', recebido ' + (block?.type || 'nenhum'));
+      }
       if (!source || !(size.width > 2 && size.height > 2)) {
-        throw new Error('O Blockly não forneceu geometria válida para a prévia.');
+        throw new Error('O Blockly não forneceu SVG/geometria válida para a prévia ' + expectedType + '.');
       }
 
       const padding = 4;
@@ -169,8 +176,8 @@ try {
       svg.appendChild(clone);
       wrapper.appendChild(svg);
       document.body.appendChild(wrapper);
-      return { width, height, blockWidth:size.width, blockHeight:size.height };
-    });
+      return { type: block.type, width, height, blockWidth:size.width, blockHeight:size.height };
+    }, type);
 
     const captureElement = page.locator('#spike-preview-capture');
     const captureBounds = await captureElement.boundingBox();
