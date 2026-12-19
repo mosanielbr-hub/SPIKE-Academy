@@ -207,7 +207,7 @@ try {
         throw new Error('O Blockly não forneceu SVG/geometria válida para a prévia ' + expectedType + '.');
       }
 
-      const padding = 28;
+      const padding = 10;
       const width = Math.ceil(size.width + padding * 2);
       const height = Math.ceil(size.height + padding * 2);
       const wrapper = document.createElement('div');
