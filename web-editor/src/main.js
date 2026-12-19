@@ -663,7 +663,7 @@ window.validateSpikeLessonProgram = (profile = 'lesson1') => {
       const loop = setValue?.getNextBlock();
       if (setValue?.type !== 'data_setvariableto' || loop?.type !== 'control_forever') return false;
 
-      const conditional = loop.getInputTargetBlock('DO');
+      const conditional = loop.getInputTargetBlock('SUBSTACK');
       if (conditional?.type !== 'control_if') return false;
 
       const connected = (block, inputName) => block?.getInputTargetBlock(inputName) || null;
@@ -684,8 +684,8 @@ window.validateSpikeLessonProgram = (profile = 'lesson1') => {
         return String(model?.name || '').trim().toLocaleLowerCase('pt-BR');
       };
 
-      const compare = conditional.getInputTargetBlock('IF0');
-      const update = conditional.getInputTargetBlock('DO');
+      const compare = conditional.getInputTargetBlock('CONDITION');
+      const update = conditional.getInputTargetBlock('SUBSTACK');
       let validDistanceCondition = false;
 
       if (compare?.type === 'operator_lt') {
