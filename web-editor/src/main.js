@@ -891,6 +891,12 @@ window.setSpikeNativeViewport = (width, height) => {
   return true;
 };
 
+// Permite ao gerador headless forçar uma nova medição do SVG mesmo quando
+// o ResizeObserver já registrou as mesmas dimensões do viewport.
+window.spikeBlocksSvgResize = () => {
+  lastWorkspaceSize = '';
+  resizeSpikeWorkspace();
+};
 window.spikeFitPreview = fitSpikePreviewBlock;
 
 window.spikeEditorDiagnostics = () => {
