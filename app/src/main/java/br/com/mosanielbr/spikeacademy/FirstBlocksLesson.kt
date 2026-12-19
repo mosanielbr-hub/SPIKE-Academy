@@ -1007,6 +1007,46 @@ private fun LessonBlockTile(
 }
 
 @Composable
+private fun LessonConceptCard(
+    number: Int,
+    title: String,
+    explanation: String,
+    expanded: Boolean,
+    onClick: () -> Unit,
+    accent: Color,
+    panel: Color,
+    text: Color,
+    muted: Color
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = panel),
+        shape = RoundedCornerShape(15.dp)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(30.dp).background(accent.copy(alpha = 0.14f), RoundedCornerShape(10.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(number.toString(), color = accent, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                Spacer(Modifier.width(11.dp))
+                Text(title, color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(if (expanded) "−" else "+", color = accent, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            }
+            if (expanded) {
+                HorizontalDivider(color = accent.copy(alpha = 0.22f))
+                Text(explanation, color = muted, fontSize = 13.sp, lineHeight = 21.sp)
+                Text("TOQUE PARA RECOLHER", color = accent, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+            } else {
+                Text("Toque para explorar este tópico", color = muted, fontSize = 11.sp)
+            }
+        }
+    }
+}
+
+@Composable
 private fun LessonNote(title: String, body: String, accent: Color, panel: Color, text: Color) {
     Surface(color = panel, shape = RoundedCornerShape(14.dp)) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {
@@ -1495,6 +1535,7 @@ fun ProgressiveSpikeLesson(
     var stage by remember(lesson.id) {
         mutableStateOf(if (alreadyCompleted) 6 else prefs.getInt("${lesson.id}_stage", 0).coerceIn(0, 7))
     }
+    var expandedConcept by remember(lesson.id) { mutableStateOf(0) }
     var questionIndex by remember(lesson.id) {
         mutableStateOf(prefs.getInt("${lesson.id}_question", 0).coerceIn(0, lesson.questions.lastIndex))
     }
@@ -1690,25 +1731,57 @@ fun ProgressiveSpikeLesson(
         ) {
             when (stage) {
                 0 -> {
-                    LessonSectionLabel("PARTE 1 · CONCEITOS", pink)
-                    Text(lesson.introduction, color = muted, fontSize = 14.sp, lineHeight = 21.sp)
-                    lesson.concepts.forEachIndexed { index, item ->
-                        LessonNote("${index + 1}. ${item.first}", item.second, accent, panel, text)
-                    }
-                    Text("Aprenda fazendo: o próximo passo é montar um programa no editor.", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                }
-                1 -> {
-                    LessonSectionLabel("PARTE 2 · EXEMPLO APLICADO", pink)
-                    Text(lesson.exampleTitle, color = text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(lesson.exampleDescription, color = muted, fontSize = 14.sp, lineHeight = 21.sp)
-                    lesson.exampleSteps.forEachIndexed { index, step ->
-                        Row(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(12.dp)).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("%02d".format(index + 1), color = pink, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
-                            Spacer(Modifier.width(9.dp))
-                            Text(step.first, color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    LessonSectionLabel("PARTE 1 · EXPLORE NO SEU RITMO", pink)
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = panel),
+                        shape = RoundedCornerShape(18.dp)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Vamos entender isso juntos", color = text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(lesson.introduction, color = muted, fontSize = 14.sp, lineHeight = 22.sp)
+                            Text("Toque nos tópicos abaixo para explorar cada ideia.", color = accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
-                    Text("Observe a ordem dos blocos. Depois, você vai construir uma versão sua.", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    lesson.concepts.forEachIndexed { index, item ->
+                        LessonConceptCard(
+                            number = index + 1,
+                            title = item.first.substringAfter(". ").ifBlank { item.first },
+                            explanation = item.second,
+                            expanded = expandedConcept == index,
+                            onClick = { expandedConcept = if (expandedConcept == index) -1 else index },
+                            accent = accent,
+                            panel = panel,
+                            text = text,
+                            muted = muted
+                        )
+                    }
+                    LessonNote("Conecte com a prática", "Não precisa memorizar tudo de uma vez. Explore os tópicos, observe os exemplos e veja como cada ideia aparece nos blocos.", accent, panel, text)
+                    Text("Quando estiver pronto, vamos ver um programa funcionando.", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+                1 -> {
+                    LessonSectionLabel("PARTE 2 · VEJA COMO FUNCIONA", pink)
+                    Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(18.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(lesson.exampleTitle, color = text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(lesson.exampleDescription, color = muted, fontSize = 14.sp, lineHeight = 22.sp)
+                        }
+                    }
+                    Text("Acompanhe o que acontece em cada etapa:", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    lesson.exampleSteps.forEachIndexed { index, step ->
+                        Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(14.dp)) {
+                            Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.Top) {
+                                Box(Modifier.size(30.dp).background(accent.copy(alpha = 0.14f), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                                    Text("${index + 1}", color = accent, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                                }
+                                Spacer(Modifier.width(11.dp))
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(step.first, color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                    Text(step.second, color = muted, fontSize = 12.sp, lineHeight = 18.sp)
+                                }
+                            }
+                        }
+                    }
+                    LessonNote("Sua vez está chegando", "No próximo passo, você vai conferir o que entendeu. Depois, poderá aplicar essas ideias em uma atividade prática.", accent, panel, text)
                 }
                 2 -> {
                     val q = lesson.questions[questionIndex]
