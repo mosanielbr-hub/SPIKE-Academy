@@ -22,6 +22,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.activity.compose.BackHandler
+import android.os.SystemClock
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -81,7 +85,8 @@ fun AcademyApp(
     userName: String,
     onNameChange: (String) -> Unit,
     completedLessons: Set<String>,
-    onLessonCompleted: (String) -> Unit
+    onLessonCompleted: (String) -> Unit,
+    onExitApp: () -> Unit
 ) {
     val p = palette(isDark)
     var selectedTab by remember { mutableIntStateOf(0) }
@@ -89,6 +94,19 @@ fun AcademyApp(
     val firstLessonCompleted = "u1_l1" in completedLessons
     var showNameDialog by remember { mutableStateOf(userName.isBlank()) }
     var nameDraft by remember { mutableStateOf(userName) }
+    val context = LocalContext.current
+    var lastBackPress by remember { mutableStateOf(0L) }
+    BackHandler {
+        if (activeLessonId != null) activeLessonId = null
+        else {
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastBackPress <= 2000L) onExitApp()
+            else {
+                lastBackPress = now
+                Toast.makeText(context, "Pressione voltar novamente para sair", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     if (showNameDialog) {
         AlertDialog(
@@ -132,12 +150,13 @@ fun AcademyApp(
                 userName = userName,
                 alreadyCompleted = firstLessonCompleted,
                 onBack = { activeLessonId = null },
+                onContinueNext = { activeLessonId = "u1_l2" },
                 onCompleted = { onLessonCompleted("u1_l1") }
             )
-            "u1_l2" -> ProgressiveSpikeLesson(2, isDark, userName, "u1_l2" in completedLessons, { activeLessonId = null }) { onLessonCompleted("u1_l2") }
-            "u1_l3" -> ProgressiveSpikeLesson(3, isDark, userName, "u1_l3" in completedLessons, { activeLessonId = null }) { onLessonCompleted("u1_l3") }
-            "u1_l4" -> ProgressiveSpikeLesson(4, isDark, userName, "u1_l4" in completedLessons, { activeLessonId = null }) { onLessonCompleted("u1_l4") }
-            "u1_l5" -> ProgressiveSpikeLesson(5, isDark, userName, "u1_l5" in completedLessons, { activeLessonId = null }) { onLessonCompleted("u1_l5") }
+            "u1_l2" -> ProgressiveSpikeLesson(2, isDark, userName, "u1_l2" in completedLessons, { activeLessonId = null }, { activeLessonId = "u1_l3" }) { onLessonCompleted("u1_l2") }
+            "u1_l3" -> ProgressiveSpikeLesson(3, isDark, userName, "u1_l3" in completedLessons, { activeLessonId = null }, { activeLessonId = "u1_l4" }) { onLessonCompleted("u1_l3") }
+            "u1_l4" -> ProgressiveSpikeLesson(4, isDark, userName, "u1_l4" in completedLessons, { activeLessonId = null }, { activeLessonId = "u1_l5" }) { onLessonCompleted("u1_l4") }
+            "u1_l5" -> ProgressiveSpikeLesson(5, isDark, userName, "u1_l5" in completedLessons, { activeLessonId = null }, { activeLessonId = null }) { onLessonCompleted("u1_l5") }
         }
     } else {
         Scaffold(
