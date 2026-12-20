@@ -191,14 +191,21 @@ private fun LearningScreen(modifier: Modifier, p: AcademyPalette, userName: Stri
             QuickStat("PROGRESSO", "${completedCount * 20}%", p.secondary, p, Modifier.weight(1f))
         }
         Spacer(Modifier.height(24.dp))
-        Card(Modifier.fillMaxWidth().clickable { onStartLesson("u1_l1") }, colors = CardDefaults.cardColors(containerColor = p.primary), shape = RoundedCornerShape(24.dp)) {
+        val lastCompletedLesson = listOf("u1_l1", "u1_l2", "u1_l3", "u1_l4", "u1_l5")
+            .lastOrNull { it in completedLessons } ?: "u1_l1"
+        val lastCompletedNumber = lastCompletedLesson.substringAfter("_l")
+        Card(Modifier.fillMaxWidth().clickable { onStartLesson(lastCompletedLesson) }, colors = CardDefaults.cardColors(containerColor = p.primary), shape = RoundedCornerShape(24.dp)) {
             Column(Modifier.padding(20.dp)) {
                 Text("SUA PRIMEIRA MISSÃO", color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                 Spacer(Modifier.height(8.dp))
                 Text("Conheça a lógica\npor trás dos blocos.", color = Color.White, fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.height(14.dp))
                 Surface(color = Color.White, shape = RoundedCornerShape(50)) {
-                    Text(if (lessonCompleted) "REVISAR LIÇÃO  →" else "COMEÇAR A APRENDER  →", Modifier.padding(horizontal = 15.dp, vertical = 10.dp), color = Color(0xFF9B3F1D), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(
+                        if (completedLessons.isNotEmpty()) "REVISAR MÓDULO $lastCompletedNumber  →" else "COMEÇAR A APRENDER  →",
+                        Modifier.padding(horizontal = 15.dp, vertical = 10.dp),
+                        color = Color(0xFF9B3F1D), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold
+                    )
                 }
             }
         }

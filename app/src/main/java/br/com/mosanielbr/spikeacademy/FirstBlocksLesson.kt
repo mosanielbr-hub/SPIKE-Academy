@@ -1018,58 +1018,93 @@ private fun firstLessonPreviewType(id: String): String = when (id) {
 
 private fun lessonConceptPreviewType(lessonId: String, title: String): String {
     val t = title.lowercase()
-    return when {
-        "u1_l2" == lessonId && "porta" in t -> "spike_motor_start"
-        "u1_l2" == lessonId && "angular" in t -> "spike_motor_position"
-        "u1_l2" == lessonId && "velocidade" in t -> "spike_motor_speed"
-        "u1_l2" == lessonId && "sentido" in t -> "spike_motor_run"
-        "u1_l2" == lessonId && "tempo" in t -> "spike_motor_go_to"
-        "u1_l2" == lessonId && "coordenado" in t -> "spike_move_pair"
-        "u1_l2" == lessonId && "parada" in t -> "spike_move_stop"
-        "u1_l3" == lessonId && "cor" in t -> "spike_color_sensor"
-        "u1_l3" == lessonId && "distância" in t -> "spike_distance"
-        "u1_l3" == lessonId && "força" in t -> "spike_force"
-        "u1_l3" == lessonId && ("movimento" in t || "inclinação" in t) -> "spike_tilt"
-        "u1_l3" == lessonId && "evento" in t -> "spike_event_color"
-        "u1_l4" == lessonId && "se / senão" in t -> "control_if_else"
-        "u1_l4" == lessonId && "condição" in t -> "control_if"
-        "u1_l4" == lessonId && "comparação" in t -> "operator_lt"
-        "u1_l4" == lessonId && "repetir n" in t -> "control_repeat"
-        "u1_l4" == lessonId && "para sempre" in t -> "control_forever"
-        "u1_l4" == lessonId && "repetir até" in t -> "control_repeat_until"
-        "u1_l4" == lessonId && "esperar até" in t -> "control_wait_until"
-        "u1_l4" == lessonId && "aninhadas" in t -> "control_if"
-        "u1_l5" == lessonId && "variável" in t -> "data_setvariableto"
-        "u1_l5" == lessonId && "operador" in t -> "operator_add"
-        "u1_l5" == lessonId && "função" in t -> "procedures_call"
+    return when (lessonId) {
+        "u1_l2" -> when {
+            "portas do hub" in t -> "spike_motor_start"
+            "motores angulares" in t -> "spike_motor_position"
+            "velocidade" in t -> "spike_motor_speed"
+            "sentido" in t -> "spike_motor_run"
+            "tempo, graus" in t -> "spike_motor_go_to"
+            "movimento coordenado" in t -> "spike_move_pair"
+            "parada" in t -> "spike_move_stop"
+            "segurança" in t -> "spike_move_speed"
+            else -> "spike_motor_run"
+        }
+        "u1_l3" -> when {
+            "sensor de cor" in t -> "spike_color_sensor"
+            "sensor de distância" in t -> "spike_distance"
+            "sensor de força" in t -> "spike_force"
+            "sensor de movimento" in t -> "spike_tilt"
+            "eventos dos sensores" in t -> "spike_event_color"
+            "leitura não é ação" in t -> "spike_distance"
+            "limites e calibração" in t -> "spike_distance_compare"
+            "atualização das leituras" in t -> "spike_distance"
+            else -> "spike_color_sensor"
+        }
+        "u1_l4" -> when {
+            "condição 'se / senão'" in t -> "control_if_else"
+            "condição 'se'" in t -> "control_if"
+            "comparações" in t -> "operator_lt"
+            "repetir n vezes" in t -> "control_repeat"
+            "para sempre" in t -> "control_forever"
+            "repetir até" in t -> "control_repeat_until"
+            "esperar até" in t -> "control_wait_until"
+            "estruturas aninhadas" in t -> "control_if"
+            else -> "control_if"
+        }
+        "u1_l5" -> when {
+            "o que é uma variável" in t -> "data_variable"
+            "inicializar e definir" in t -> "data_setvariableto"
+            "adicionar a uma variável" in t -> "data_changevariableby"
+            "operadores matemáticos" in t -> "operator_add"
+            "comparações e resultados" in t -> "operator_equals"
+            "operadores e e ou" in t -> "operator_and"
+            "meus blocos" in t -> "procedures_definition"
+            "planejamento e escopo" in t -> "procedures_call"
+            "depuração de dados" in t -> "data_changevariableby"
+            else -> "data_variable"
+        }
         else -> "event_whenflagclicked"
     }
 }
 
 private fun lessonExamplePreviewType(lessonId: String, title: String): String {
     val t = title.lowercase()
-    return when {
-        lessonId == "u1_l2" && "programa iniciar" in t -> "event_whenflagclicked"
-        lessonId == "u1_l2" && "motores de movimento" in t -> "spike_move_pair"
-        lessonId == "u1_l2" && "direção" in t -> "spike_move_steering"
-        lessonId == "u1_l2" && "rotação" in t -> "spike_move"
-        lessonId == "u1_l2" && "parar" in t -> "spike_move_stop"
-        lessonId == "u1_l3" && "sensor de distância" in t -> "spike_event_distance"
-        lessonId == "u1_l3" && "parar" in t -> "spike_move_stop"
-        lessonId == "u1_l4" && "programa iniciar" in t -> "event_whenflagclicked"
-        lessonId == "u1_l4" && "para sempre" in t -> "control_forever"
-        lessonId == "u1_l4" && "sensor de distância" in t -> "spike_distance"
-        lessonId == "u1_l4" && "menor que" in t -> "operator_lt"
-        lessonId == "u1_l4" && "parar" in t -> "spike_move_stop"
-        lessonId == "u1_l4" && "senão" in t -> "control_if_else"
-        lessonId == "u1_l4" -> "control_wait"
-        lessonId == "u1_l5" && "criar o bloco próprio" in t -> "procedures_definition"
-        lessonId == "u1_l5" && "alterar voltas para" in t -> "data_setvariableto"
-        lessonId == "u1_l5" && "repetir até" in t -> "control_repeat_until"
-        lessonId == "u1_l5" && "chamar o bloco próprio" in t -> "procedures_call"
-        lessonId == "u1_l5" && "adicionar 1 a voltas" in t -> "data_changevariableby"
-        lessonId == "u1_l5" && "verificar novamente" in t -> "operator_equals"
-        else -> "operator_add"
+    return when (lessonId) {
+        "u1_l2" -> when {
+            "programa iniciar" in t -> "event_whenflagclicked"
+            "motores de movimento" in t -> "spike_move_pair"
+            "mover com direção" in t -> "spike_move_steering"
+            "avançar por" in t || "rotação" in t -> "spike_move"
+            "parar" in t -> "spike_move_stop"
+            else -> "spike_move"
+        }
+        "u1_l3" -> when {
+            "sensor de distância" in t -> "spike_event_distance"
+            "parar" in t -> "spike_move_stop"
+            else -> "spike_event_distance"
+        }
+        "u1_l4" -> when {
+            "programa iniciar" in t -> "event_whenflagclicked"
+            "para sempre" in t || "repetição" in t -> "control_forever"
+            "ler o sensor de distância" in t -> "spike_distance"
+            "se a distância" in t -> "operator_lt"
+            "parar motores" in t -> "spike_move_stop"
+            "senão" in t -> "control_if_else"
+            "motores avançando" in t -> "spike_move_start"
+            "voltar ao início" in t -> "control_forever"
+            else -> "control_if"
+        }
+        "u1_l5" -> when {
+            "criar o bloco próprio" in t -> "procedures_definition"
+            "alterar voltas para" in t -> "data_setvariableto"
+            "repetir até" in t -> "control_repeat_until"
+            "chamar" in t && "bloco próprio" in t -> "procedures_call"
+            "adicionar 1 a voltas" in t -> "data_changevariableby"
+            "verificar novamente" in t -> "operator_equals"
+            else -> "procedures_call"
+        }
+        else -> "event_whenflagclicked"
     }
 }
 
