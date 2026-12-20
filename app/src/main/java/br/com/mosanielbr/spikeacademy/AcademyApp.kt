@@ -187,7 +187,7 @@ fun AcademyApp(
         ) { padding ->
             when (selectedTab) {
                 0 -> LearningScreen(Modifier.padding(padding), p, userName, completedLessons) { lessonId -> activeLessonId = lessonId }
-                1 -> ChallengeHubScreen(isDark = isDark, onOpenChallenge = { activeChallengeId = it })
+                1 -> ChallengeHubScreen(isDark = isDark, onOpenChallenge = { activeChallengeId = it }, modifier = Modifier.padding(padding))
                 2 -> BlockLibraryScreen(Modifier.padding(padding), p)
                 else -> SettingsScreen(
                     Modifier.padding(padding), p, isDark, onThemeChange, userName,
