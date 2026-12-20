@@ -195,6 +195,7 @@ private val spikeNativeBlocks = buildList {
 fun NativeSpikeBlocksEditor(
     isDark: Boolean,
     expected: List<String>,
+    hint: String = "",
     onExit: () -> Unit,
     onVerify: (Boolean) -> Unit
 ) {
@@ -222,6 +223,7 @@ fun NativeSpikeBlocksEditor(
     var workspacePan by remember { mutableStateOf(Offset.Zero) }
     var dragPointer by remember { mutableStateOf(Offset.Zero) }
     var checked by remember { mutableStateOf(false) }
+    var showChallengeHint by remember { mutableStateOf(false) }
     var showValueDialog by remember { mutableStateOf(false) }
     var editValue by remember { mutableStateOf("") }
     var editInstance by remember { mutableStateOf<Long?>(null) }
@@ -441,6 +443,7 @@ fun NativeSpikeBlocksEditor(
             Spacer(Modifier.weight(1f))
             Text("SPIKE PRIME · BLOCOS", color = ink, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.weight(1f))
+            TextButton(onClick = { showChallengeHint = true }) { Text("DICA", color = Color(0xFF42D7E8), fontSize = 11.sp, fontWeight = FontWeight.Bold) }
             Text("NATIVO", color = Color(0xFF20A66A), fontSize = 10.sp, fontWeight = FontWeight.Bold)
         }
         Row(Modifier.fillMaxSize().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -634,6 +637,14 @@ fun NativeSpikeBlocksEditor(
                 }
             }
         }
+    }
+    if (showChallengeHint) {
+        AlertDialog(
+            onDismissRequest = { showChallengeHint = false },
+            title = { Text("Dica da atividade") },
+            text = { Text(hint) },
+            confirmButton = { TextButton(onClick = { showChallengeHint = false }) { Text("CONTINUAR") } }
+        )
     }
     if (showValueDialog && editInstance != null) {
         AlertDialog(
