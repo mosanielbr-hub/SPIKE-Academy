@@ -1,9 +1,7 @@
 package br.com.mosanielbr.spikeacademy
 
 import android.content.Context
-import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -387,7 +385,7 @@ fun ModuleSixLesson(
 
                 LessonSixLabel("PROGRAMAÇÃO COMPLETA", pink)
                 Text("Veja o código utilizado nesta etapa e acompanhe a explicação dos blocos.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
-                ModuleSixCodeImage(partIndex = partIndex)
+                ModuleSixCodeImage(partIndex = partIndex, isDark = isDark)
 
                 LessonSixLabel("BLOCOS PRINCIPAIS DO PROGRAMA", pink)
                 Text("Observe os blocos que formam a lógica desta programação. As prévias são renderizadas a partir dos blocos reais do editor.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
@@ -561,20 +559,26 @@ fun ModuleSixLesson(
 }
 
 @Composable
-private fun ModuleSixCodeImage(partIndex: Int) {
-    val context = LocalContext.current
-    val atlas = remember { BitmapFactory.decodeResource(context.resources, R.drawable.module6_code_atlas) }
-    val codeBitmap = remember(atlas, partIndex) {
-        val top = atlas.height * partIndex / 6
-        val bottom = atlas.height * (partIndex + 1) / 6
-        android.graphics.Bitmap.createBitmap(atlas, 0, top, atlas.width, bottom - top).asImageBitmap()
-    }
+private fun ModuleSixCodeImage(partIndex: Int, isDark: Boolean) {
+    val codeImages = listOf(
+        R.drawable.challenge_giro_direita,
+        R.drawable.challenge_giro_esquerda,
+        R.drawable.challenge_corrigir_trajetoria,
+        R.drawable.challenge_medicao_deslocamento,
+        R.drawable.challenge_alinhar_cor,
+        R.drawable.challenge_seguir_linha_kp
+    )
+    val imageBackground = if (isDark) Color(0xFF101827) else Color.White
 
-    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = imageBackground),
+        shape = RoundedCornerShape(16.dp)
+    ) {
         Image(
-            bitmap = codeBitmap,
+            painter = androidx.compose.ui.res.painterResource(id = codeImages[partIndex.coerceIn(0, codeImages.lastIndex)]),
             contentDescription = "Código da programação ${partIndex + 1}",
-            modifier = Modifier.fillMaxWidth().padding(8.dp).heightIn(max = 320.dp),
+            modifier = Modifier.fillMaxWidth().padding(12.dp).heightIn(max = 620.dp),
             contentScale = ContentScale.Fit
         )
     }
