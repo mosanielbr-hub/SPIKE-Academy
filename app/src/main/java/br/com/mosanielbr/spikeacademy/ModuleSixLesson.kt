@@ -11,14 +11,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.Image
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -29,7 +27,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -38,9 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,7 +61,7 @@ private data class ModuleSixQuiz(
 
 private data class ModuleSixPart(
     val title: String,
-    val codeImageRes: Int,
+    val blockPreviews: List<String>,
     val problem: String,
     val explanation: List<Pair<String, String>>,
     val values: List<Triple<String, String, String>>,
@@ -79,7 +74,7 @@ private data class ModuleSixPart(
 private val moduleSixParts = listOf(
     ModuleSixPart(
         title = "Giro à direita",
-        codeImageRes = R.drawable.module6_code_1,
+        blockPreviews = listOf("event_whenflagclicked", "spike_gyro_reset", "control_repeat_until", "spike_gyro_angle", "spike_move_start", "spike_move_stop"),
         problem = "O robô precisa mudar de direção e completar um quarto de volta para a direita. Em vez de estimar o tempo de giro, o programa acompanha o ângulo medido pelo giroscópio.",
         explanation = listOf(
             "O giroscópio como referência" to "O Hub SPIKE Prime mede a orientação angular. Antes de iniciar o giro, o programa redefine o ângulo de guinada para 0°. Assim, a medição começa a partir de uma referência conhecida.",
@@ -112,7 +107,7 @@ private val moduleSixParts = listOf(
     ),
     ModuleSixPart(
         title = "Giro à esquerda",
-        codeImageRes = R.drawable.module6_code_2,
+        blockPreviews = listOf("event_whenflagclicked", "spike_gyro_reset", "control_repeat_until", "spike_gyro_angle", "spike_move_start", "spike_move_stop"),
         problem = "Agora o robô precisa executar o movimento contrário. A estrutura é semelhante à do giro à direita, mas os sentidos dos motores e o sinal do ângulo-alvo mudam.",
         explanation = listOf(
             "A mesma referência" to "Assim como no giro anterior, o código redefine o ângulo de guinada para 0°. Isso evita que uma medição antiga interfira no novo giro.",
@@ -145,7 +140,7 @@ private val moduleSixParts = listOf(
     ),
     ModuleSixPart(
         title = "Andar reto com giroscópio",
-        codeImageRes = R.drawable.module6_code_3,
+        blockPreviews = listOf("event_whenflagclicked", "spike_move_pair", "spike_gyro_reset", "spike_gyro_angle", "operator_multiply", "spike_move_start", "control_repeat_until", "spike_move_stop"),
         problem = "Mesmo com dois motores configurados para avançar, o robô pode desviar por diferenças de atrito, rodas, carga ou motores. O giroscópio permite perceber a mudança de orientação e aplicar uma correção.",
         explanation = listOf(
             "Preparação dos motores e sensores" to "O programa define os motores de movimento como A+B, redefine a guinada para 0° e zera a posição relativa do motor A. Isso estabelece referências para o controle e para o deslocamento.",
@@ -180,7 +175,7 @@ private val moduleSixParts = listOf(
     ),
     ModuleSixPart(
         title = "Graus contabilizados",
-        codeImageRes = R.drawable.module6_code_4,
+        blockPreviews = listOf("event_whenflagclicked", "spike_move_pair", "spike_motor_position", "spike_gyro_reset", "control_repeat_until", "spike_move", "spike_move_stop"),
         problem = "Como fazer o robô percorrer um deslocamento controlado sem depender apenas de quanto tempo os motores ficam ligados? Uma alternativa é acompanhar a rotação do motor.",
         explanation = listOf(
             "Referência da posição" to "O programa define os motores de movimento e redefine a posição relativa do motor A para 0°. Assim, a rotação passa a ser contada a partir de uma posição inicial conhecida.",
@@ -214,7 +209,7 @@ private val moduleSixParts = listOf(
     ),
     ModuleSixPart(
         title = "Alinhar pela cor",
-        codeImageRes = R.drawable.module6_code_5,
+        blockPreviews = listOf("event_whenflagclicked", "spike_color_sensor", "control_if", "control_if_else", "spike_move_start", "spike_move_stop"),
         problem = "O robô precisa acompanhar uma região colorida e avançar até perceber que a cor de referência mudou. Para isso, o programa usa as leituras do sensor de cor em condições.",
         explanation = listOf(
             "O sensor observa a superfície" to "O sensor de cor fornece uma leitura da superfície. O programa utiliza essa informação para reconhecer a cor atual ou comparar a leitura com uma cor escolhida.",
@@ -248,7 +243,7 @@ private val moduleSixParts = listOf(
     ),
     ModuleSixPart(
         title = "Seguir linha com KP",
-        codeImageRes = R.drawable.module6_code_6,
+        blockPreviews = listOf("event_whenflagclicked", "spike_reflected_light", "operator_subtract", "operator_multiply", "spike_move_speed", "spike_move_steering_start", "control_forever"),
         problem = "Um robô seguidor de linha precisa corrigir a direção continuamente. Quando a leitura do sensor se afasta do valor de referência, o programa calcula uma correção proporcional ao tamanho desse erro.",
         explanation = listOf(
             "Definir a referência" to "O programa define a força de movimento, o valor de KP e a referência de luz refletida. A referência representa a leitura desejada para manter o robô na trajetória configurada.",
@@ -335,7 +330,6 @@ fun ModuleSixLesson(
     val part = moduleSixParts.getOrNull(partIndex)
     // Cada mudança de parte cria um novo estado de rolagem no topo.
     val partScrollState = remember(partIndex) { ScrollState(0) }
-    LaunchedEffect(partIndex) { partScrollState.scrollTo(0) }
     val partKey = partIndex.toString()
     val quizDone = partKey in quizPassed.value
     val tfDone = partKey in tfPassed.value
@@ -384,15 +378,10 @@ fun ModuleSixLesson(
                 Text(part.title, color = text, fontSize = 22.sp, fontWeight = FontWeight.Black)
                 ModuleSixInfoCard("O problema", part.problem, panel, text, muted, accent)
 
-                LessonSixLabel("PROGRAMA COMPLETO", pink)
-                Text("Observe a sequência completa de blocos e acompanhe como as instruções se conectam.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
-                Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(16.dp)) {
-                    Image(
-                        painter = painterResource(id = part.codeImageRes),
-                        contentDescription = "Código completo da programação ${part.title}",
-                        modifier = Modifier.fillMaxWidth().heightIn(max = 380.dp).padding(10.dp),
-                        contentScale = ContentScale.Fit
-                    )
+                LessonSixLabel("BLOCOS PRINCIPAIS DO PROGRAMA", pink)
+                Text("Observe os blocos que formam a lógica desta programação. As prévias são renderizadas a partir dos blocos reais do editor.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
+                part.blockPreviews.forEach { blockType ->
+                    ScratchBlockPreview(blockType = blockType, modifier = Modifier.fillMaxWidth().height(54.dp))
                 }
 
                 LessonSixLabel("ENTENDENDO A PROGRAMAÇÃO", pink)
