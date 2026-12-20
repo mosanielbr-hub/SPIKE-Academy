@@ -89,7 +89,7 @@ private val spikeChallenges = listOf(
         "O material pede zerar a guinada antes de chamar a função. A lógica alterna o sinal do ângulo entre valores positivos e negativos.",
         listOf("custom_function","mov_velocidade","sen_angle","op_mul","mov_iniciar"),
         listOf(ChallengeQuestion("O que deve ser feito antes de usar esse método?",listOf("Zerar a guinada", "Desligar os motores", "Calibrar o ultrassônico"),0,"A referência angular precisa começar em zero."),ChallengeQuestion("Qual o papel da multiplicação por -1?",listOf("Alternar o sinal da correção", "Somar rotações", "Ler a cor"),0,"Ela inverte o sinal do ângulo para alternar a correção."))),
-    SpikeChallenge("andar_reto_angulo_segundos", "Andar reto com ângulo por segundos", "Mosaniel 2026 · página 3", 9_segundos,
+    SpikeChallenge("andar_reto_angulo_segundos", "Andar reto com ângulo por segundos", "Mosaniel 2026 · página 3", 10,
         "Monte a função que mantém o deslocamento corrigido pelo ângulo durante uma duração determinada.",
         listOf(ChallengeBlockInfo("definir função", "Cria um procedimento reutilizável."),ChallengeBlockInfo("definir duração", "Determina por quanto tempo o robô deve se deslocar."),ChallengeBlockInfo("redefinir temporizador", "Inicia a medição do tempo da tarefa."),ChallengeBlockInfo("ângulo de guinada", "Fornece o erro angular durante o movimento."),ChallengeBlockInfo("correção e movimento", "Ajusta a trajetória enquanto o tempo não termina."),ChallengeBlockInfo("parar", "Encerra a movimentação.")),
         "Combine temporizador, leitura angular e correção dentro de uma repetição condicionada ao tempo.",
