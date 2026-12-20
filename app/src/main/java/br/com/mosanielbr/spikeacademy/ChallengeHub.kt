@@ -166,10 +166,22 @@ fun ChallengeActivityScreen(challengeId: String, isDark: Boolean, onBack: () -> 
     }
 
     if (editorOpen) {
-        NativeSpikeBlocksEditor(isDark = isDark, expected = challenge.expected, hint = challenge.hint, onExit = { editorOpen = false }, onVerify = { correct ->
-            if (correct) { verified = true; editorOpen = false; quizOpen = true }
-            else { message = "A sequência ainda não corresponde ao código. Revise os blocos e tente novamente."; editorOpen = false }
-        })
+        SpikeEditorWorkspace(
+            isDark = isDark,
+            objective = challenge.goal,
+            hintText = challenge.hint,
+            validationProfile = "challenge",
+            onExit = { editorOpen = false },
+            onVerify = { correct ->
+                if (correct) {
+                    verified = true
+                    editorOpen = false
+                    quizOpen = true
+                } else {
+                    message = "A programação ainda está incompleta. Revise a estrutura indicada pelo editor."
+                }
+            }
+        )
         return
     }
     Column(Modifier.fillMaxSize().background(bg)) {
