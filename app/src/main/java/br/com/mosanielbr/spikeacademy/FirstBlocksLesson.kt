@@ -513,22 +513,10 @@ fun FirstBlocksLesson(
                 Text("PARTE ANTERIOR", color = if (stage > 0) blue else muted)
             }
             if (stage != 6) {
-                TextButton(onClick = { if (stage < maxStageSeen) stage += 1 }, enabled = stage < maxStageSeen) {
-                    Text("PRÓXIMA PARTE", color = if (stage < maxStageSeen) blue else muted)
+                val canAdvance = stage < maxStageSeen || stage == 0 || stage == 1
+                TextButton(onClick = { if (canAdvance) stage += 1 }, enabled = canAdvance) {
+                    Text("PRÓXIMA PARTE", color = if (canAdvance) blue else muted)
                 }
-            }
-        }
-        if (stage < 3 || stage == 4) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), horizontalArrangement = Arrangement.End) {
-                Button(
-                    onClick = {
-                        if (stage == 2 && quizPassed) stage = 3
-                        else if (stage == 4) stage = 5
-                        else if (stage < 2) stage += 1
-                    },
-                    enabled = (stage != 2 || quizPassed) && (stage != 4 || (firstTfAnswers.size == 5 && !firstTfAnswerChecked)),
-                    colors = ButtonDefaults.buttonColors(containerColor = blue)
-                ) { Text(if (stage == 4) "ABRIR PROGRAMAÇÃO  →" else "CONTINUAR  →") }
             }
         }
     }
@@ -2074,21 +2062,9 @@ fun ProgressiveSpikeLesson(
                 Text("PARTE ANTERIOR", color = if (stage > 0) accent else muted)
             }
             if (stage != 6) {
-                TextButton(onClick = { if (stage < maxStageSeen) stage += 1 }, enabled = stage < maxStageSeen) {
-                    Text("PRÓXIMA PARTE", color = if (stage < maxStageSeen) accent else muted)
-                }
-            }
-        }
-        if (stage < 6) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (stage > 0 && stage != 2) {
-                    TextButton(onClick = { stage -= 1 }) { Text("VOLTAR ETAPA", color = muted) }
-                }
-                Spacer(Modifier.weight(1f))
-                if (stage == 0 || stage == 1 || (stage == 3 && correctOrder) || (stage == 4 && tfAnswers.size == trueFalseItems.size && !tfAnswerChecked)) {
-                    Button(onClick = { stage += 1 }, colors = ButtonDefaults.buttonColors(containerColor = accent)) {
-                        Text(when (stage) { 0 -> "VER EXEMPLO"; 1 -> "FAZER QUIZ"; 3 -> "CONTINUAR"; else -> "ABRIR MISSÃO" })
-                    }
+                val canAdvance = stage < maxStageSeen || stage == 0 || stage == 1 || (stage == 3 && correctOrder)
+                TextButton(onClick = { if (canAdvance) stage += 1 }, enabled = canAdvance) {
+                    Text("PRÓXIMA PARTE", color = if (canAdvance) accent else muted)
                 }
             }
         }
