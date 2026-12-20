@@ -508,11 +508,11 @@ fun FirstBlocksLesson(
                 }
             }
         }
-        if (stage < 5 || stage == 5 && false) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { if (stage > 0) stage -= 1 }, enabled = stage > 0) {
-                    Text("PARTE ANTERIOR", color = if (stage > 0) blue else muted)
-                }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            TextButton(onClick = { if (stage > 0) stage -= 1 }, enabled = stage > 0) {
+                Text("PARTE ANTERIOR", color = if (stage > 0) blue else muted)
+            }
+            if (stage != 6) {
                 TextButton(onClick = { if (stage < maxStageSeen) stage += 1 }, enabled = stage < maxStageSeen) {
                     Text("PRÓXIMA PARTE", color = if (stage < maxStageSeen) blue else muted)
                 }
@@ -2069,11 +2069,11 @@ fun ProgressiveSpikeLesson(
             }
             Spacer(Modifier.height(20.dp))
         }
-        if (stage < 5) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { if (stage > 0) stage -= 1 }, enabled = stage > 0) {
-                    Text("PARTE ANTERIOR", color = if (stage > 0) accent else muted)
-                }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            TextButton(onClick = { if (stage > 0) stage -= 1 }, enabled = stage > 0) {
+                Text("PARTE ANTERIOR", color = if (stage > 0) accent else muted)
+            }
+            if (stage != 6) {
                 TextButton(onClick = { if (stage < maxStageSeen) stage += 1 }, enabled = stage < maxStageSeen) {
                     Text("PRÓXIMA PARTE", color = if (stage < maxStageSeen) accent else muted)
                 }
