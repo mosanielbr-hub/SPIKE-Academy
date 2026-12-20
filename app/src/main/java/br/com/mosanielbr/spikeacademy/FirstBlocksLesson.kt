@@ -2049,8 +2049,16 @@ fun ProgressiveSpikeLesson(
                             Text("Módulo " + lesson.number + " concluído!", color = text, fontSize = 23.sp, fontWeight = FontWeight.Black)
                             Text("Você concluiu " + lesson.title + ".", color = muted, fontSize = 14.sp, lineHeight = 21.sp)
                             val nextLesson = progressiveLessons.firstOrNull { it.number.toInt() == lesson.number.toInt() + 1 }
-                            Text(if (nextLesson != null) "PRÓXIMA LIÇÃO: " + nextLesson.number + " · " + nextLesson.title else "Você concluiu os cinco módulos introdutórios!", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Button(onClick = onContinueNext, colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text(if (nextLesson != null) "CONTINUAR PARA A PRÓXIMA LIÇÃO" else "VOLTAR À TRILHA") }
+                            val hasModuleSix = lesson.number.toInt() == 5
+                            Text(
+                                if (nextLesson != null) "PRÓXIMA LIÇÃO: " + nextLesson.number + " · " + nextLesson.title
+                                else if (hasModuleSix) "PRÓXIMO MÓDULO: 06 · INTRODUÇÃO À PROGRAMAÇÃO PRÁTICA"
+                                else "Você concluiu os cinco módulos introdutórios!",
+                                color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold
+                            )
+                            Button(onClick = onContinueNext, colors = ButtonDefaults.buttonColors(containerColor = accent)) {
+                                Text(if (nextLesson != null || hasModuleSix) "CONTINUAR PARA O PRÓXIMO MÓDULO" else "VOLTAR À TRILHA")
+                            }
                         }
                     }
                 }
