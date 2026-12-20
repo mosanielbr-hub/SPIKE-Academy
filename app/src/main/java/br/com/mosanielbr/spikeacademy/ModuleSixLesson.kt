@@ -1,6 +1,10 @@
 package br.com.mosanielbr.spikeacademy
 
 import android.content.Context
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -380,6 +384,10 @@ fun ModuleSixLesson(
                 Text(part.title, color = text, fontSize = 22.sp, fontWeight = FontWeight.Black)
                 ModuleSixInfoCard("O problema", part.problem, panel, text, muted, accent)
 
+                LessonSixLabel("PROGRAMAÇÃO COMPLETA", pink)
+                Text("Veja o código utilizado nesta etapa e acompanhe a explicação dos blocos.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
+                ModuleSixCodeImage(partIndex = partIndex)
+
                 LessonSixLabel("BLOCOS PRINCIPAIS DO PROGRAMA", pink)
                 Text("Observe os blocos que formam a lógica desta programação. As prévias são renderizadas a partir dos blocos reais do editor.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
                 part.blockPreviews.forEach { blockType ->
@@ -551,6 +559,25 @@ fun ModuleSixLesson(
     }
 }
 
+@Composable
+private fun ModuleSixCodeImage(partIndex: Int) {
+    val context = LocalContext.current
+    val atlas = remember { BitmapFactory.decodeResource(context.resources, R.drawable.module6_code_atlas) }
+    val codeBitmap = remember(atlas, partIndex) {
+        val top = atlas.height * partIndex / 6
+        val bottom = atlas.height * (partIndex + 1) / 6
+        android.graphics.Bitmap.createBitmap(atlas, 0, top, atlas.width, bottom - top).asImageBitmap()
+    }
+
+    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+        Image(
+            bitmap = codeBitmap,
+            contentDescription = "Código da programação ${partIndex + 1}",
+            modifier = Modifier.fillMaxWidth().padding(8.dp).heightIn(max = 320.dp),
+            contentScale = ContentScale.Fit
+        )
+    }
+}
 @Composable
 private fun LessonSixLabel(label: String, color: Color) {
     Text(label, color = color, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
