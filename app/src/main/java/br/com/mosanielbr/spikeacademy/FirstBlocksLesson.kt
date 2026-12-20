@@ -2072,10 +2072,10 @@ fun ProgressiveSpikeLesson(
         if (stage < 5) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(onClick = { if (stage > 0) stage -= 1 }, enabled = stage > 0) {
-                    Text("← PARTE ANTERIOR", color = if (stage > 0) accent else muted)
+                    Text("PARTE ANTERIOR", color = if (stage > 0) accent else muted)
                 }
                 TextButton(onClick = { if (stage < maxStageSeen) stage += 1 }, enabled = stage < maxStageSeen) {
-                    Text("REVER PRÓXIMA PARTE →", color = if (stage < maxStageSeen) accent else muted)
+                    Text("PRÓXIMA PARTE", color = if (stage < maxStageSeen) accent else muted)
                 }
             }
         }
