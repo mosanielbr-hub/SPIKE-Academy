@@ -148,14 +148,20 @@ A biblioteca ajuda a identificar um bloco antes de utilizá-lo em uma lição ou
 
 ### Baixar o APK
 
-Os APKs de desenvolvimento são disponibilizados como artefatos nas execuções do GitHub Actions:
+O APK mais recente gerado para a versão publicada na branch `main` fica disponível nesta execução do GitHub Actions:
 
-1. Abra a aba **Actions** deste repositório.
-2. Selecione uma execução concluída com sucesso de **Android APK Build**.
+<p align="center">
+  <a href="https://github.com/mosanielbr-hub/SPIKE-Academy/actions/runs/50589352824">
+    <img alt="Baixar APK — Android APK Build #325" src="https://img.shields.io/badge/⬇%20Baixar%20APK-Android%20APK%20Build%20%23325-7F52FF?style=for-the-badge&logo=android&logoColor=white">
+  </a>
+</p>
+
+1. Abra a execução pelo botão acima.
+2. Aguarde o status **Success**.
 3. Na seção **Artifacts**, baixe `spike-academy-debug-apk`.
 4. Extraia o ZIP e instale o APK em um dispositivo Android.
 
-> Artefatos do Actions são temporários e podem expirar. Consulte sempre a execução mais recente com resultado **Success**.
+> Os artefatos do GitHub Actions são temporários e podem expirar. Para versões futuras, consulte a execução mais recente com resultado **Success** na aba [Actions](https://github.com/mosanielbr-hub/SPIKE-Academy/actions).
 
 ### Compilar localmente
 
