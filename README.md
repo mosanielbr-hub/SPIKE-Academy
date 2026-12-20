@@ -151,7 +151,7 @@ A biblioteca ajuda a identificar um bloco antes de utilizá-lo em uma lição ou
 O APK é publicado como um arquivo `.apk` direto nas Releases do GitHub. Clique no botão para baixar sem precisar extrair um ZIP:
 
 <p align="center">
-  <a href="https://github.com/mosanielbr-hub/SPIKE-Academy/releases/latest/download/SPIKE%20Academy.apk">
+  <a href="https://github.com/mosanielbr-hub/SPIKE-Academy/releases/latest/download/SPIKE.Academy.apk">
     <img alt="Baixar APK — Android APK Build #324" src="https://img.shields.io/badge/⬇%20Baixar%20APK-Download%20direto%20do%20APK-7F52FF?style=for-the-badge&logo=android&logoColor=white">
   </a>
 </p>
