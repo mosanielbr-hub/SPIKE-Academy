@@ -69,10 +69,22 @@ private data class LessonBlock(
 
 private data class LessonQuestion(
     val prompt: String,
-    val answers: List<String>,
-    val correct: Int,
+    private val originalAnswers: List<String>,
+    private val originalCorrect: Int,
     val explanation: String
-)
+) {
+    // Distribui a posição correta entre as alternativas sem alterar o conteúdo.
+    val answers: List<String>
+    val correct: Int
+
+    init {
+        val order = originalAnswers.indices.sortedBy {
+            (prompt.hashCode().toLong() * 31L + it * 17L) and 0x7fffffffL
+        }
+        answers = order.map { originalAnswers[it] }
+        correct = order.indexOf(originalCorrect)
+    }
+}
 
 
 @Composable
@@ -1416,10 +1428,22 @@ private fun DraggableLessonBlock(
 
 private data class ProgressiveLessonQuestion(
     val prompt: String,
-    val answers: List<String>,
-    val correct: Int,
+    private val originalAnswers: List<String>,
+    private val originalCorrect: Int,
     val explanation: String
-)
+) {
+    // A ordem é determinística por pergunta e não privilegia sempre a primeira opção.
+    val answers: List<String>
+    val correct: Int
+
+    init {
+        val order = originalAnswers.indices.sortedBy {
+            (prompt.hashCode().toLong() * 31L + it * 17L) and 0x7fffffffL
+        }
+        answers = order.map { originalAnswers[it] }
+        correct = order.indexOf(originalCorrect)
+    }
+}
 
 private data class ProgressiveLessonContent(
     val id: String,
