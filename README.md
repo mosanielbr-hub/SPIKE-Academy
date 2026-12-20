@@ -148,20 +148,17 @@ A biblioteca ajuda a identificar um bloco antes de utilizá-lo em uma lição ou
 
 ### Baixar o APK
 
-O APK da versão **0.1.322**, testada e confirmada como funcional, está disponível nesta execução do GitHub Actions:
+O APK é publicado como um arquivo `.apk` direto nas Releases do GitHub. Clique no botão para baixar sem precisar extrair um ZIP:
 
 <p align="center">
-  <a href="https://github.com/mosanielbr-hub/SPIKE-Academy/actions/runs/50587707283">
-    <img alt="Baixar APK — Android APK Build #324" src="https://img.shields.io/badge/⬇%20Baixar%20APK-Android%20APK%20Build%20%23322-7F52FF?style=for-the-badge&logo=android&logoColor=white">
+  <a href="https://github.com/mosanielbr-hub/SPIKE-Academy/releases/latest/download/SPIKE%20Academy.apk">
+    <img alt="Baixar APK — Android APK Build #324" src="https://img.shields.io/badge/⬇%20Baixar%20APK-Download%20direto%20do%20APK-7F52FF?style=for-the-badge&logo=android&logoColor=white">
   </a>
 </p>
 
-1. Abra a execução pelo botão acima.
-2. Aguarde o status **Success**.
-3. Na seção **Artifacts**, baixe `spike-academy-debug-apk`.
-4. Extraia o ZIP e instale o APK em um dispositivo Android.
+O botão baixa diretamente o arquivo **SPIKE Academy.apk**. Não é necessário abrir o GitHub Actions nem extrair um ZIP.
 
-> Os artefatos do GitHub Actions são temporários e podem expirar. Para versões futuras, consulte a execução mais recente com resultado **Success** na aba [Actions](https://github.com/mosanielbr-hub/SPIKE-Academy/actions).
+> Cada compilação bem-sucedida na branch `main` publica uma nova versão nas [Releases](https://github.com/mosanielbr-hub/SPIKE-Academy/releases).
 
 ### Compilar localmente
 
