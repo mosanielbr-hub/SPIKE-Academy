@@ -45,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -102,6 +103,7 @@ fun FirstBlocksLesson(
     userName: String,
     alreadyCompleted: Boolean,
     onBack: () -> Unit,
+    onContinueNext: () -> Unit,
     onCompleted: () -> Unit
 ) {
     val bg = if (isDark) Color(0xFF101827) else Color(0xFFFFFFFF)
@@ -166,6 +168,9 @@ fun FirstBlocksLesson(
             else lessonProgress.getInt("first_blocks_stage", 0).coerceIn(0, 7)
         )
     }
+    var maxStageSeen by remember {
+        mutableIntStateOf(maxOf(stage, lessonProgress.getInt("first_blocks_max_stage", stage)).coerceIn(0, 6))
+    }
 
 
 
@@ -196,8 +201,10 @@ fun FirstBlocksLesson(
     val placedBlocks = remember { mutableStateListOf("event", "start", "wait", "stop", "speed") }
     var firstLessonSelectedPosition by remember { mutableStateOf<Int?>(null) }
     SideEffect {
+        if (stage > maxStageSeen && stage <= 6) maxStageSeen = stage
         lessonProgress.edit()
             .putInt("first_blocks_stage", stage)
+            .putInt("first_blocks_max_stage", maxStageSeen.coerceAtLeast(stage).coerceAtMost(6))
             .putInt("first_blocks_question", questionIndex)
             .putInt("first_blocks_selected_answer", selectedAnswer ?: -1)
             .putBoolean("first_blocks_answer_checked", answerChecked)
@@ -493,11 +500,21 @@ fun FirstBlocksLesson(
                             Text("PRÓXIMA LIÇÃO", color = blue, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                             Text("02 · Motores e movimento", color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             Text("Na próxima etapa, você vai aprender a controlar motores, potência, direção e duração dos movimentos.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
-                            Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = blue)) {
-                                Text("VOLTAR À TRILHA DE APRENDIZAGEM")
+                            Button(onClick = onContinueNext, colors = ButtonDefaults.buttonColors(containerColor = blue)) {
+                                Text("CONTINUAR PARA A PRÓXIMA LIÇÃO  →")
                             }
                         }
                     }
+                }
+            }
+        }
+        if (stage != 5 && stage != 7) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = { if (stage > 0) stage -= 1 }, enabled = stage > 0) {
+                    Text("← PARTE ANTERIOR", color = if (stage > 0) blue else muted)
+                }
+                TextButton(onClick = { if (stage < maxStageSeen) stage += 1 }, enabled = stage < maxStageSeen) {
+                    Text("REVER PRÓXIMA PARTE →", color = if (stage < maxStageSeen) blue else muted)
                 }
             }
         }
@@ -1623,6 +1640,7 @@ fun ProgressiveSpikeLesson(
     userName: String,
     alreadyCompleted: Boolean,
     onBack: () -> Unit,
+    onContinueNext: () -> Unit,
     onCompleted: () -> Unit
 ) {
     val lesson = progressiveLessons.firstOrNull { it.number.toInt() == lessonNumber } ?: return
@@ -1638,6 +1656,9 @@ fun ProgressiveSpikeLesson(
     val prefs = remember(lesson.id) { ctx.getSharedPreferences("spike_academy_lesson_progress", Context.MODE_PRIVATE) }
     var stage by remember(lesson.id) {
         mutableStateOf(if (alreadyCompleted) 6 else prefs.getInt("${lesson.id}_stage", 0).coerceIn(0, 7))
+    }
+    var maxStageSeen by remember(lesson.id) {
+        mutableIntStateOf(maxOf(stage, prefs.getInt("${lesson.id}_max_stage", stage)).coerceIn(0, 6))
     }
     var expandedConcept by remember(lesson.id) { mutableStateOf(0) }
     var questionIndex by remember(lesson.id) {
@@ -1758,8 +1779,10 @@ fun ProgressiveSpikeLesson(
     }
 
     SideEffect {
+        if (stage > maxStageSeen && stage <= 6) maxStageSeen = stage
         prefs.edit()
             .putInt("${lesson.id}_stage", stage)
+            .putInt("${lesson.id}_max_stage", maxStageSeen.coerceAtLeast(stage).coerceAtMost(6))
             .putInt("${lesson.id}_question", questionIndex)
             .apply()
     }
@@ -2039,12 +2062,22 @@ fun ProgressiveSpikeLesson(
                             Text("Você concluiu " + lesson.title + ".", color = muted, fontSize = 14.sp, lineHeight = 21.sp)
                             val nextLesson = progressiveLessons.firstOrNull { it.number.toInt() == lesson.number.toInt() + 1 }
                             Text(if (nextLesson != null) "PRÓXIMA LIÇÃO: " + nextLesson.number + " · " + nextLesson.title else "Você concluiu os cinco módulos introdutórios!", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text(if (nextLesson != null) "CONTINUAR PARA A PRÓXIMA LIÇÃO" else "VOLTAR À TRILHA") }
+                            Button(onClick = onContinueNext, colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text(if (nextLesson != null) "CONTINUAR PARA A PRÓXIMA LIÇÃO" else "VOLTAR À TRILHA") }
                         }
                     }
                 }
             }
             Spacer(Modifier.height(20.dp))
+        }
+        if (stage != 5 && stage != 7) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = { if (stage > 0) stage -= 1 }, enabled = stage > 0) {
+                    Text("← PARTE ANTERIOR", color = if (stage > 0) accent else muted)
+                }
+                TextButton(onClick = { if (stage < maxStageSeen) stage += 1 }, enabled = stage < maxStageSeen) {
+                    Text("REVER PRÓXIMA PARTE →", color = if (stage < maxStageSeen) accent else muted)
+                }
+            }
         }
         if (stage < 6) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
