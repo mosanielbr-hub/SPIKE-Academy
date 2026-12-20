@@ -723,6 +723,29 @@ window.validateSpikeLessonProgram = (profile = 'lesson1') => {
         action.getFieldValue('PORT') === 'A' &&
         numericValue(action.getInputTargetBlock('ANGLE')) === 180;
     },
+    challenge: () => {
+      const all = workspace.getAllBlocks(false);
+      const roots = workspace.getTopBlocks(true);
+      const supportedRoots = roots.some(block =>
+        ['event_whenflagclicked', 'procedures_definition', 'spike_procedure_definition'].includes(block.type)
+      );
+      const connected = all.filter(block => block.getParent() || roots.includes(block)).length;
+      const hasControl = all.some(block => block.type.startsWith('control_') || block.type.includes('repeat'));
+      const hasAction = all.some(block =>
+        block.type.startsWith('spike_move_') || block.type.startsWith('spike_motor_') ||
+        block.type.includes('movement') || block.type.includes('motor')
+      );
+      const fail = reason => {
+        window.spikeLessonValidationError = reason;
+        return false;
+      };
+      if (!roots.length || !supportedRoots) return fail('Comece com “quando o programa iniciar” ou uma definição de função.');
+      if (all.length < 5 || connected < 5) return fail('O programa ainda está incompleto. Conecte os blocos principais da atividade.');
+      if (!hasControl) return fail('Inclua a estrutura de repetição ou condição usada pela programação.');
+      if (!hasAction) return fail('Inclua pelo menos um bloco de movimento dos motores.');
+      window.spikeLessonValidationError = '';
+      return true;
+    },
     data: () => {
       // Validação da missão de variáveis baseada nos blocos realmente conectados.
       // O diagnóstico fica disponível para depuração no WebView.
