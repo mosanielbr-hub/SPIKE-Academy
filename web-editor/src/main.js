@@ -51,12 +51,13 @@ const dropdown = (items) => new ScratchBlocks.FieldDropdown(items);
 
 define('spike_motor_run', function () {
   this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT')
-    .appendField('executar').appendField(dropdown([['↻','CW'],['↺','CCW']]),'DIR');
-  this.appendValueInput('POWER').setCheck(null).appendField('por').appendField('%');
+    .appendField('executar').appendField(dropdown([['↻','CW'],['↺','CCW']]),'DIR').appendField('por');
+  this.appendValueInput('ROTATIONS').setCheck(null);
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#159ED5');
 });
 define('spike_motor_start', function () {
-  this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT').appendField('iniciar motor');
+  this.appendDummyInput().appendField('motor').appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT')
+    .appendField('iniciar motor').appendField(dropdown([['↻','CW'],['↺','CCW']]),'DIR');
   this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#159ED5');
 });
 define('spike_motor_stop', function () {
@@ -297,6 +298,73 @@ define('control_wait', function () {
   this.setPreviousStatement(true);
   this.setNextStatement(true);
   this.setColour('#FFAB19');
+});
+
+
+define('spike_light_display', function () {
+  this.appendDummyInput().appendField('mostrar na matriz').appendField(dropdown([['■','ON'],['●','DOT'],['♥','HEART'],['★','STAR']]),'PATTERN');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
+});
+define('spike_light_text', function () {
+  this.appendDummyInput().appendField('mostrar texto').appendField(new ScratchBlocks.FieldTextInput('Olá'),'TEXT');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
+});
+define('spike_light_pixel', function () {
+  this.appendDummyInput().appendField('definir pixel em')
+    .appendField(field('X',1,1,5,0),'X').appendField(',').appendField(field('Y',1,1,5,0),'Y')
+    .appendField('a').appendField(field('VALUE',10,0,100),'VALUE');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
+});
+
+define('spike_light_orientation', function () {
+  this.appendDummyInput().appendField('definir orientação para').appendField(dropdown([['vertical','VERTICAL'],['horizontal','HORIZONTAL']]),'ORIENTATION');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
+});
+define('spike_operator_between', function () {
+  this.appendValueInput('VALUE').setCheck(null);
+  this.appendDummyInput().appendField('está entre');
+  this.appendValueInput('LOW').setCheck(null);
+  this.appendDummyInput().appendField('e');
+  this.appendValueInput('HIGH').setCheck(null).appendField('?');
+  this.setOutput(true,'Boolean'); this.setColour('#00A651');
+});
+define('spike_light_rotate', function () {
+  this.appendDummyInput().appendField('girar matriz').appendField(dropdown([['90°','90'],['180°','180'],['270°','270']]),'ANGLE');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
+});
+define('spike_hub_light', function () {
+  this.appendDummyInput().appendField('definir luz do botão central como')
+    .appendField(dropdown([['vermelho','RED'],['laranja','ORANGE'],['amarelo','YELLOW'],['verde','GREEN'],['azul','BLUE'],['violeta','VIOLET'],['branco','WHITE'],['desligada','OFF']]),'COLOR');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
+});
+define('spike_port_light', function () {
+  this.appendDummyInput().appendField(dropdown([['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F']]),'PORT')
+    .appendField('acender').appendField(dropdown([['○ ○','BOTH'],['○','LEFT'],['●','RIGHT'],['desligar','OFF']]),'STATE');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#9254DE');
+});
+define('spike_event_receive_message', function () {
+  this.appendDummyInput().appendField('quando receber').appendField(new ScratchBlocks.FieldTextInput('mensagem'),'MESSAGE');
+  eventHat.call(this);
+});
+define('spike_event_broadcast', function () {
+  this.appendDummyInput().appendField('transmitir').appendField(new ScratchBlocks.FieldTextInput('mensagem'),'MESSAGE');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#FFBF00');
+});
+define('spike_event_broadcast_wait', function () {
+  this.appendDummyInput().appendField('transmitir e esperar').appendField(new ScratchBlocks.FieldTextInput('mensagem'),'MESSAGE');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#FFBF00');
+});
+define('control_stop_other', function () {
+  this.appendDummyInput().appendField('parar outras tarefas').appendField(dropdown([['neste objeto','OTHER'],['todas','ALL']]),'MODE');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#FFAB19');
+});
+define('control_stop', function () {
+  this.appendDummyInput().appendField('parar').appendField(dropdown([['tudo','ALL'],['este script','THIS'],['outros scripts','OTHER']]),'MODE');
+  this.setPreviousStatement(true); this.setNextStatement(true); this.setColour('#FFAB19');
+});
+define('operator_random', function () {
+  this.appendDummyInput().appendField('número aleatório de').appendField(field('FROM',1,-999999,999999),'FROM').appendField('até').appendField(field('TO',10,-999999,999999),'TO');
+  this.setOutput(true,'Number'); this.setColour('#00A651');
 });
 
 const scratchBlockColors = {
@@ -655,6 +723,29 @@ window.validateSpikeLessonProgram = (profile = 'lesson1') => {
         action.getFieldValue('PORT') === 'A' &&
         numericValue(action.getInputTargetBlock('ANGLE')) === 180;
     },
+    challenge: () => {
+      const all = workspace.getAllBlocks(false);
+      const roots = workspace.getTopBlocks(true);
+      const supportedRoots = roots.some(block =>
+        ['event_whenflagclicked', 'procedures_definition', 'spike_procedure_definition'].includes(block.type)
+      );
+      const connected = all.filter(block => block.getParent() || roots.includes(block)).length;
+      const hasControl = all.some(block => block.type.startsWith('control_') || block.type.includes('repeat'));
+      const hasAction = all.some(block =>
+        block.type.startsWith('spike_move_') || block.type.startsWith('spike_motor_') ||
+        block.type.includes('movement') || block.type.includes('motor')
+      );
+      const fail = reason => {
+        window.spikeLessonValidationError = reason;
+        return false;
+      };
+      if (!roots.length || !supportedRoots) return fail('Comece com “quando o programa iniciar” ou uma definição de função.');
+      if (all.length < 5 || connected < 5) return fail('O programa ainda está incompleto. Conecte os blocos principais da atividade.');
+      if (!hasControl) return fail('Inclua a estrutura de repetição ou condição usada pela programação.');
+      if (!hasAction) return fail('Inclua pelo menos um bloco de movimento dos motores.');
+      window.spikeLessonValidationError = '';
+      return true;
+    },
     data: () => {
       // Validação da missão de variáveis baseada nos blocos realmente conectados.
       // O diagnóstico fica disponível para depuração no WebView.
@@ -795,6 +886,9 @@ if (previewType) {
   if (!ScratchBlocks.Blocks[previewType]) {
     throw new Error('Bloco de prévia não registrado: ' + previewType);
   }
+  // Os blocos data_* precisam de um modelo de variável para exibir
+  // corretamente o campo dropdown nas imagens estáticas da biblioteca.
+  if (previewType.startsWith('data_')) workspace.createVariable('variavel');
   document.body.classList.add('spike-block-preview');
   workspace.clear();
   previewBlock = workspace.newBlock(previewType);
@@ -891,6 +985,12 @@ window.setSpikeNativeViewport = (width, height) => {
   return true;
 };
 
+// Permite ao gerador headless forçar uma nova medição do SVG mesmo quando
+// o ResizeObserver já registrou as mesmas dimensões do viewport.
+window.spikeBlocksSvgResize = () => {
+  lastWorkspaceSize = '';
+  resizeSpikeWorkspace();
+};
 window.spikeFitPreview = fitSpikePreviewBlock;
 
 window.spikeEditorDiagnostics = () => {

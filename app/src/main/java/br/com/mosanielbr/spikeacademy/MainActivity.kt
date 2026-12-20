@@ -66,6 +66,7 @@ class MainActivity : ComponentActivity() {
                         preferences.edit().putString("user_name", it).apply()
                     },
                     completedLessons = completedLessons,
+                    onExitApp = { finish() },
                     onLessonCompleted = { lessonId ->
                         completedLessons = completedLessons + lessonId
                         preferences.edit().putStringSet("completed_lessons", completedLessons).apply()

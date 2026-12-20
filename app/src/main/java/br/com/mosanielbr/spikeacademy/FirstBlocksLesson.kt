@@ -45,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,10 +69,22 @@ private data class LessonBlock(
 
 private data class LessonQuestion(
     val prompt: String,
-    val answers: List<String>,
-    val correct: Int,
+    private val originalAnswers: List<String>,
+    private val originalCorrect: Int,
     val explanation: String
-)
+) {
+    // Distribui a posição correta entre as alternativas sem alterar o conteúdo.
+    val answers: List<String>
+    val correct: Int
+
+    init {
+        val order = originalAnswers.indices.sortedBy {
+            (prompt.hashCode().toLong() * 31L + it * 17L) and 0x7fffffffL
+        }
+        answers = order.map { originalAnswers[it] }
+        correct = order.indexOf(originalCorrect)
+    }
+}
 
 
 @Composable
@@ -102,6 +115,7 @@ fun FirstBlocksLesson(
     userName: String,
     alreadyCompleted: Boolean,
     onBack: () -> Unit,
+    onContinueNext: () -> Unit,
     onCompleted: () -> Unit
 ) {
     val bg = if (isDark) Color(0xFF101827) else Color(0xFFFFFFFF)
@@ -166,6 +180,9 @@ fun FirstBlocksLesson(
             else lessonProgress.getInt("first_blocks_stage", 0).coerceIn(0, 7)
         )
     }
+    var maxStageSeen by remember {
+        mutableIntStateOf(maxOf(stage, lessonProgress.getInt("first_blocks_max_stage", stage)).coerceIn(0, 6))
+    }
 
 
 
@@ -196,8 +213,10 @@ fun FirstBlocksLesson(
     val placedBlocks = remember { mutableStateListOf("event", "start", "wait", "stop", "speed") }
     var firstLessonSelectedPosition by remember { mutableStateOf<Int?>(null) }
     SideEffect {
+        if (stage > maxStageSeen && stage <= 6) maxStageSeen = stage
         lessonProgress.edit()
             .putInt("first_blocks_stage", stage)
+            .putInt("first_blocks_max_stage", maxStageSeen.coerceAtLeast(stage).coerceAtMost(6))
             .putInt("first_blocks_question", questionIndex)
             .putInt("first_blocks_selected_answer", selectedAnswer ?: -1)
             .putBoolean("first_blocks_answer_checked", answerChecked)
@@ -493,25 +512,23 @@ fun FirstBlocksLesson(
                             Text("PRÓXIMA LIÇÃO", color = blue, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                             Text("02 · Motores e movimento", color = text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             Text("Na próxima etapa, você vai aprender a controlar motores, potência, direção e duração dos movimentos.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
-                            Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = blue)) {
-                                Text("VOLTAR À TRILHA DE APRENDIZAGEM")
+                            Button(onClick = onContinueNext, colors = ButtonDefaults.buttonColors(containerColor = blue)) {
+                                Text("CONTINUAR PARA A PRÓXIMA LIÇÃO  →")
                             }
                         }
                     }
                 }
             }
         }
-        if (stage < 3 || stage == 4) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), horizontalArrangement = Arrangement.End) {
-                Button(
-                    onClick = {
-                        if (stage == 2 && quizPassed) stage = 3
-                        else if (stage == 4) stage = 5
-                        else if (stage < 2) stage += 1
-                    },
-                    enabled = (stage != 2 || quizPassed) && (stage != 4 || (firstTfAnswers.size == 5 && !firstTfAnswerChecked)),
-                    colors = ButtonDefaults.buttonColors(containerColor = blue)
-                ) { Text(if (stage == 4) "ABRIR PROGRAMAÇÃO  →" else "CONTINUAR  →") }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            TextButton(onClick = { if (stage > 0) stage -= 1 }, enabled = stage > 0) {
+                Text("PARTE ANTERIOR", color = if (stage > 0) blue else muted)
+            }
+            if (stage != 6) {
+                val canAdvance = stage < maxStageSeen || stage == 0 || stage == 1
+                TextButton(onClick = { if (canAdvance) stage += 1 }, enabled = canAdvance) {
+                    Text("PRÓXIMA PARTE", color = if (canAdvance) blue else muted)
+                }
             }
         }
     }
@@ -519,7 +536,7 @@ fun FirstBlocksLesson(
 }
 
 @Composable
-private fun SpikeEditorWorkspace(
+fun SpikeEditorWorkspace(
     isDark: Boolean,
     objective: String,
     hintText: String,
@@ -1018,55 +1035,93 @@ private fun firstLessonPreviewType(id: String): String = when (id) {
 
 private fun lessonConceptPreviewType(lessonId: String, title: String): String {
     val t = title.lowercase()
-    return when {
-        "u1_l2" == lessonId && "porta" in t -> "spike_motor_start"
-        "u1_l2" == lessonId && "angular" in t -> "spike_motor_position"
-        "u1_l2" == lessonId && "velocidade" in t -> "spike_motor_speed"
-        "u1_l2" == lessonId && "sentido" in t -> "spike_motor_run"
-        "u1_l2" == lessonId && "tempo" in t -> "spike_motor_go_to"
-        "u1_l2" == lessonId && "coordenado" in t -> "spike_move_pair"
-        "u1_l2" == lessonId && "parada" in t -> "spike_move_stop"
-        "u1_l3" == lessonId && "cor" in t -> "spike_color_sensor"
-        "u1_l3" == lessonId && "distância" in t -> "spike_distance"
-        "u1_l3" == lessonId && "força" in t -> "spike_force"
-        "u1_l3" == lessonId && ("movimento" in t || "inclinação" in t) -> "spike_tilt"
-        "u1_l3" == lessonId && "evento" in t -> "spike_event_color"
-        "u1_l4" == lessonId && "se / senão" in t -> "control_if_else"
-        "u1_l4" == lessonId && "condição" in t -> "control_if"
-        "u1_l4" == lessonId && "comparação" in t -> "operator_lt"
-        "u1_l4" == lessonId && "repetir n" in t -> "control_repeat"
-        "u1_l4" == lessonId && "para sempre" in t -> "control_forever"
-        "u1_l4" == lessonId && "repetir até" in t -> "control_repeat_until"
-        "u1_l4" == lessonId && "esperar até" in t -> "control_wait_until"
-        "u1_l4" == lessonId && "aninhadas" in t -> "control_if"
-        "u1_l5" == lessonId && "variável" in t -> "data_setvariableto"
-        "u1_l5" == lessonId && "operador" in t -> "operator_add"
-        "u1_l5" == lessonId && "função" in t -> "procedures_call"
+    return when (lessonId) {
+        "u1_l2" -> when {
+            "portas do hub" in t -> "spike_motor_start"
+            "motores angulares" in t -> "spike_motor_position"
+            "velocidade" in t -> "spike_motor_speed"
+            "sentido" in t -> "spike_motor_run"
+            "tempo, graus" in t -> "spike_motor_go_to"
+            "movimento coordenado" in t -> "spike_move_pair"
+            "parada" in t -> "spike_move_stop"
+            "segurança" in t -> "spike_move_stop"
+            else -> "spike_motor_run"
+        }
+        "u1_l3" -> when {
+            "sensor de cor" in t -> "spike_color_sensor"
+            "sensor de distância" in t -> "spike_distance"
+            "sensor de força" in t -> "spike_force"
+            "sensor de movimento" in t -> "spike_tilt"
+            "eventos dos sensores" in t -> "spike_event_color"
+            "leitura não é ação" in t -> "spike_distance"
+            "limites e calibração" in t -> "spike_distance_compare"
+            "atualização das leituras" in t -> "spike_distance"
+            else -> "spike_color_sensor"
+        }
+        "u1_l4" -> when {
+            "condição 'se / senão'" in t -> "control_if_else"
+            "condição 'se'" in t -> "control_if"
+            "comparações" in t -> "operator_lt"
+            "repetir n vezes" in t -> "control_repeat"
+            "para sempre" in t -> "control_forever"
+            "repetir até" in t -> "control_repeat_until"
+            "esperar até" in t -> "control_wait_until"
+            "estruturas aninhadas" in t -> "control_if"
+            else -> "control_if"
+        }
+        "u1_l5" -> when {
+            "o que é uma variável" in t -> "data_variable"
+            "inicializar e definir" in t -> "data_setvariableto"
+            "adicionar a uma variável" in t -> "data_changevariableby"
+            "operadores matemáticos" in t -> "operator_add"
+            "comparações e resultados" in t -> "operator_equals"
+            "operadores e e ou" in t -> "operator_and"
+            "meus blocos" in t -> "procedures_definition"
+            "planejamento e escopo" in t -> "procedures_call"
+            "depuração de dados" in t -> "data_changevariableby"
+            else -> "data_variable"
+        }
         else -> "event_whenflagclicked"
     }
 }
 
 private fun lessonExamplePreviewType(lessonId: String, title: String): String {
     val t = title.lowercase()
-    return when {
-        lessonId == "u1_l2" && "programa iniciar" in t -> "event_whenflagclicked"
-        lessonId == "u1_l2" && "motores de movimento" in t -> "spike_move_pair"
-        lessonId == "u1_l2" && "direção" in t -> "spike_move_steering"
-        lessonId == "u1_l2" && "rotação" in t -> "spike_move"
-        lessonId == "u1_l2" && "parar" in t -> "spike_move_stop"
-        lessonId == "u1_l3" && "sensor de distância" in t -> "spike_event_distance"
-        lessonId == "u1_l3" && "parar" in t -> "spike_move_stop"
-        lessonId == "u1_l4" && "programa iniciar" in t -> "event_whenflagclicked"
-        lessonId == "u1_l4" && "para sempre" in t -> "control_forever"
-        lessonId == "u1_l4" && "sensor de distância" in t -> "spike_distance"
-        lessonId == "u1_l4" && "menor que" in t -> "operator_lt"
-        lessonId == "u1_l4" && "parar" in t -> "spike_move_stop"
-        lessonId == "u1_l4" && "senão" in t -> "control_if_else"
-        lessonId == "u1_l4" -> "control_wait"
-        lessonId == "u1_l5" && "iniciar" in t -> "event_whenflagclicked"
-        lessonId == "u1_l5" && "variável" in t -> "data_setvariableto"
-        lessonId == "u1_l5" && "somar" in t -> "data_changevariableby"
-        else -> "operator_add"
+    return when (lessonId) {
+        "u1_l2" -> when {
+            "programa iniciar" in t -> "event_whenflagclicked"
+            "motores de movimento" in t -> "spike_move_pair"
+            "mover com direção" in t -> "spike_move_steering"
+            "avançar por" in t || "rotação" in t -> "spike_move"
+            "parar" in t -> "spike_move_stop"
+            else -> "spike_move"
+        }
+        "u1_l3" -> when {
+            "sensor de distância" in t -> "spike_event_distance"
+            "parar" in t -> "spike_move_stop"
+            else -> "spike_event_distance"
+        }
+        "u1_l4" -> when {
+            "programa iniciar" in t -> "event_whenflagclicked"
+            "para sempre" in t || "repetição" in t -> "control_forever"
+            "ler o sensor de distância" in t -> "spike_distance"
+            "se a distância" in t -> "control_if"
+            "parar motores" in t -> "spike_move_stop"
+            "senão" in t -> "control_if_else"
+            "motores avançando" in t -> "spike_move_start"
+            "voltar ao início" in t -> "control_forever"
+            else -> "control_if"
+        }
+        "u1_l5" -> when {
+            "criar o bloco próprio" in t -> "procedures_definition"
+            "alterar voltas para" in t -> "data_setvariableto"
+            "repetir até" in t -> "control_repeat_until"
+            "chamar" in t && "bloco próprio" in t -> "procedures_call"
+            "adicionar 1 a voltas" in t -> "data_changevariableby"
+            "verificar novamente" in t -> "operator_equals"
+            else -> "procedures_call"
+        }
+        else -> "event_whenflagclicked"
     }
 }
 
@@ -1373,10 +1428,22 @@ private fun DraggableLessonBlock(
 
 private data class ProgressiveLessonQuestion(
     val prompt: String,
-    val answers: List<String>,
-    val correct: Int,
+    private val originalAnswers: List<String>,
+    private val originalCorrect: Int,
     val explanation: String
-)
+) {
+    // A ordem é determinística por pergunta e não privilegia sempre a primeira opção.
+    val answers: List<String>
+    val correct: Int
+
+    init {
+        val order = originalAnswers.indices.sortedBy {
+            (prompt.hashCode().toLong() * 31L + it * 17L) and 0x7fffffffL
+        }
+        answers = order.map { originalAnswers[it] }
+        correct = order.indexOf(originalCorrect)
+    }
+}
 
 private data class ProgressiveLessonContent(
     val id: String,
@@ -1423,9 +1490,9 @@ private val progressiveLessons = listOf(
             "Parar o movimento" to "Encerra o deslocamento coordenado da base."
         ),
         questions = listOf(
-            ProgressiveLessonQuestion("Um motor está conectado fisicamente à porta C. Qual porta deve ser selecionada no comando?", listOf("A", "B", "C", "F"), 2, "A porta escolhida no programa precisa corresponder à conexão física do motor."),
-            ProgressiveLessonQuestion("O que é correto afirmar ao mudar a velocidade solicitada de 30% para 70%?", listOf("O motor tende a girar mais rápido, mas a carga também influencia", "O motor troca automaticamente de porta", "O robô passa a repetir o programa", "O sensor de cor é desativado"), 0, "A porcentagem altera a velocidade solicitada. A velocidade real depende também da carga, do atrito e da alimentação."),
-            ProgressiveLessonQuestion("Quantos graus correspondem a meia volta do eixo?", listOf("90°", "180°", "270°", "360°"), 1, "Uma volta completa tem 360°. Metade de uma volta corresponde a 180°."),
+            ProgressiveLessonQuestion("Um motor está conectado fisicamente à porta C. Qual porta deve ser selecionada no comando?", listOf("A", "B", "C", "F"), 2, "A letra da porta no bloco é o endereço físico do componente no Hub. Se o motor está conectado à porta C, selecionar A não faz o programa procurar automaticamente o motor correto. Antes de executar, confira a letra impressa ao lado do conector e mantenha essa associação consistente em todos os blocos da sequência."),
+            ProgressiveLessonQuestion("O que é correto afirmar ao mudar a velocidade solicitada de 30% para 70%?", listOf("O motor tende a girar mais rápido, mas a carga também influencia", "O motor troca automaticamente de porta", "O robô passa a repetir o programa", "O sensor de cor é desativado"), 0, "A porcentagem altera a velocidade solicitada ao motor, não garante uma velocidade física exata. Por exemplo, 50% pede uma velocidade intermediária dentro da faixa disponível, mas o eixo pode girar mais devagar quando precisa empurrar uma estrutura pesada. Atrito, bateria, rodas e esforço mecânico também influenciam. Para calibrar, comece com um valor baixo, execute um teste curto e aumente gradualmente."),
+            ProgressiveLessonQuestion("Quantos graus correspondem a meia volta do eixo?", listOf("90°", "180°", "270°", "360°"), 1, "O ângulo representa o deslocamento do eixo: 360° equivalem a uma volta completa, 180° a meia volta e 90° a um quarto de volta. Isso não significa necessariamente que o robô percorra uma distância fixa: o deslocamento no chão depende do diâmetro da roda e da transmissão. Use o ângulo para controlar a rotação e teste a distância real do robô."),
             ProgressiveLessonQuestion("Qual é a principal diferença entre iniciar um motor continuamente e girá-lo por 180°?", listOf("O primeiro mantém o motor ativo até outro comando; o segundo define um deslocamento angular", "Os dois sempre param após um segundo", "O comando de 180° controla um sensor", "O comando contínuo só funciona na porta F"), 0, "O comando contínuo precisa ser encerrado por outra instrução. O comando por graus define uma quantidade de rotação."),
             ProgressiveLessonQuestion("Por que um motor pode se comportar de forma diferente quando está conectado a uma roda pesada?", listOf("Porque a carga mecânica influencia o movimento", "Porque a porta muda de letra", "Porque os graus deixam de existir", "Porque o Hub ignora a velocidade"), 0, "Peso, atrito e esforço mecânico alteram a resposta real do motor.")
         ),
@@ -1507,10 +1574,10 @@ private val progressiveLessons = listOf(
             "Voltar ao início da repetição" to "A leitura é atualizada e a decisão é avaliada novamente."
         ),
         questions = listOf(
-            ProgressiveLessonQuestion("Qual estrutura mantém a verificação do sensor acontecendo continuamente?", listOf("Repetir 3 vezes", "Para sempre", "Esperar 2 segundos", "Parar motor"), 1, "O laço 'para sempre' repete os comandos internos enquanto o programa estiver ativo."),
+            ProgressiveLessonQuestion("Qual estrutura mantém a verificação do sensor acontecendo continuamente?", listOf("Repetir 3 vezes", "Para sempre", "Esperar 2 segundos", "Parar motor"), 1, "O laço 'para sempre' volta ao primeiro comando interno assim que chega ao fim. Por isso, uma leitura de sensor colocada dentro dele é atualizada continuamente. Se você colocar a leitura fora do laço, ela será feita apenas uma vez. Como a repetição não termina sozinha, inclua uma condição de parada ou encerre o programa quando necessário."),
             ProgressiveLessonQuestion("O que acontece no bloco 'se / senão' quando a condição é falsa?", listOf("O caminho do 'senão' é executado", "O Hub desliga", "O programa sempre reinicia", "Os dois caminhos são executados ao mesmo tempo"), 0, "O 'senão' define o caminho alternativo para quando a condição não é verdadeira."),
             ProgressiveLessonQuestion("Quando você sabe que uma ação deve acontecer exatamente cinco vezes, qual estrutura é mais adequada?", listOf("Para sempre", "Se", "Repetir 5 vezes", "Esperar até"), 2, "Repetir N vezes executa o conteúdo interno a quantidade definida."),
-            ProgressiveLessonQuestion("Qual comparação representa corretamente 'a distância está abaixo de 10 cm'?", listOf("distância = 10", "distância > 10", "distância < 10", "distância diferente de 10"), 2, "O operador menor que (<) é usado para verificar valores abaixo do limite."),
+            ProgressiveLessonQuestion("Qual comparação representa corretamente 'a distância está abaixo de 10 cm'?", listOf("distância = 10", "distância > 10", "distância < 10", "distância diferente de 10"), 2, "A comparação menor que (<) só é verdadeira quando o valor da esquerda é estritamente inferior ao da direita. Se a distância for 8 cm, a expressão 8 < 10 é verdadeira; se for exatamente 10 cm, é falsa. Se o limite também deve ser aceito, use menor ou igual (≤), quando esse operador estiver disponível."),
             ProgressiveLessonQuestion("Por que colocar a condição dentro de uma repetição ao monitorar um obstáculo?", listOf("Para atualizar a leitura e tomar novas decisões durante o movimento", "Para impedir que o sensor funcione", "Para executar a condição apenas uma vez", "Para aumentar automaticamente a velocidade"), 0, "Sem repetição, o programa pode avaliar o sensor apenas uma vez e não reagir a mudanças posteriores.")
         ),
         practiceTitle = "Missão: repita o movimento com controle",
@@ -1548,7 +1615,8 @@ private val progressiveLessons = listOf(
             "Criar o bloco próprio 'parar robo'" to "Agrupa os comandos de parada para reutilização no programa.",
             "Alterar voltas para 0" to "Define o valor inicial do contador. Esse bloco substitui qualquer valor anterior por zero.",
             "Repetir até voltas = 3" to "A condição determina quando o laço deve terminar.",
-            "Chamar 'executar volta' e adicionar 1 a voltas" to "Executa a tarefa e soma 1 ao valor atual do contador uma vez por volta.",
+            "Chamar o bloco próprio 'executar volta'" to "Executa a rotina que reúne os comandos para percorrer uma volta.",
+            "Adicionar 1 a voltas" to "Atualiza o contador somando 1 ao valor que já estava armazenado. Este comando fica dentro da repetição.",
             "Verificar novamente a condição" to "O programa compara o contador com 3 e decide se continua.",
             "Chamar 'parar robo'" to "Depois de completar as três voltas, executa a rotina de encerramento."
         ),
@@ -1584,6 +1652,7 @@ fun ProgressiveSpikeLesson(
     userName: String,
     alreadyCompleted: Boolean,
     onBack: () -> Unit,
+    onContinueNext: () -> Unit,
     onCompleted: () -> Unit
 ) {
     val lesson = progressiveLessons.firstOrNull { it.number.toInt() == lessonNumber } ?: return
@@ -1599,6 +1668,9 @@ fun ProgressiveSpikeLesson(
     val prefs = remember(lesson.id) { ctx.getSharedPreferences("spike_academy_lesson_progress", Context.MODE_PRIVATE) }
     var stage by remember(lesson.id) {
         mutableStateOf(if (alreadyCompleted) 6 else prefs.getInt("${lesson.id}_stage", 0).coerceIn(0, 7))
+    }
+    var maxStageSeen by remember(lesson.id) {
+        mutableIntStateOf(maxOf(stage, prefs.getInt("${lesson.id}_max_stage", stage)).coerceIn(0, 6))
     }
     var expandedConcept by remember(lesson.id) { mutableStateOf(0) }
     var questionIndex by remember(lesson.id) {
@@ -1719,8 +1791,10 @@ fun ProgressiveSpikeLesson(
     }
 
     SideEffect {
+        if (stage > maxStageSeen && stage <= 6) maxStageSeen = stage
         prefs.edit()
             .putInt("${lesson.id}_stage", stage)
+            .putInt("${lesson.id}_max_stage", maxStageSeen.coerceAtLeast(stage).coerceAtMost(6))
             .putInt("${lesson.id}_question", questionIndex)
             .apply()
     }
@@ -1999,24 +2073,30 @@ fun ProgressiveSpikeLesson(
                             Text("Módulo " + lesson.number + " concluído!", color = text, fontSize = 23.sp, fontWeight = FontWeight.Black)
                             Text("Você concluiu " + lesson.title + ".", color = muted, fontSize = 14.sp, lineHeight = 21.sp)
                             val nextLesson = progressiveLessons.firstOrNull { it.number.toInt() == lesson.number.toInt() + 1 }
-                            Text(if (nextLesson != null) "PRÓXIMA LIÇÃO: " + nextLesson.number + " · " + nextLesson.title else "Você concluiu os cinco módulos introdutórios!", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Button(onClick = onBack, colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text(if (nextLesson != null) "CONTINUAR PARA A PRÓXIMA LIÇÃO" else "VOLTAR À TRILHA") }
+                            val hasModuleSix = lesson.number.toInt() == 5
+                            Text(
+                                if (nextLesson != null) "PRÓXIMA LIÇÃO: " + nextLesson.number + " · " + nextLesson.title
+                                else if (hasModuleSix) "PRÓXIMO MÓDULO: 06 · INTRODUÇÃO À PROGRAMAÇÃO PRÁTICA"
+                                else "Você concluiu os cinco módulos introdutórios!",
+                                color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold
+                            )
+                            Button(onClick = onContinueNext, colors = ButtonDefaults.buttonColors(containerColor = accent)) {
+                                Text(if (nextLesson != null || hasModuleSix) "CONTINUAR PARA O PRÓXIMO MÓDULO" else "VOLTAR À TRILHA")
+                            }
                         }
                     }
                 }
             }
             Spacer(Modifier.height(20.dp))
         }
-        if (stage < 6) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (stage > 0 && stage != 2) {
-                    TextButton(onClick = { stage -= 1 }) { Text("VOLTAR ETAPA", color = muted) }
-                }
-                Spacer(Modifier.weight(1f))
-                if (stage == 0 || stage == 1 || (stage == 3 && correctOrder) || (stage == 4 && tfAnswers.size == trueFalseItems.size && !tfAnswerChecked)) {
-                    Button(onClick = { stage += 1 }, colors = ButtonDefaults.buttonColors(containerColor = accent)) {
-                        Text(when (stage) { 0 -> "VER EXEMPLO"; 1 -> "FAZER QUIZ"; 3 -> "CONTINUAR"; else -> "ABRIR MISSÃO" })
-                    }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            TextButton(onClick = { if (stage > 0) stage -= 1 }, enabled = stage > 0) {
+                Text("PARTE ANTERIOR", color = if (stage > 0) accent else muted)
+            }
+            if (stage != 6) {
+                val canAdvance = stage < maxStageSeen || stage == 0 || stage == 1 || (stage == 3 && correctOrder)
+                TextButton(onClick = { if (canAdvance) stage += 1 }, enabled = canAdvance) {
+                    Text("PRÓXIMA PARTE", color = if (canAdvance) accent else muted)
                 }
             }
         }

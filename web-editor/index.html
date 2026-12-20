@@ -25,7 +25,7 @@
   <pre id="startup-error" hidden></pre>
   <xml id="toolbox">
     <category name="Motores" colour="#159ED5">
-      <block type="spike_motor_run"><value name="POWER"><shadow type="spike_number"><field name="NUMBER">50</field></shadow></value></block>
+      <block type="spike_motor_run"><value name="ROTATIONS"><shadow type="spike_number"><field name="NUMBER">1</field></shadow></value></block>
       <block type="spike_motor_go_to"><value name="ANGLE"><shadow type="spike_number"><field name="NUMBER">0</field></shadow></value></block>
       <block type="spike_motor_start"></block>
       <block type="spike_motor_stop"></block>
@@ -36,17 +36,24 @@
     <category name="Movimento" colour="#E94BB5">
       <block type="spike_move"><value name="ROTATIONS"><shadow type="spike_number"><field name="NUMBER">10</field></shadow></value></block>
       <block type="spike_move_start"></block>
+      <block type="spike_move_steering"><value name="STEERING"><shadow type="spike_number"><field name="NUMBER">30</field></shadow></value><value name="AMOUNT"><shadow type="spike_number"><field name="NUMBER">10</field></shadow></value></block>
+      <block type="spike_move_steering_start"><value name="STEERING"><shadow type="spike_number"><field name="NUMBER">30</field></shadow></value></block>
       <block type="spike_move_stop"></block>
       <block type="spike_move_speed"><value name="SPEED"><shadow type="spike_number"><field name="NUMBER">50</field></shadow></value></block>
-      <block type="spike_move_steering"><value name="STEERING"><shadow type="spike_number"><field name="NUMBER">-30</field></shadow></value><value name="AMOUNT"><shadow type="spike_number"><field name="NUMBER">10</field></shadow></value></block>
-      <block type="spike_move_steering_start"><value name="STEERING"><shadow type="spike_number"><field name="NUMBER">-30</field></shadow></value></block>
       <block type="spike_move_pair"></block>
       <block type="spike_move_rotation_distance"><value name="DISTANCE"><shadow type="spike_number"><field name="NUMBER">17.5</field></shadow></value></block>
     </category>
     <category name="Luz" colour="#9254DE">
       <block type="spike_light_on"></block>
+      <block type="spike_light_display"></block>
+      <block type="spike_light_text"></block>
       <block type="spike_light_off"></block>
       <block type="spike_light_brightness"></block>
+      <block type="spike_light_pixel"></block>
+      <block type="spike_light_rotate"></block>
+      <block type="spike_light_orientation"></block>
+      <block type="spike_hub_light"></block>
+      <block type="spike_port_light"></block>
     </category>
     <category name="Eventos" colour="#F2C500">
       <block type="event_whenflagclicked"></block>
@@ -59,29 +66,31 @@
       <block type="spike_event_button"></block>
       <block type="spike_event_timer"><value name="SECONDS"><shadow type="spike_number"><field name="NUMBER">10</field></shadow></value></block>
       <block type="spike_event_condition"><value name="CONDITION"><shadow type="operator_equals"></shadow></value></block>
-      <block type="event_whenbroadcastreceived"></block>
-      <block type="event_broadcast"><value name="BROADCAST_INPUT"><shadow type="event_broadcast_menu"></shadow></value></block>
-      <block type="event_broadcastandwait"><value name="BROADCAST_INPUT"><shadow type="event_broadcast_menu"></shadow></value></block>
+      <block type="event_whenbroadcastreceived"><value name="BROADCAST_OPTION"><shadow type="event_broadcast_menu"><field name="BROADCAST_OPTION">Mensagem 1</field></shadow></value></block>
+      <block type="event_broadcast"><value name="BROADCAST_INPUT"><shadow type="event_broadcast_menu"><field name="BROADCAST_OPTION">Mensagem 1</field></shadow></value></block>
+      <block type="event_broadcastandwait"><value name="BROADCAST_INPUT"><shadow type="event_broadcast_menu"><field name="BROADCAST_OPTION">Mensagem 1</field></shadow></value></block>
     </category>
     <category name="Controle" colour="#FFAB19">
       <block type="control_wait"></block>
-      <block type="control_repeat">
-        <value name="TIMES"><shadow type="math_integer"><field name="NUM">10</field></shadow></value>
-      </block>
+      <block type="control_repeat"><value name="TIMES"><shadow type="math_integer"><field name="NUM">10</field></shadow></value></block>
       <block type="control_forever"></block>
       <block type="control_if"></block>
       <block type="control_if_else"></block>
       <block type="control_wait_until"></block>
       <block type="control_repeat_until"></block>
+      <block type="control_stop_other"></block>
+      <block type="control_stop"></block>
     </category>
     <category name="Sensores" colour="#32BBD0">
       <block type="spike_color_sensor"></block>
+      <block type="spike_color_value"></block>
       <block type="spike_reflection_compare"></block>
       <block type="spike_reflected_light"></block>
       <block type="spike_force_pressed"></block>
       <block type="spike_force_pressure"></block>
       <block type="spike_distance_compare"></block>
       <block type="spike_distance_percent"></block>
+      <block type="spike_tilt"></block>
       <block type="spike_orientation_up"></block>
       <block type="spike_balanced"></block>
       <block type="spike_gyro_angle"></block>
@@ -89,49 +98,33 @@
       <block type="spike_hub_button_pressed"></block>
       <block type="spike_timer"></block>
       <block type="spike_timer_reset"></block>
-      <block type="spike_color_value"></block>
-      <block type="spike_distance"></block>
-      <block type="spike_force"></block>
-      <block type="spike_tilt"></block>
     </category>
     <category name="Operadores" colour="#00A651">
-      <block type="operator_add">
-        <value name="NUM1"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
-        <value name="NUM2"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
-      </block>
-      <block type="operator_subtract">
-        <value name="NUM1"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
-        <value name="NUM2"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
-      </block>
-      <block type="operator_multiply">
-        <value name="NUM1"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
-        <value name="NUM2"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
-      </block>
-      <block type="operator_divide">
-        <value name="NUM1"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
-        <value name="NUM2"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
-      </block>
-      <block type="operator_lt">
-        <value name="OPERAND1"><shadow type="math_number"><field name="NUM">50</field></shadow></value>
-        <value name="OPERAND2"><shadow type="math_number"><field name="NUM">50</field></shadow></value>
-      </block>
-      <block type="operator_equals">
-        <value name="OPERAND1"><shadow type="text"><field name="TEXT">maçã</field></shadow></value>
-        <value name="OPERAND2"><shadow type="text"><field name="TEXT">banana</field></shadow></value>
-      </block>
-      <block type="operator_gt">
-        <value name="OPERAND1"><shadow type="math_number"><field name="NUM">50</field></shadow></value>
-        <value name="OPERAND2"><shadow type="math_number"><field name="NUM">50</field></shadow></value>
-      </block>
+      <block type="operator_random"><value name="FROM"><shadow type="math_number"><field name="NUM">1</field></shadow></value><value name="TO"><shadow type="math_number"><field name="NUM">10</field></shadow></value></block>
+      <block type="operator_add"><value name="NUM1"><shadow type="math_number"><field name="NUM">1</field></shadow></value><value name="NUM2"><shadow type="math_number"><field name="NUM">1</field></shadow></value></block>
+      <block type="operator_subtract"><value name="NUM1"><shadow type="math_number"><field name="NUM">1</field></shadow></value><value name="NUM2"><shadow type="math_number"><field name="NUM">1</field></shadow></value></block>
+      <block type="operator_multiply"><value name="NUM1"><shadow type="math_number"><field name="NUM">1</field></shadow></value><value name="NUM2"><shadow type="math_number"><field name="NUM">1</field></shadow></value></block>
+      <block type="operator_divide"><value name="NUM1"><shadow type="math_number"><field name="NUM">1</field></shadow></value><value name="NUM2"><shadow type="math_number"><field name="NUM">1</field></shadow></value></block>
+      <block type="operator_lt"><value name="OPERAND1"><shadow type="math_number"><field name="NUM">1</field></shadow></value><value name="OPERAND2"><shadow type="math_number"><field name="NUM">100</field></shadow></value></block>
+      <block type="operator_equals"><value name="OPERAND1"><shadow type="math_number"><field name="NUM">1</field></shadow></value><value name="OPERAND2"><shadow type="math_number"><field name="NUM">1</field></shadow></value></block>
+      <block type="operator_gt"><value name="OPERAND1"><shadow type="math_number"><field name="NUM">100</field></shadow></value><value name="OPERAND2"><shadow type="math_number"><field name="NUM">1</field></shadow></value></block>
       <block type="operator_and"></block>
       <block type="operator_or"></block>
       <block type="operator_not"></block>
-      <block type="spike_number"><field name="NUMBER">10</field></block>
+      <block type="spike_operator_between"><value name="VALUE"><shadow type="math_number"><field name="NUM">0</field></shadow></value><value name="LOW"><shadow type="math_number"><field name="NUM">-10</field></shadow></value><value name="HIGH"><shadow type="math_number"><field name="NUM">10</field></shadow></value></block>
+      <block type="operator_join"><value name="STRING1"><shadow type="text"><field name="TEXT">maçã</field></shadow></value><value name="STRING2"><shadow type="text"><field name="TEXT">banana</field></shadow></value></block>
+      <block type="operator_letter_of"><value name="LETTER"><shadow type="math_integer"><field name="NUM">1</field></shadow></value><value name="STRING"><shadow type="text"><field name="TEXT">maçã</field></shadow></value></block>
+      <block type="operator_length"><value name="STRING"><shadow type="text"><field name="TEXT">maçã</field></shadow></value></block>
+      <block type="operator_contains"><value name="STRING1"><shadow type="text"><field name="TEXT">maçã</field></shadow></value><value name="STRING2"><shadow type="text"><field name="TEXT">a</field></shadow></value></block>
+      <block type="operator_mod"><value name="NUM1"><shadow type="math_number"><field name="NUM">7</field></shadow></value><value name="NUM2"><shadow type="math_number"><field name="NUM">2</field></shadow></value></block>
+      <block type="operator_round"><value name="NUM"><shadow type="math_number"><field name="NUM">3.5</field></shadow></value></block>
+      <block type="operator_mathop"><field name="OPERATOR">abs</field><value name="NUM"><shadow type="math_number"><field name="NUM">-5</field></shadow></value></block>
     </category>
-    <category name="Variáveis" colour="#F39C35" custom="VARIABLE"></category>
+    <category name="Variáveis" colour="#FF8C1A" custom="VARIABLE"></category>
     <category name="Meus Blocos" colour="#FF6680" custom="PROCEDURE"></category>
   </xml>
   <div id="workspace"></div>
+  <script type="module" src="./src/spike-start-block.js"></script>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

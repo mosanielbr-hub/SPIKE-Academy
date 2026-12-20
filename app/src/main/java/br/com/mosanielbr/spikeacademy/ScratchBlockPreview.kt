@@ -1,57 +1,57 @@
 package br.com.mosanielbr.spikeacademy
 
-import android.graphics.Color as AndroidColor
-import android.view.View
-import android.webkit.WebView
-import android.webkit.WebViewClient
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 
-/** Prévia de um bloco Scratch real usando o bundle offline do editor. */
+/**
+ * Exibe exclusivamente a captura PNG do bloco real gerada pelo Scratch Blocks
+ * durante o build. A biblioteca não cria WebViews nem workspaces por cartão.
+ */
 @Composable
 internal fun ScratchBlockPreview(
     blockType: String,
     modifier: Modifier = Modifier
 ) {
-    AndroidView(
-        modifier = modifier,
-        factory = { context ->
-            WebView(context).apply {
-                setBackgroundColor(AndroidColor.TRANSPARENT)
-                setLayerType(View.LAYER_TYPE_HARDWARE, null)
-                settings.javaScriptEnabled = true
-                settings.domStorageEnabled = false
-                settings.allowFileAccess = true
-                settings.allowContentAccess = false
-                settings.useWideViewPort = false
-                isVerticalScrollBarEnabled = false
-                isHorizontalScrollBarEnabled = false
-                overScrollMode = View.OVER_SCROLL_NEVER
-                webViewClient = object : WebViewClient() {
-                    override fun onPageFinished(view: WebView, url: String) {
-                        val density = view.resources.displayMetrics.density
-                        val width = view.width / density
-                        val height = view.height / density
-                        view.evaluateJavascript(
-                            "window.setSpikeNativeViewport?.($width,$height);window.spikeFitPreview?.();",
-                            null
-                        )
-                    }
-                }
-                loadUrl("file:///android_asset/spike-editor/index.html?preview=$blockType")
-            }
-        },
-        update = { webView ->
-            val density = webView.resources.displayMetrics.density
-            val width = webView.width / density
-            val height = webView.height / density
-            if (width > 0f && height > 0f) {
-                webView.evaluateJavascript(
-                    "window.setSpikeNativeViewport?.($width,$height);window.spikeFitPreview?.();",
-                    null
-                )
-            }
-        }
+    val context = LocalContext.current
+    val imageId = context.resources.getIdentifier(
+        "spike_preview_$blockType",
+        "drawable",
+        context.packageName
     )
+
+    if (imageId != 0) {
+        Image(
+            painter = painterResource(imageId),
+            contentDescription = "Bloco de programação: $blockType",
+            modifier = modifier,
+            contentScale = ContentScale.Fit,
+            alignment = Alignment.Center
+        )
+    } else {
+        // Falha explícita: não instancia uma WebView silenciosamente.
+        // Assim, qualquer prévia ausente fica visível durante a validação.
+        Box(
+            modifier = modifier.background(Color(0x1AFF5252)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "Prévia ausente: $blockType",
+                color = Color(0xFFD32F2F),
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
 }
