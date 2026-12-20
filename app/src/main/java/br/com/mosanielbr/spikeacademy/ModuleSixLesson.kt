@@ -27,6 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -330,6 +331,7 @@ fun ModuleSixLesson(
     val part = moduleSixParts.getOrNull(partIndex)
     // Cada mudança de parte cria um novo estado de rolagem no topo.
     val partScrollState = remember(partIndex) { ScrollState(0) }
+    LaunchedEffect(partIndex) { partScrollState.scrollTo(0) }
     val partKey = partIndex.toString()
     val quizDone = partKey in quizPassed.value
     val tfDone = partKey in tfPassed.value
