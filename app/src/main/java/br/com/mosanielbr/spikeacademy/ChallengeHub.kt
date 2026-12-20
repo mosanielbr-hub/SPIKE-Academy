@@ -2,6 +2,7 @@ package br.com.mosanielbr.spikeacademy
 
 import android.app.Activity
 import android.content.pm.ActivityInfo
+import androidx.activity.compose.BackHandler
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -174,6 +175,8 @@ fun ChallengeActivityScreen(challengeId: String, isDark: Boolean, onBack: () -> 
     var quizChecked by remember(challengeId) { mutableStateOf(false) }
     var quizFinished by remember(challengeId) { mutableStateOf(false) }
     var message by remember(challengeId) { mutableStateOf("") }
+
+    BackHandler(enabled = editorOpen) { editorOpen = false }
 
     SideEffect {
         activity?.requestedOrientation = if (editorOpen) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
