@@ -91,13 +91,15 @@ fun AcademyApp(
     val p = palette(isDark)
     var selectedTab by remember { mutableIntStateOf(0) }
     var activeLessonId by remember { mutableStateOf<String?>(null) }
+    var activeChallengeId by remember { mutableStateOf<String?>(null) }
     val firstLessonCompleted = "u1_l1" in completedLessons
     var showNameDialog by remember { mutableStateOf(userName.isBlank()) }
     var nameDraft by remember { mutableStateOf(userName) }
     val context = LocalContext.current
     var lastBackPress by remember { mutableStateOf(0L) }
     BackHandler {
-        if (activeLessonId != null) activeLessonId = null
+        if (activeChallengeId != null) activeChallengeId = null
+        else if (activeLessonId != null) activeLessonId = null
         else {
             val now = SystemClock.elapsedRealtime()
             if (now - lastBackPress <= 2000L) onExitApp()
@@ -143,7 +145,9 @@ fun AcademyApp(
         )
     }
 
-    if (activeLessonId != null) {
+    if (activeChallengeId != null) {
+        ChallengeActivityScreen(challengeId = activeChallengeId!!, isDark = isDark, onBack = { activeChallengeId = null })
+    } else if (activeLessonId != null) {
         when (activeLessonId) {
             "u1_l1" -> FirstBlocksLesson(
                 isDark = isDark,
@@ -183,7 +187,7 @@ fun AcademyApp(
         ) { padding ->
             when (selectedTab) {
                 0 -> LearningScreen(Modifier.padding(padding), p, userName, completedLessons) { lessonId -> activeLessonId = lessonId }
-                1 -> SimpleSectionScreen(Modifier.padding(padding), p, "MÃO NA MASSA", "Desafios de robótica", "Atividades para compreender, reconstruir e aprimorar programações utilizadas na robótica prática.", listOf("Monte uma sequência", "Encontre o erro", "Escolha o comando correto"))
+                1 -> ChallengeHubScreen(isDark = isDark, onOpenChallenge = { activeChallengeId = it })
                 2 -> BlockLibraryScreen(Modifier.padding(padding), p)
                 else -> SettingsScreen(
                     Modifier.padding(padding), p, isDark, onThemeChange, userName,
