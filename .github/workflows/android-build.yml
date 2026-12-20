@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-build-${{ github.ref }}
@@ -93,3 +93,12 @@ jobs:
           path: "SPIKE Academy.apk"
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish direct APK download
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.${{ github.run_number }}
+          name: SPIKE Academy 0.1.${{ github.run_number }}
+          files: "SPIKE Academy.apk"
+          generate_release_notes: true
