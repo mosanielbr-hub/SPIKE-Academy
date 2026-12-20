@@ -82,10 +82,14 @@ jobs:
           SPIKE_RELEASE_KEY_PASSWORD: ${{ secrets.SPIKE_RELEASE_KEY_PASSWORD }}
         run: gradle --no-daemon --stacktrace assembleDebug
 
+      - name: Rename APK
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk "SPIKE Academy.apk"
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:
           name: spike-academy-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: "SPIKE Academy.apk"
           if-no-files-found: error
           retention-days: 14
