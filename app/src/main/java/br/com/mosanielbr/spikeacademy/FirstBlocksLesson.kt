@@ -1027,7 +1027,7 @@ private fun lessonConceptPreviewType(lessonId: String, title: String): String {
             "tempo, graus" in t -> "spike_motor_go_to"
             "movimento coordenado" in t -> "spike_move_pair"
             "parada" in t -> "spike_move_stop"
-            "segurança" in t -> "spike_move_speed"
+            "segurança" in t -> "spike_move_stop"
             else -> "spike_motor_run"
         }
         "u1_l3" -> when {
@@ -1088,7 +1088,7 @@ private fun lessonExamplePreviewType(lessonId: String, title: String): String {
             "programa iniciar" in t -> "event_whenflagclicked"
             "para sempre" in t || "repetição" in t -> "control_forever"
             "ler o sensor de distância" in t -> "spike_distance"
-            "se a distância" in t -> "operator_lt"
+            "se a distância" in t -> "control_if"
             "parar motores" in t -> "spike_move_stop"
             "senão" in t -> "control_if_else"
             "motores avançando" in t -> "spike_move_start"
