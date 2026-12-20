@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -49,7 +49,6 @@ private data class ModuleSixQuiz(
 
 private data class ModuleSixPart(
     val title: String,
-    val sourcePage: String,
     val blockPreviews: List<String>,
     val problem: String,
     val explanation: List<Pair<String, String>>,
@@ -63,7 +62,6 @@ private data class ModuleSixPart(
 private val moduleSixParts = listOf(
     ModuleSixPart(
         title = "Giro à direita",
-        sourcePage = "Programações do Marcus Vinicius · página 2",
         blockPreviews = listOf("event_whenflagclicked", "spike_gyro_reset", "control_repeat_until", "spike_gyro_angle", "spike_move_start", "spike_move_stop"),
         problem = "O robô precisa mudar de direção e completar um quarto de volta para a direita. Em vez de estimar o tempo de giro, o programa acompanha o ângulo medido pelo giroscópio.",
         explanation = listOf(
@@ -97,7 +95,6 @@ private val moduleSixParts = listOf(
     ),
     ModuleSixPart(
         title = "Giro à esquerda",
-        sourcePage = "Programações do Marcus Vinicius · página 3",
         blockPreviews = listOf("event_whenflagclicked", "spike_gyro_reset", "control_repeat_until", "spike_gyro_angle", "spike_move_start", "spike_move_stop"),
         problem = "Agora o robô precisa executar o movimento contrário. A estrutura é semelhante à do giro à direita, mas os sentidos dos motores e o sinal do ângulo-alvo mudam.",
         explanation = listOf(
@@ -131,7 +128,6 @@ private val moduleSixParts = listOf(
     ),
     ModuleSixPart(
         title = "Andar reto com giroscópio",
-        sourcePage = "Programações do Marcus Vinicius · página 6",
         blockPreviews = listOf("event_whenflagclicked", "spike_move_pair", "spike_gyro_reset", "spike_gyro_angle", "operator_multiply", "spike_move_start", "control_repeat_until", "spike_move_stop"),
         problem = "Mesmo com dois motores configurados para avançar, o robô pode desviar por diferenças de atrito, rodas, carga ou motores. O giroscópio permite perceber a mudança de orientação e aplicar uma correção.",
         explanation = listOf(
@@ -167,7 +163,6 @@ private val moduleSixParts = listOf(
     ),
     ModuleSixPart(
         title = "Graus contabilizados",
-        sourcePage = "Programações do Marcus Vinicius · página 5",
         blockPreviews = listOf("event_whenflagclicked", "spike_move_pair", "spike_motor_position", "spike_gyro_reset", "control_repeat_until", "spike_move", "spike_move_stop"),
         problem = "Como fazer o robô percorrer um deslocamento controlado sem depender apenas de quanto tempo os motores ficam ligados? Uma alternativa é acompanhar a rotação do motor.",
         explanation = listOf(
@@ -202,7 +197,6 @@ private val moduleSixParts = listOf(
     ),
     ModuleSixPart(
         title = "Alinhar pela cor",
-        sourcePage = "Programações do Marcus Vinicius · páginas 8 e 9",
         blockPreviews = listOf("event_whenflagclicked", "spike_color_sensor", "control_if", "control_if_else", "spike_move_start", "spike_move_stop"),
         problem = "O robô precisa acompanhar uma região colorida e avançar até perceber que a cor de referência mudou. Para isso, o programa usa as leituras do sensor de cor em condições.",
         explanation = listOf(
@@ -237,7 +231,6 @@ private val moduleSixParts = listOf(
     ),
     ModuleSixPart(
         title = "Seguir linha com KP",
-        sourcePage = "Programações do Marcus Vinicius · página 10",
         blockPreviews = listOf("event_whenflagclicked", "spike_reflected_light", "operator_subtract", "operator_multiply", "spike_move_speed", "spike_move_steering_start", "control_forever"),
         problem = "Um robô seguidor de linha precisa corrigir a direção continuamente. Quando a leitura do sensor se afasta do valor de referência, o programa calcula uma correção proporcional ao tamanho desse erro.",
         explanation = listOf(
@@ -323,6 +316,8 @@ fun ModuleSixLesson(
     }
 
     val part = moduleSixParts.getOrNull(partIndex)
+    // Cada mudança de parte cria um novo estado de rolagem no topo.
+    val partScrollState = remember(partIndex) { ScrollState(0) }
     val partKey = partIndex.toString()
     val quizDone = partKey in quizPassed.value
     val tfDone = partKey in tfPassed.value
@@ -347,7 +342,7 @@ fun ModuleSixLesson(
         }
 
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp),
+            Modifier.weight(1f).verticalScroll(partScrollState).padding(horizontal = 18.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (partIndex == 6) {
@@ -367,7 +362,7 @@ fun ModuleSixLesson(
                     }
                 }
             } else if (part != null) {
-                LessonSixLabel("CÓDIGO ${partIndex + 1} · ${part.sourcePage}", pink)
+                LessonSixLabel("CÓDIGO ${partIndex + 1}", pink)
                 Text(part.title, color = text, fontSize = 22.sp, fontWeight = FontWeight.Black)
                 ModuleSixInfoCard("O problema", part.problem, panel, text, muted, accent)
 
