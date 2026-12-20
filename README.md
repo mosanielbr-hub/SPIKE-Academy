@@ -148,11 +148,11 @@ A biblioteca ajuda a identificar um bloco antes de utilizá-lo em uma lição ou
 
 ### Baixar o APK
 
-O APK mais recente gerado para a versão publicada na branch `main` fica disponível nesta execução do GitHub Actions:
+O APK da versão **0.1.322**, testada e confirmada como funcional, está disponível nesta execução do GitHub Actions:
 
 <p align="center">
-  <a href="https://github.com/mosanielbr-hub/SPIKE-Academy/actions/runs/50589175583">
-    <img alt="Baixar APK — Android APK Build #324" src="https://img.shields.io/badge/⬇%20Baixar%20APK-Android%20APK%20Build%20%23325-7F52FF?style=for-the-badge&logo=android&logoColor=white">
+  <a href="https://github.com/mosanielbr-hub/SPIKE-Academy/actions/runs/50587707283">
+    <img alt="Baixar APK — Android APK Build #324" src="https://img.shields.io/badge/⬇%20Baixar%20APK-Android%20APK%20Build%20%23322-7F52FF?style=for-the-badge&logo=android&logoColor=white">
   </a>
 </p>
 
