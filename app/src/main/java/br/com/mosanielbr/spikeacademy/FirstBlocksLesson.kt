@@ -536,7 +536,7 @@ fun FirstBlocksLesson(
 }
 
 @Composable
-private fun SpikeEditorWorkspace(
+fun SpikeEditorWorkspace(
     isDark: Boolean,
     objective: String,
     hintText: String,
