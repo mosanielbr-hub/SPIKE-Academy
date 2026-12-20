@@ -42,10 +42,22 @@ import androidx.compose.ui.unit.sp
 
 private data class ModuleSixQuiz(
     val prompt: String,
-    val options: List<String>,
-    val answer: Int,
+    private val originalOptions: List<String>,
+    private val originalAnswer: Int,
     val explanation: String
-)
+) {
+    // Alternativas em ordem determinística, com a resposta correta em posições variadas.
+    val options: List<String>
+    val answer: Int
+
+    init {
+        val order = originalOptions.indices.sortedBy {
+            (prompt.hashCode().toLong() * 31L + it * 17L) and 0x7fffffffL
+        }
+        options = order.map { originalOptions[it] }
+        answer = order.indexOf(originalAnswer)
+    }
+}
 
 private data class ModuleSixPart(
     val title: String,
