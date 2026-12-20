@@ -212,7 +212,13 @@ fun ChallengeActivityScreen(challengeId: String, isDark: Boolean, onBack: () -> 
             Text("OBJETIVO", color = accent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
             Text(challenge.goal, color = text, fontSize = 14.sp, lineHeight = 21.sp)
             Text("PROGRAMAÇÃO ORIGINAL", color = accent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
-            Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(14.dp)) {
+            // White backing restores contrast where the previous background-removal pass
+            // made light details transparent in the original code screenshots.
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                shape = RoundedCornerShape(14.dp)
+            ) {
                 ChallengeCodeImage(challenge.image, challenge.title, isDark)
             }
             Text("O QUE CADA BLOCO FAZ", color = accent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
@@ -275,7 +281,25 @@ private fun ChallengeCodeImage(index: Int, title: String, isDark: Boolean) {
     val context = LocalContext.current
     val atlas = remember { BitmapFactory.decodeResource(context.resources, R.drawable.challenge_code_atlas) }
     val bitmap = remember(index, atlas) {
-        android.graphics.Bitmap.createBitmap(atlas, 0, index * 650, atlas.width, 650).asImageBitmap()
+        val sliceHeight = 650
+        val top = index * sliceHeight
+        if (top < 0 || top + sliceHeight > atlas.height) null
+        else android.graphics.Bitmap.createBitmap(atlas, 0, top, atlas.width, sliceHeight).asImageBitmap()
     }
-    Image(bitmap = bitmap, contentDescription = "Recorte da programação $title", modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).padding(10.dp), contentScale = ContentScale.Fit)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.White)
+            .padding(horizontal = 12.dp, vertical = 16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        bitmap?.let { image ->
+            Image(
+                bitmap = image,
+                contentDescription = "Programação original: $title",
+                modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp, max = 620.dp),
+                contentScale = ContentScale.Fit
+            )
+        }
+    }
 }
